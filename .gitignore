@@ -222,7 +222,3 @@ __marimo__/
 # Node / frontend
 node_modules/
 frontend/dist/
-
-# Node / frontend
-node_modules/
-frontend/dist/
