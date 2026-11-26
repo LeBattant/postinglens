@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     environment: str = "local"
     log_level: str = "INFO"
 
+    # Default matches docker-compose.yml so a fresh clone works without a `.env`.
+    database_url: str = "postgresql+psycopg://postinglens:postinglens@localhost:5432/postinglens"
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -29,3 +29,25 @@ Template:
   - *pip + pip-tools:* works, but needs extra tooling for virtualenvs and Python versions.
 - **Consequences:** Fast installs (noticeable in CI and Docker builds); `uv sync --locked`
   fails CI if the lockfile is out of date. Contributors need `uv` installed.
+
+## ADR-002: Local development stack
+- **Status:** Accepted
+- **Date:** 2026-11-26
+- **Context:** Development needs a Postgres with pgvector that behaves like the one on AWS,
+  started with one command, and the API needs fast reloads while it changes daily.
+- **Decision:**
+  - `docker compose` runs `pgvector/pgvector:0.8.0-pg17`: an exact tag, not `latest`, and the
+    same major Postgres version and pgvector version that RDS offers.
+  - The API runs on the host (`make dev`, uvicorn `--reload`) until the Dockerfile exists;
+    then it is added to compose so `docker compose up` starts everything.
+  - No local S3 emulator for now. Uploads go behind a storage interface: a filesystem backend
+    locally, S3 on AWS, and the S3 backend is unit-tested with a mocked S3 (`moto`).
+- **Alternatives considered:**
+  - *Postgres installed on the host:* the extension and version drift from RDS, and it is
+    harder for anyone else to reproduce.
+  - *MinIO in compose:* the usual S3 stand-in, but its community edition stopped shipping
+    maintained prebuilt images in late 2025, so it would mean pinning an image that no
+    longer gets fixes. *LocalStack:* heavier than needed for one bucket.
+- **Consequences:** `docker compose up -d --wait` gives a ready database in seconds.
+  The S3 code path only runs for real on AWS, so the deploy needs a smoke test that uploads
+  a file.

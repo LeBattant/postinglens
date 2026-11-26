@@ -1,0 +1,29 @@
+# Local development stack. Values come from `.env` (copy `.env.example`), with defaults
+# so `docker compose up` also works without one.
+#
+# The API itself runs on the host with `make dev` (hot reload) for now; it joins this file
+# as a service once the Dockerfile exists.
+name: postinglens
+
+services:
+  db:
+    # Postgres 17 + pgvector 0.8, matching what RDS offers, so local and AWS behave the same.
+    image: pgvector/pgvector:0.8.0-pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postinglens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postinglens}
+      POSTGRES_DB: ${POSTGRES_DB:-postinglens}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ escapes the variable so it is expanded inside the container, not by compose.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
