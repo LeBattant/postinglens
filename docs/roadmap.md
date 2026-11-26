@@ -1,0 +1,187 @@
+# PostingLens roadmap
+
+Build plan for v1, in order. A step is ticked when its work is merged to `main`
+(or done, for steps outside the repo). Notes under a step record decisions that changed the plan.
+
+**Legend:** `[x]` done · `[ ]` not done · 🔄 in review (PR open, not merged yet)
+
+## Progress
+
+| Phase | Goal | Status |
+|---|---|---|
+| 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
+| 1 | Local backend core (week 1) | 🔄 1 / 11 done, 1 in review |
+| 2 | Matching and evaluation (week 2) | 0 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
+| S | Stretch goals (only after v1 is deployed) | 0 / 4 |
+
+---
+
+## Phase 0: Housekeeping
+
+- [x] **0.1 AWS cost control**
+  - [x] MFA on the root account; admin user through IAM Identity Center
+  - [x] AWS Budget ($10–20/month) with email alerts at 50%, 80%, 100%
+- [x] **0.2 Tool config** in `pyproject.toml`: ruff (lint + format), mypy strict with the
+  pydantic plugin, pytest with coverage
+- [x] **0.3 Pre-commit** hooks: file hygiene, private-key detection, ruff, mypy (through
+  `uv run`, so the versions match CI)
+- [x] **0.4 Minimal app:** `Settings` in `app/core/config.py`, `create_app()` factory,
+  `GET /health`, first test
+- [x] **0.5 CI** (`.github/workflows/ci.yml`): `uv sync --locked` → ruff → format check → mypy
+  → pytest; badge in the README
+- [x] **0.6 ADR log** (`docs/decisions.md`) with a template and ADR-001 (uv)
+
+## Phase 1: Local backend core (week 1)
+
+Done when you can paste a posting into `/docs` and get a stored extraction, the tool loop's
+unit tests pass, and CI runs lint, mypy, unit and integration tests.
+
+- [x] **1.1 Local infra**
+  - [x] `docker-compose.yml`: `pgvector/pgvector:0.8.0-pg17` with a healthcheck and a volume
+  - [x] `.env.example` documenting every variable the code reads
+  - [x] `Makefile`: `dev`, `test`, `lint`, `format`, `typecheck`, `check`, `up`, `down`,
+    `logs`, `db-shell`, `db-reset`
+  - [x] ADR-002: local development stack
+  - Note: MinIO was dropped (no maintained community images since late 2025). Uploads use
+    a storage interface instead: filesystem locally, S3 on AWS, tested with `moto` (see 1.5).
+  - Note: the API runs on the host (`make dev`) until the Dockerfile exists (3.1).
+- [ ] 🔄 **1.2 Database layer** (`feat/db-schema`, done locally, PR not merged yet)
+  - [x] SQLAlchemy 2.0 models for the 8 tables: users, api_keys, profiles, postings,
+    extractions (with prompt version + model), chunks (with embedding), skill_aliases, llm_calls
+  - [x] Indexes on every foreign key; HNSW cosine index on `chunks.embedding`
+  - [x] Alembic in `app/db/migrations/`; the first migration creates the `vector` extension
+  - [x] `alembic upgrade head` / `downgrade base` both run cleanly; `alembic check` reports no drift
+  - [x] CI `migrations` job: upgrade → check → downgrade → upgrade against a real Postgres
+  - [x] Make targets: `migrate`, `migration m="..."`, `db-downgrade`, `db-check`
+  - [x] ADR-003 (sync SQLAlchemy, UUID keys, VARCHAR+CHECK enums) and ADR-004 (HNSW vs IVFFlat)
+- [ ] **1.3 Observability basics**
+  - [ ] `app/core/logging.py`: JSON logs
+  - [ ] Request-ID middleware (`X-Request-ID` or a new UUID) stored in a `contextvar`, added
+    to every log line and echoed in the response header
+  - [ ] `GET /ready`: runs `SELECT 1`, returns 503 when the database is down
+- [ ] **1.4 Auth and error handling**
+  - [ ] `app/core/security.py`: generate `pl_<random>` keys, store only their SHA-256
+    (ADR: why a fast hash is fine for random keys but not for passwords)
+  - [ ] `get_current_user` dependency reading `X-API-Key`; 401 when missing, invalid or revoked
+  - [ ] Problem+json error handlers for 400 / 401 / 403 / 404 / 422 / 429
+  - [ ] `scripts/create_user.py` that prints a new key once
+- [ ] **1.5 Posting ingest**
+  - [ ] `POST /postings`: JSON text or multipart PDF/TXT upload (`python-multipart`, `pypdf`)
+  - [ ] Upload validation: content type + magic bytes, size limit (e.g. 5 MB), storage key is a
+    generated UUID, never the file name
+  - [ ] `Storage` protocol: filesystem backend locally, S3 backend (`boto3`) on AWS, S3 backend
+    unit-tested with `moto`
+  - [ ] `GET /postings` (paginated) and `GET /postings/{id}`, every query scoped to the user;
+    another user's posting returns 404
+- [ ] **1.6 LLM client wrapper** (`app/llm/client.py`)
+  - [ ] `LLMClient` protocol: `chat(messages, tools)` and `embed(texts)`
+  - [ ] `OpenAIClient`: timeouts, `tenacity` backoff on 429/5xx, one `llm_calls` row per call
+    (tokens, latency, estimated cost)
+  - [ ] `FakeLLMClient` in `tests/fakes.py` that plays back scripted responses
+- [ ] **1.7 Tool registry** (`app/llm/tools.py`)
+  - [ ] Tool = name + Pydantic args model + handler; JSON schema generated from the model
+  - [ ] `lookup_skill_alias`, `search_similar_postings` (stub until 1.10),
+    `get_profile_section` (stub until 2.1)
+- [ ] **1.8 Tool loop and extraction**
+  - [ ] `app/llm/tool_loop.py`: send → run requested tools → send results → repeat, with a
+    max-iterations guard; unknown or failing tools return an error result to the model
+  - [ ] `PostingRequirements` Pydantic schema (title, company, location, work mode, seniority,
+    required / nice-to-have skills, years min/max, education, languages, deadline)
+  - [ ] Validation with one repair prompt, then a clean failure
+  - [ ] `prompts/extract_v1.md` + loader returning `(text, version)`; version stored with
+    each extraction
+  - [ ] Prompt-injection defence: posting wrapped in `<posting>…</posting>`, system prompt says
+    it is data only
+  - [ ] Extraction runs synchronously on ingest (v1)
+- [ ] **1.9 Tool loop unit tests** with the fake client
+  - [ ] Scripted tool call → final answer; several tool calls in one turn
+  - [ ] Malformed JSON → successful repair; failed repair → clean error
+  - [ ] Max-iterations guard; unknown tool; tool that raises
+  - [ ] Injection posting: output still valid, no unwanted tool calls
+- [ ] **1.10 Chunking, embeddings, seed data**
+  - [ ] `app/services/chunking.py`: fixed size with overlap (e.g. ~500 tokens / 50 overlap)
+    plus an ADR explaining the sizes
+  - [ ] Embed and store chunks; real `search_similar_postings` (cosine `<=>`, scoped to the user)
+  - [ ] `scripts/seed.py`: skill aliases and a demo user
+- [ ] **1.11 Integration tests**
+  - [ ] `testcontainers` fixture: pgvector container + `alembic upgrade head`
+  - [ ] Tests for models, user-scoped queries, vector search (including HNSW with a per-user
+    filter and `hnsw.iterative_scan`, see ADR-004), `get_db` / `/ready`
+  - [ ] Separate CI job for integration tests
+
+## Phase 2: Matching and evaluation (week 2)
+
+- [ ] **2.1 Profiles:** `POST /profiles` (structured JSON, or text structured by the LLM),
+  `GET /profiles/{id}`, list endpoint; make `get_profile_section` real
+- [ ] **2.2 Matching:** `POST /postings/{id}/match?profile_id=`
+  - [ ] Scores computed in code, not by the LLM: skills (after alias normalization), years,
+    seniority, work mode / location, languages
+  - [ ] Matched skills, gaps, and a short explanation written by the LLM
+    (`prompts/explain_v1.md`)
+  - [ ] ADR: deterministic scoring + LLM explanation
+- [ ] **2.3 Access control and rate limiting**
+  - [ ] Tests: user A gets 404 on B's posting, B's profile, and a match using B's profile;
+    lists show only A's rows; missing / bad key → 401
+  - [ ] Token-bucket rate limit per key → 429 (ADR: in-memory vs Postgres on Lambda)
+- [ ] **2.4 Gold dataset:** 30–50 synthetic postings in `eval/gold/NNN.json` (remote / hybrid /
+  onsite, missing fields, non-English, hidden skills, one injection); a test validates every file
+- [ ] **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
+  exact match for scalars, precision / recall / F1 for skill lists; writes
+  `eval/reports/YYYY-MM-DD.md`
+- [ ] **2.6 LLM-as-judge:** `prompts/judge_v1.md` with 1–5 rubrics for faithfulness and
+  usefulness, structured output, ideally a different model from the explainer
+- [ ] **2.7 Judge calibration:** hand-grade 15–20 explanations
+  (`eval/calibration/human_grades.json`); report exact agreement, agreement within 1 point,
+  weighted kappa or Spearman
+- [ ] **2.8 Comparison:** `extract_v2.md` (or a second model) vs v1; report the winner per field
+  and why
+- [ ] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
+  (no API key, no cost)
+- [ ] **2.10 First results table** in the README
+
+## Phase 3: Ship on AWS and frontend (week 3)
+
+- [ ] **3.1 Runtime and Dockerfile**
+  - [ ] ADR: Lambda + Mangum vs App Runner
+  - [ ] Multi-stage Dockerfile (uv builder → Lambda Python 3.12 base); slim non-root image for
+    local use; API added to `docker-compose.yml`
+- [ ] **3.2 Networking decision** (ADR): RDS private (Lambda in VPC, NAT ~$32/month,
+  VPC endpoints) vs RDS public locked down by security group + SSL
+- [ ] **3.3 AWS resources**, every step and the teardown written in `infra/README.md`
+  - [ ] ECR repository
+  - [ ] RDS Postgres `db.t4g.micro` with the `vector` extension
+  - [ ] Uploads bucket with public access blocked
+  - [ ] Secrets Manager: OpenAI key, database URL
+  - [ ] Least-privilege Lambda role (its bucket, its secrets, its logs)
+  - [ ] Lambda from the image; API Gateway HTTP API with CORS
+- [ ] **3.4 OIDC and deploy pipeline** (`deploy.yml`)
+  - [ ] IAM OIDC provider; deploy role trusted only for `repo:LeBattant/postinglens:ref:refs/heads/main`
+  - [ ] Build + push to ECR → migrations (a "migrate" mode of the Lambda) → update function
+  - [ ] Frontend build → `s3 sync` → CloudFront invalidation
+- [ ] **3.5 CloudWatch:** metrics (requests, errors, LLM latency, tokens), one dashboard,
+  one alarm on 5xx → SNS email
+- [ ] **3.6 Frontend** (`frontend/`, React 18 + Vite + TypeScript strict)
+  - [ ] TanStack Query, React Router, types from `openapi-typescript` (`make types`)
+  - [ ] Pages: paste / upload posting → extracted fields → match against a profile
+  - [ ] Loading, error and empty states; basic form validation
+  - [ ] ESLint (react-hooks) + Prettier
+  - [ ] Vitest + React Testing Library + MSW: form submit, loading, error, extraction rendering
+  - [ ] Frontend service in compose; CI job: ESLint → `tsc --noEmit` → Vitest → `vite build`
+- [ ] **3.7 Frontend hosting:** private S3 bucket behind CloudFront with Origin Access Control
+- [ ] **3.8 Dependency scanning:** Dependabot (uv, npm, GitHub Actions) + `pip-audit` in CI
+- [ ] **3.9 Docs and README**
+  - [ ] Summary + live demo link (or a 60-second GIF)
+  - [ ] Architecture diagram; `docs/architecture.md` with the request flow
+  - [ ] Eval results table (field F1, judge scores, judge-vs-human agreement, v1 vs v2)
+  - [ ] Quickstart in three commands or fewer
+  - [ ] Key decisions (link to `docs/decisions.md`), known limitations, next steps
+  - [ ] Real coverage number; line about building with Claude Code
+- [ ] **3.10 Running cost:** stop RDS when idle (it restarts itself after 7 days); teardown tested
+
+## Stretch (only after v1 is deployed)
+
+- [ ] **S.1** Neo4j skills graph (skill → related skill → role) used by the matcher
+- [ ] **S.2** Streaming responses (server-sent events)
+- [ ] **S.3** Infrastructure as code (Terraform or AWS CDK)
+- [ ] **S.4** Async background jobs with SQS for large uploads
