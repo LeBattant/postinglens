@@ -10,7 +10,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 5 / 11 done, 1 in review |
+| 1 | Local backend core (week 1) | 🔄 6 / 11 done, 1 in review |
 | 2 | Matching and evaluation (week 2) | 0 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
@@ -90,7 +90,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     both request bodies. See ADR-007.
   - Note: a flaky test exposed that `now()` is the transaction start time. Timestamps now use
     `clock_timestamp()` (new migration), and `alembic check` compares server defaults too.
-- [ ] 🔄 **1.6 LLM client wrapper** (`feat/llm-client`, done locally, PR not merged yet)
+- [x] **1.6 LLM client wrapper** (verified live with `make llm-smoke`)
   - [x] `LLMClient` protocol: `chat(messages, tools)` and `embed(texts)`, with provider-neutral
     types in `app/llm/types.py`
   - [x] `OpenAIClient`: 25 s timeout, `tenacity` backoff on 429/5xx/timeouts (honours
@@ -102,10 +102,18 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] `make llm-smoke`: two tiny real calls to check the key, models and cost tracking
   - [x] ADR-008: LLM client wrapper
   - Note: empty values in `.env` (e.g. `OPENAI_API_KEY=`) now mean "not set".
-- [ ] **1.7 Tool registry** (`app/llm/tools.py`)
-  - [ ] Tool = name + Pydantic args model + handler; JSON schema generated from the model
-  - [ ] `lookup_skill_alias`, `search_similar_postings` (stub until 1.10),
-    `get_profile_section` (stub until 2.1)
+- [ ] 🔄 **1.7 Tool registry** (`feat/tool-registry`, done locally, PR not merged yet)
+  - [x] Tool = name + Pydantic args model + handler; JSON schema generated from the model,
+    OpenAI strict mode, checked when the module is imported
+  - [x] Errors (unknown tool, bad JSON, invalid arguments, handler crash) returned to the model
+    as results, never raised; crash details only in logs; results capped at 4,000 characters
+  - [x] Read-only, owner-scoped tools: `ToolContext` comes from the request, not the model
+  - [x] `lookup_skill_aliases(names)` (batched), `search_similar_postings` (real pgvector search
+    with `hnsw.iterative_scan`), `get_profile_section` (reads `Profile.data`; profiles are
+    created in 2.1)
+  - [x] `make llm-smoke` also sends the real tool definitions to OpenAI
+  - [x] ADR-009: tool registry and the model's tools
+  - Note: the vector search was pulled forward from 1.10, and the HNSW filter test from 1.11.
 - [ ] **1.8 Tool loop and extraction**
   - [ ] `app/llm/tool_loop.py`: send → run requested tools → send results → repeat, with a
     max-iterations guard; unknown or failing tools return an error result to the model
@@ -125,12 +133,13 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
 - [ ] **1.10 Chunking, embeddings, seed data**
   - [ ] `app/services/chunking.py`: fixed size with overlap (e.g. ~500 tokens / 50 overlap)
     plus an ADR explaining the sizes
-  - [ ] Embed and store chunks; real `search_similar_postings` (cosine `<=>`, scoped to the user)
+  - [ ] Embed and store chunks on ingest
+  - [x] Real `search_similar_postings` (cosine `<=>`, scoped to the user; done in 1.7)
   - [ ] `scripts/seed.py`: skill aliases and a demo user
 - [ ] **1.11 Integration tests**
   - [x] `testcontainers` fixture: pgvector container + `alembic upgrade head` (done in 1.4)
-  - [ ] Tests for models, user-scoped queries, vector search (including HNSW with a per-user
-    filter and `hnsw.iterative_scan`, see ADR-004), `get_db` / `/ready`
+  - [x] HNSW with a per-user filter and `hnsw.iterative_scan` (ADR-004; done in 1.7)
+  - [ ] Remaining: `get_db` and `/ready` against the real database
   - [x] Integration tests in CI (step after unit tests, combined coverage; done in 1.4)
 
 ## Phase 2: Matching and evaluation (week 2)
