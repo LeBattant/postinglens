@@ -99,3 +99,28 @@ Template:
   fewer rows than asked for. pgvector 0.8's iterative index scans
   (`SET hnsw.iterative_scan = relaxed_order`) handle that; the integration tests (step 1.11)
   must cover this case.
+
+## ADR-005: Structured logging and request IDs
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** On Lambda, stdout goes to CloudWatch Logs. Debugging a failed request means finding
+  every line it wrote, across the API, the LLM tool loop and the database layer.
+- **Decision:**
+  - **One JSON object per line** on stdout, from a small `logging.Formatter` subclass on the
+    standard library. uvicorn's logs go through the same handler; its access log is turned off
+    because our middleware writes a richer one.
+  - **A request ID in a `contextvar`**, set by a plain ASGI middleware. The formatter reads it,
+    so every line carries it without passing it around. A caller's `X-Request-ID` is reused
+    only if it is at most 64 safe characters (this blocks log injection); otherwise a new one is
+    generated. The ID is returned in the response header.
+  - **One access line per request** with method, path (no query string), status and duration.
+  - **Logging is configured once per process** in `app/main.py`, not in `create_app()`, so tests
+    can build apps freely.
+- **Alternatives considered:**
+  - *structlog or python-json-logger:* capable, but one more dependency for about 40 lines of
+    code that is easy to read and test.
+  - *Starlette `BaseHTTPMiddleware`:* simpler to write, but heavier and known to interfere with
+    streaming responses (a stretch goal).
+- **Consequences:** CloudWatch Logs Insights can filter and aggregate on any field
+  (`filter request_id = "..."`, `stats avg(duration_ms) by path`). Raw JSON is harder to read in
+  a local terminal than plain text; piping through `jq` helps.
