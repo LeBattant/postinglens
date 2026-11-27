@@ -10,7 +10,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 4 / 11 done, 1 in review |
+| 1 | Local backend core (week 1) | 🔄 5 / 11 done, 1 in review |
 | 2 | Matching and evaluation (week 2) | 0 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
@@ -76,7 +76,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] ADR-006: API key authentication and error format
   - Note: the integration-test fixture from 1.11 was pulled forward (testcontainers + Alembic +
     per-test rollback), because auth needs real database lookups. CI runs it after unit tests.
-- [ ] 🔄 **1.5 Posting ingest** (`feat/posting-ingest`, done locally, PR not merged yet)
+- [x] **1.5 Posting ingest**
   - [x] `POST /postings` (JSON text) and `POST /postings/upload` (multipart PDF/TXT)
   - [x] Upload validation: type from magic bytes (415 on mismatch), 5 MB limit (413), 20 PDF
     pages, encrypted / text-less PDFs rejected, cleaned display file name; storage key is
@@ -90,11 +90,18 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     both request bodies. See ADR-007.
   - Note: a flaky test exposed that `now()` is the transaction start time. Timestamps now use
     `clock_timestamp()` (new migration), and `alembic check` compares server defaults too.
-- [ ] **1.6 LLM client wrapper** (`app/llm/client.py`)
-  - [ ] `LLMClient` protocol: `chat(messages, tools)` and `embed(texts)`
-  - [ ] `OpenAIClient`: timeouts, `tenacity` backoff on 429/5xx, one `llm_calls` row per call
-    (tokens, latency, estimated cost)
-  - [ ] `FakeLLMClient` in `tests/fakes.py` that plays back scripted responses
+- [ ] 🔄 **1.6 LLM client wrapper** (`feat/llm-client`, done locally, PR not merged yet)
+  - [x] `LLMClient` protocol: `chat(messages, tools)` and `embed(texts)`, with provider-neutral
+    types in `app/llm/types.py`
+  - [x] `OpenAIClient`: 25 s timeout, `tenacity` backoff on 429/5xx/timeouts (honours
+    `Retry-After`), SDK retries off, one `llm_calls` row per attempt (tokens, latency, estimated
+    cost), provider errors become 502
+  - [x] Dated price table with cached-token pricing (`app/llm/pricing.py`)
+  - [x] `FakeLLMClient` + `tool_calls()` / `answer()` helpers in `tests/fakes.py`
+  - [x] Client tested against the real SDK through a fake HTTP server (`httpx.MockTransport`)
+  - [x] `make llm-smoke`: two tiny real calls to check the key, models and cost tracking
+  - [x] ADR-008: LLM client wrapper
+  - Note: empty values in `.env` (e.g. `OPENAI_API_KEY=`) now mean "not set".
 - [ ] **1.7 Tool registry** (`app/llm/tools.py`)
   - [ ] Tool = name + Pydantic args model + handler; JSON schema generated from the model
   - [ ] `lookup_skill_alias`, `search_similar_postings` (stub until 1.10),
@@ -159,7 +166,8 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
 ## Phase 3: Ship on AWS and frontend (week 3)
 
 - [ ] **3.1 Runtime and Dockerfile**
-  - [ ] ADR: Lambda + Mangum vs App Runner
+  - [ ] ADR: Lambda + Mangum vs App Runner. Input: measured extraction latency vs API Gateway's
+    30 s limit (ADR-008); if too close, extraction becomes a background job (S.4)
   - [ ] Multi-stage Dockerfile (uv builder → Lambda Python 3.12 base); slim non-root image for
     local use; API added to `docker-compose.yml`
 - [ ] **3.2 Networking decision** (ADR): RDS private (Lambda in VPC, NAT ~$32/month,
