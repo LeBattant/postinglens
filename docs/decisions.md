@@ -124,3 +124,30 @@ Template:
 - **Consequences:** CloudWatch Logs Insights can filter and aggregate on any field
   (`filter request_id = "..."`, `stats avg(duration_ms) by path`). Raw JSON is harder to read in
   a local terminal than plain text; piping through `jq` helps.
+
+## ADR-006: API key authentication and error format
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** Every posting and profile belongs to one API key's user. Keys must be safe if the
+  database leaks, and clients need one predictable error format.
+- **Decision:**
+  - **Keys:** `pl_` + 32 random bytes (URL-safe base64). Only the **SHA-256** of the key is stored,
+    plus a 9-character display prefix. The plain key is printed once, at creation.
+  - **Lookup by hash** on a unique index, filtering out revoked keys. Unknown and revoked keys get
+    the same 401 message. `last_used_at` is written at most every 5 minutes.
+  - **Errors as Problem Details (RFC 9457)**, `application/problem+json`, with the request ID in
+    the body. Validation errors list fields but never echo the submitted values. Unhandled
+    exceptions become a generic 500 in the request middleware, so they keep the request ID and
+    never expose exception text.
+  - **404, not 403, for other users' resources**, so a client cannot tell whether an ID exists.
+- **Alternatives considered:**
+  - *bcrypt / argon2 for keys:* built for low-entropy passwords. A 256-bit random key cannot be
+    brute-forced, and a slow hash would add ~100 ms to every request and rule out lookup by hash.
+  - *HMAC-SHA256 with a server-side secret ("pepper"):* protects even against an attacker who has
+    the database and can test guesses offline, but random keys already make that useless, and it
+    adds a secret to rotate. Worth it for low-entropy tokens.
+  - *JWT or OAuth:* needed for browser logins and third parties, not for a single-tenant API
+    used with keys. The frontend sends the key in a header.
+  - *FastAPI's default `{"detail": ...}` errors:* the shape differs between error types.
+- **Consequences:** A leaked database does not leak usable keys. Keys cannot be recovered, only
+  replaced. Auth adds one indexed query per request.
