@@ -17,11 +17,12 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
 from app.db.models import User
 from app.llm.client import LLMClient
+from app.llm.schema import StrictModel, strict_json_schema
 from app.llm.types import ToolCall, ToolSpec
 
 logger = logging.getLogger(__name__)
@@ -32,15 +33,8 @@ _VALID_NAME = re.compile(r"[a-zA-Z0-9_-]{1,64}")
 MAX_RESULT_CHARS = 4_000
 
 
-class ToolArgs(BaseModel):
-    """Base class for tool arguments.
-
-    `extra="forbid"` puts `additionalProperties: false` in the schema, as OpenAI's strict mode
-    requires. Fields must not have defaults: strict mode needs every field to be required (use
-    `X | None` for "optional").
-    """
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
+class ToolArgs(StrictModel):
+    """Base class for tool arguments: no extra fields, no defaults (see app/llm/schema.py)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,12 +76,11 @@ class Tool:
     def __post_init__(self) -> None:
         if not _VALID_NAME.fullmatch(self.name):
             raise ValueError(f"invalid tool name {self.name!r}")
-        _check_strict(self.parameters, path=self.name)
+        strict_json_schema(self.args_model)  # raises if strict mode would reject it
 
     @property
     def parameters(self) -> dict[str, Any]:
-        schema: dict[str, Any] = _without_titles(self.args_model.model_json_schema())
-        return schema
+        return strict_json_schema(self.args_model)
 
     def spec(self) -> ToolSpec:
         return ToolSpec(name=self.name, description=self.description, parameters=self.parameters)
@@ -165,45 +158,3 @@ def _summarize(exc: ValidationError) -> str:
         location = ".".join(str(part) for part in error["loc"]) or "arguments"
         parts.append(f"{location}: {error['msg']}")
     return "; ".join(parts)
-
-
-def _without_titles(schema: Any) -> Any:
-    """Drop Pydantic's auto-generated "title" keys: noise for the model, and tokens on every call.
-
-    Only schema keywords are removed. A property that is literally named "title" stays.
-    """
-    if isinstance(schema, dict):
-        cleaned = {}
-        for key, value in schema.items():
-            if key == "title" and isinstance(value, str):
-                continue
-            if key in ("properties", "$defs") and isinstance(value, dict):
-                cleaned[key] = {name: _without_titles(sub) for name, sub in value.items()}
-            else:
-                cleaned[key] = _without_titles(value)
-        return cleaned
-    if isinstance(schema, list):
-        return [_without_titles(item) for item in schema]
-    return schema
-
-
-def _check_strict(schema: Any, path: str) -> None:
-    """Fail at import time if a schema would be rejected by OpenAI's strict mode."""
-    if isinstance(schema, dict):
-        if schema.get("type") == "object" or "properties" in schema:
-            properties = schema.get("properties", {})
-            if schema.get("additionalProperties") is not False:
-                raise ValueError(f"{path}: objects must forbid extra fields (use ToolArgs)")
-            missing = set(properties) - set(schema.get("required", []))
-            if missing:
-                raise ValueError(
-                    f"{path}: fields {sorted(missing)} have defaults; strict mode needs every "
-                    "field to be required (use `X | None` without a default)"
-                )
-        if "default" in schema:
-            raise ValueError(f"{path}: defaults are not allowed in strict tool schemas")
-        for key, value in schema.items():
-            _check_strict(value, f"{path}.{key}")
-    elif isinstance(schema, list):
-        for index, item in enumerate(schema):
-            _check_strict(item, f"{path}[{index}]")

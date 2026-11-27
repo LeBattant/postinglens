@@ -18,6 +18,7 @@ from app.llm.types import (
     ChatResponse,
     EmbeddingResponse,
     Message,
+    OutputSchema,
     ToolCall,
     ToolSpec,
     Usage,
@@ -29,6 +30,7 @@ class ChatRequest:
     messages: list[Message]
     tools: list[ToolSpec]
     meta: CallMeta
+    output: OutputSchema | None
 
 
 class FakeLLMClient:
@@ -45,10 +47,15 @@ class FakeLLMClient:
         self.embed_requests: list[list[str]] = []
 
     def chat(
-        self, messages: Sequence[Message], *, meta: CallMeta, tools: Sequence[ToolSpec] = ()
+        self,
+        messages: Sequence[Message],
+        *,
+        meta: CallMeta,
+        tools: Sequence[ToolSpec] = (),
+        output: OutputSchema | None = None,
     ) -> ChatResponse:
         # Copy: the caller may keep appending to its own list after this call.
-        self.chat_requests.append(ChatRequest(list(messages), list(tools), meta))
+        self.chat_requests.append(ChatRequest(list(messages), list(tools), meta, output))
         if not self._script:
             raise AssertionError(
                 f"FakeLLMClient: no scripted response left for chat call #{len(self.chat_requests)}"

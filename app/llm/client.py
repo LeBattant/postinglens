@@ -17,6 +17,7 @@ from openai.types.chat import (
     ChatCompletionMessageFunctionToolCallParam,
     ChatCompletionMessageParam,
 )
+from openai.types.shared_params import ResponseFormatJSONSchema
 from tenacity import (
     RetryCallState,
     Retrying,
@@ -37,6 +38,7 @@ from app.llm.types import (
     ChatResponse,
     EmbeddingResponse,
     Message,
+    OutputSchema,
     ToolCall,
     ToolSpec,
     Usage,
@@ -52,7 +54,12 @@ MAX_WAIT_SECONDS = 20.0
 
 class LLMClient(Protocol):
     def chat(
-        self, messages: Sequence[Message], *, meta: CallMeta, tools: Sequence[ToolSpec] = ()
+        self,
+        messages: Sequence[Message],
+        *,
+        meta: CallMeta,
+        tools: Sequence[ToolSpec] = (),
+        output: OutputSchema | None = None,
     ) -> ChatResponse: ...
 
     def embed(self, texts: Sequence[str], *, meta: CallMeta) -> EmbeddingResponse: ...
@@ -79,7 +86,12 @@ class OpenAIClient:
         self._sleep = sleep
 
     def chat(
-        self, messages: Sequence[Message], *, meta: CallMeta, tools: Sequence[ToolSpec] = ()
+        self,
+        messages: Sequence[Message],
+        *,
+        meta: CallMeta,
+        tools: Sequence[ToolSpec] = (),
+        output: OutputSchema | None = None,
     ) -> ChatResponse:
         completion = self._call(
             meta,
@@ -89,6 +101,7 @@ class OpenAIClient:
                 messages=[_message_param(m) for m in messages],
                 tools=[_tool_param(t) for t in tools] if tools else openai.omit,
                 reasoning_effort=self._reasoning_effort or openai.omit,  # type: ignore[arg-type]
+                response_format=_response_format(output) if output else openai.omit,
             ),
             usage_of=lambda c: _chat_usage(c.usage),
             model_of=lambda c: c.model,
@@ -291,6 +304,13 @@ def _tool_param(tool: ToolSpec) -> ChatCompletionFunctionToolParam:
             "parameters": dict(tool.parameters),
             "strict": tool.strict,
         },
+    }
+
+
+def _response_format(output: OutputSchema) -> ResponseFormatJSONSchema:
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": output.name, "schema": dict(output.schema), "strict": True},
     }
 
 
