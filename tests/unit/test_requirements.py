@@ -20,7 +20,7 @@ def valid(**overrides: Any) -> dict[str, Any]:
         "nice_to_have_skills": ["Kubernetes"],
         "years_of_experience": {"min": 5, "max": None},
         "education": None,
-        "languages": [{"language": "English", "level": "C1"}],
+        "languages": [{"language": "English", "level": "C1", "required": True}],
         "deadline": "2026-12-31",
     }
     data.update(overrides)
@@ -77,3 +77,25 @@ def test_output_schema_requires_every_field() -> None:
     assert OUTPUT.name == "posting_requirements"
     assert schema["additionalProperties"] is False
     assert set(schema["required"]) == set(PostingRequirements.model_fields)
+
+
+def test_a_language_without_required_is_rejected() -> None:
+    # Old (extract_v1) rows lack it: they are fixed by migration 54c2b88ce8a2, not by a default.
+    with pytest.raises(ValidationError, match=r"languages\.0\.required"):
+        PostingRequirements.model_validate(
+            valid(languages=[{"language": "English", "level": "C1"}])
+        )
+
+
+def test_default_prompt_explains_required_languages() -> None:
+    from app.llm.prompts import load_prompt
+    from app.services.extraction import DEFAULT_PROMPT
+
+    assert DEFAULT_PROMPT == "extract_v2"
+    assert (
+        "required is false when the language is described as a plus"
+        in load_prompt(DEFAULT_PROMPT).text
+    )
+    assert (
+        "required is false" not in load_prompt("extract_v1").text
+    )  # released versions never change

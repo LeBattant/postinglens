@@ -21,7 +21,7 @@ from app.services.skills import clean_skill_list, normalize_skills
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_PROMPT = "extract_v1"
+DEFAULT_PROMPT = "extract_v2"
 MAX_TOOL_ROUNDS = 3
 OUTPUT = output_schema("posting_requirements", PostingRequirements)
 INVALID_DETAIL = "The model did not return a valid extraction. Please try again."
