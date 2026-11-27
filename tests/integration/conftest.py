@@ -17,6 +17,7 @@ from testcontainers.community.postgres import PostgresContainer
 
 from app.db.session import get_db
 from app.main import create_app
+from app.services.storage import LocalStorage, get_storage
 
 # Same image as docker-compose.yml and CI.
 POSTGRES_IMAGE = "pgvector/pgvector:0.8.0-pg17"
@@ -53,11 +54,18 @@ def db(engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(db: Session) -> TestClient:
+def storage(tmp_path: Path) -> LocalStorage:
+    """Uploads go to a per-test temporary folder, never to var/uploads."""
+    return LocalStorage(tmp_path / "uploads")
+
+
+@pytest.fixture
+def client(db: Session, storage: LocalStorage) -> TestClient:
     app = create_app()
 
     def override_get_db() -> Iterator[Session]:
         yield db
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_storage] = lambda: storage
     return TestClient(app)
