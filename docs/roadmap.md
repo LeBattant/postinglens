@@ -10,7 +10,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 1 / 11 done, 1 in review |
+| 1 | Local backend core (week 1) | 🔄 2 / 11 done, 1 in review |
 | 2 | Matching and evaluation (week 2) | 0 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
@@ -46,7 +46,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - Note: MinIO was dropped (no maintained community images since late 2025). Uploads use
     a storage interface instead: filesystem locally, S3 on AWS, tested with `moto` (see 1.5).
   - Note: the API runs on the host (`make dev`) until the Dockerfile exists (3.1).
-- [ ] 🔄 **1.2 Database layer** (`feat/db-schema`, done locally, PR not merged yet)
+- [x] **1.2 Database layer**
   - [x] SQLAlchemy 2.0 models for the 8 tables: users, api_keys, profiles, postings,
     extractions (with prompt version + model), chunks (with embedding), skill_aliases, llm_calls
   - [x] Indexes on every foreign key; HNSW cosine index on `chunks.embedding`
@@ -55,11 +55,16 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] CI `migrations` job: upgrade → check → downgrade → upgrade against a real Postgres
   - [x] Make targets: `migrate`, `migration m="..."`, `db-downgrade`, `db-check`
   - [x] ADR-003 (sync SQLAlchemy, UUID keys, VARCHAR+CHECK enums) and ADR-004 (HNSW vs IVFFlat)
-- [ ] **1.3 Observability basics**
-  - [ ] `app/core/logging.py`: JSON logs
-  - [ ] Request-ID middleware (`X-Request-ID` or a new UUID) stored in a `contextvar`, added
-    to every log line and echoed in the response header
-  - [ ] `GET /ready`: runs `SELECT 1`, returns 503 when the database is down
+- [ ] 🔄 **1.3 Observability basics** (`feat/observability`, done locally, PR not merged yet)
+  - [x] `app/core/logging.py`: JSON logs (stdlib formatter); uvicorn logs routed through it
+  - [x] Request-ID middleware (`X-Request-ID` or a new UUID) stored in a `contextvar`, added
+    to every log line and echoed in the response header; unsafe incoming IDs are replaced
+  - [x] One access log line per request: method, path, status, duration
+  - [x] `GET /ready`: runs `SELECT 1`, returns 503 when the database is down (no details leaked)
+  - [x] 5 s database connect timeout so `/ready` fails fast
+  - [x] ADR-005: structured logging and request IDs
+  - Note: the local `DATABASE_URL` uses `127.0.0.1`, not `localhost`. The connect timeout
+    applies to each address `localhost` resolves to (IPv6 + IPv4), which doubled the wait.
 - [ ] **1.4 Auth and error handling**
   - [ ] `app/core/security.py`: generate `pl_<random>` keys, store only their SHA-256
     (ADR: why a fast hash is fine for random keys but not for passwords)
