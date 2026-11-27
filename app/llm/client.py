@@ -289,6 +289,7 @@ def _tool_param(tool: ToolSpec) -> ChatCompletionFunctionToolParam:
             "name": tool.name,
             "description": tool.description,
             "parameters": dict(tool.parameters),
+            "strict": tool.strict,
         },
     }
 

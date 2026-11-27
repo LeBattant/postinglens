@@ -189,6 +189,7 @@ def test_tools_and_a_tool_round_trip_are_sent_in_openai_format(recorder: InMemor
                 "name": "lookup_skill_alias",
                 "description": "Normalize a skill name.",
                 "parameters": {"type": "object", "properties": {"name": {"type": "string"}}},
+                "strict": True,
             },
         }
     ]

@@ -45,7 +45,10 @@ class Message:
 class ToolSpec:
     name: str
     description: str
-    parameters: Mapping[str, Any]  # JSON schema, generated from a Pydantic model (step 1.7)
+    parameters: Mapping[str, Any]  # JSON schema, generated from a Pydantic model (app/llm/tools.py)
+    # Ask the provider to guarantee arguments that match the schema (OpenAI "strict" mode).
+    # We still validate them with Pydantic: defence in depth, and other providers may not.
+    strict: bool = True
 
 
 @dataclass(frozen=True, slots=True)
