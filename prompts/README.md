@@ -1,0 +1,19 @@
+# Prompts
+
+Each file is one prompt version: `<task>_v<number>.md`, for example `extract_v1.md`. The file
+name (without `.md`) is the version that is stored with every result, so any extraction can be
+traced back to the exact prompt that produced it.
+
+Rules:
+
+- **Never edit a released version.** Copy it to the next number (`extract_v2.md`) and change the
+  copy. Results stored under `extract_v1` must keep meaning "produced by this text", and the eval
+  compares versions side by side (step 2.8).
+- The whole file is sent as the system prompt, so keep notes about a prompt out of the file
+  (write them in this README or in the eval report instead).
+- Untrusted text (the posting) never goes in a prompt file. Code adds it to the user message,
+  wrapped in `<posting>` tags (see `app/llm/prompts.py`).
+
+| Version | Used for | Notes |
+|---|---|---|
+| `extract_v1` | Posting requirements extraction | First version. |
