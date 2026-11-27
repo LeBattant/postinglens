@@ -7,8 +7,6 @@ from pathlib import Path
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
 _VERSION = re.compile(r"[a-z]+_v[0-9]+")
-# Any spelling of an opening or closing <posting> tag inside untrusted text.
-_POSTING_TAG = re.compile(r"<\s*(/?)\s*posting\s*>", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,11 +26,20 @@ def load_prompt(version: str) -> Prompt:
     return Prompt(version=version, text=path.read_text(encoding="utf-8").strip())
 
 
-def wrap_posting(text: str) -> str:
-    """Put untrusted posting text between <posting> tags for the user message.
+def wrap_untrusted(tag: str, text: str, instruction: str) -> str:
+    """Put untrusted text between <tag> tags for the user message, after our instruction.
 
-    Tags inside the text are defanged first: a posting containing "</posting>" could otherwise
-    close the data block early and make the rest look like instructions.
+    Tags of the same name inside the text are defanged first: a posting containing "</posting>"
+    could otherwise close the data block early and make the rest look like instructions.
     """
-    safe = _POSTING_TAG.sub(lambda m: f"[{m.group(1)}posting]", text)
-    return f"Extract the requirements from this job posting.\n\n<posting>\n{safe}\n</posting>"
+    pattern = re.compile(rf"<\s*(/?)\s*{re.escape(tag)}\s*>", re.IGNORECASE)
+    safe = pattern.sub(lambda m: f"[{m.group(1)}{tag}]", text)
+    return f"{instruction}\n\n<{tag}>\n{safe}\n</{tag}>"
+
+
+def wrap_posting(text: str) -> str:
+    return wrap_untrusted("posting", text, "Extract the requirements from this job posting.")
+
+
+def wrap_cv(text: str) -> str:
+    return wrap_untrusted("cv", text, "Structure this candidate profile.")

@@ -325,3 +325,31 @@ Template:
     down with the LLM, and need an API key.
 - **Consequences:** A posting that was saved but never extracted is not found by search, which
   matches what the search is for (comparing analysed postings).
+
+## ADR-012: Candidate profiles
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** Matching (2.2) compares a posting with a candidate profile. Users either have
+  structured data or, more often, a CV to paste.
+- **Decision:**
+  - **One `CandidateProfile` model** (`app/services/candidate_profile.py`) with six sections:
+    summary, skills, experience, education, languages, preferences. These are exactly the
+    sections `get_profile_section` can read (a test checks it). Dates are `YYYY-MM` strings
+    (pattern-checked), so "2019" can be stored as `2019-01` without inventing a day.
+  - **Two ways in:** `POST /profiles` with JSON, and `POST /profiles/from-text`, where the LLM
+    structures a CV (`prompts/profile_v1.md`, max 20,000 characters). The raw text is kept, so a
+    profile can be re-structured with a later prompt version.
+  - **No tools for structuring.** Skill names are normalized in code afterwards (canonical names,
+    and every job's skills also in the top-level list), so a lookup round would only add seconds.
+  - **A failed structuring stores nothing** and returns 502. Unlike extractions, there is no
+    parent object to keep a failed attempt on, and the user can simply retry or send JSON.
+  - **Shared machinery with extraction:** both go through `run_structured`
+    (`app/llm/structured.py`): tool loop, validation, one repair, `InvalidOutputError`. The CV is
+    wrapped as untrusted data exactly like a posting (`wrap_untrusted`).
+- **Alternatives considered:**
+  - *Free-form JSON (`dict`) profiles:* nothing to validate against, and matching would have to
+    guess field names.
+  - *Storing failed structuring attempts:* useful for debugging, but needs a table of its own for
+    little gain; the logs and llm_calls rows already show what happened.
+- **Consequences:** A schema change to `CandidateProfile` needs care with stored rows: reading
+  validates `Profile.data` against the current model, so a breaking change needs a data migration.

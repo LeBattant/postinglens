@@ -40,3 +40,19 @@ def normalize_skills(db: Session, names: Iterable[str]) -> dict[str, str | None]
         )
     }
     return {name: by_alias.get(key) or by_canonical.get(key) for name, key in keys.items()}
+
+
+def clean_skill_list(
+    skills: Iterable[str], canonical: dict[str, str | None], exclude: Iterable[str] = ()
+) -> list[str]:
+    """Canonical names (from normalize_skills), whitespace tidied, blanks and case-insensitive
+    duplicates dropped, order kept. Names in `exclude` are dropped too (e.g. a nice-to-have skill
+    that is already required)."""
+    seen = {normalize_key(name) for name in exclude}
+    cleaned = []
+    for raw in skills:
+        name = canonical.get(raw) or " ".join(raw.split())
+        if name and normalize_key(name) not in seen:
+            seen.add(normalize_key(name))
+            cleaned.append(name)
+    return cleaned

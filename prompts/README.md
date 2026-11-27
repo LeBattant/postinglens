@@ -17,3 +17,4 @@ Rules:
 | Version | Used for | Notes |
 |---|---|---|
 | `extract_v1` | Posting requirements extraction | First version. |
+| `profile_v1` | Structuring a CV into a candidate profile | First version. |

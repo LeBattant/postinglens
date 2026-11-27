@@ -22,6 +22,7 @@ from app.llm.client import get_llm_client
 from app.llm.errors import LLMError
 from app.llm.toolbox import LOOKUP_SKILL_ALIASES, extraction_tools
 from app.llm.types import CallMeta, Message
+from scripts._checks import require_database
 
 SMOKE = "smoke"
 CALLS = 3
@@ -29,6 +30,7 @@ CALLS = 3
 
 def main() -> None:
     configure_logging("WARNING")  # the client's own log lines would repeat what is printed below
+    require_database()  # before any API call
     settings = get_settings()
     try:
         client = get_llm_client()

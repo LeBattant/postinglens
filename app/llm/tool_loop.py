@@ -51,7 +51,7 @@ def run_tool_loop(
 
     for model_call in range(1, max_tool_rounds + 2):
         response = llm.chat(transcript, meta=meta, tools=specs, output=output)
-        usage = _add(usage, response.usage)
+        usage += response.usage
         transcript.append(response.message)
 
         if not response.message.tool_calls:
@@ -77,11 +77,3 @@ def run_tool_loop(
             tool_calls += 1
 
     raise AssertionError("unreachable: the loop returns or raises")  # pragma: no cover
-
-
-def _add(a: Usage, b: Usage) -> Usage:
-    return Usage(
-        input_tokens=a.input_tokens + b.input_tokens,
-        output_tokens=a.output_tokens + b.output_tokens,
-        cached_input_tokens=a.cached_input_tokens + b.cached_input_tokens,
-    )
