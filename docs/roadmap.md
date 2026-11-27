@@ -10,7 +10,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 6 / 11 done, 1 in review |
+| 1 | Local backend core (week 1) | 🔄 7 / 11 done, 2 in review |
 | 2 | Matching and evaluation (week 2) | 0 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
@@ -102,7 +102,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] `make llm-smoke`: two tiny real calls to check the key, models and cost tracking
   - [x] ADR-008: LLM client wrapper
   - Note: empty values in `.env` (e.g. `OPENAI_API_KEY=`) now mean "not set".
-- [ ] 🔄 **1.7 Tool registry** (`feat/tool-registry`, done locally, PR not merged yet)
+- [x] **1.7 Tool registry** (strict schemas accepted by OpenAI, checked with `make llm-smoke`)
   - [x] Tool = name + Pydantic args model + handler; JSON schema generated from the model,
     OpenAI strict mode, checked when the module is imported
   - [x] Errors (unknown tool, bad JSON, invalid arguments, handler crash) returned to the model
@@ -114,22 +114,29 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] `make llm-smoke` also sends the real tool definitions to OpenAI
   - [x] ADR-009: tool registry and the model's tools
   - Note: the vector search was pulled forward from 1.10, and the HNSW filter test from 1.11.
-- [ ] **1.8 Tool loop and extraction**
-  - [ ] `app/llm/tool_loop.py`: send → run requested tools → send results → repeat, with a
-    max-iterations guard; unknown or failing tools return an error result to the model
-  - [ ] `PostingRequirements` Pydantic schema (title, company, location, work mode, seniority,
-    required / nice-to-have skills, years min/max, education, languages, deadline)
-  - [ ] Validation with one repair prompt, then a clean failure
-  - [ ] `prompts/extract_v1.md` + loader returning `(text, version)`; version stored with
-    each extraction
-  - [ ] Prompt-injection defence: posting wrapped in `<posting>…</posting>`, system prompt says
-    it is data only
-  - [ ] Extraction runs synchronously on ingest (v1)
-- [ ] **1.9 Tool loop unit tests** with the fake client
-  - [ ] Scripted tool call → final answer; several tool calls in one turn
-  - [ ] Malformed JSON → successful repair; failed repair → clean error
-  - [ ] Max-iterations guard; unknown tool; tool that raises
-  - [ ] Injection posting: output still valid, no unwanted tool calls
+- [ ] 🔄 **1.8 Tool loop and extraction** (`feat/extraction`, done locally, PR not merged yet)
+  - [x] `app/llm/tool_loop.py`: send → run requested tools → send results → repeat, at most 3
+    tool rounds; unknown or failing tools return an error result to the model
+  - [x] `PostingRequirements` Pydantic schema (title, company, location, work mode, seniority,
+    required / nice-to-have skills, years min/max, education, languages, deadline), sent as a
+    strict structured-output schema
+  - [x] Validation with one repair prompt, then a clean failure (stored + 502)
+  - [x] `prompts/extract_v1.md` + loader; version stored with each extraction
+  - [x] Prompt-injection defence: posting wrapped in `<posting>…</posting>` with inner tags
+    defanged, system prompt says it is data only, strict schema, capped loop
+  - [x] Skills normalized in code after extraction
+  - [x] `POST /postings/{id}/extractions` and `GET /postings/{id}/extractions`
+  - [x] `make extract-demo`: real extraction of two sample postings (one tries an injection)
+  - [x] ADR-010: tool loop and extraction
+  - Note: extraction is its own endpoint instead of running on ingest (ADR-010).
+  - Note: measured 10-13 s per extraction (one tool round + answer), about $0.002 each.
+- [ ] 🔄 **1.9 Tool loop unit tests** with the fake client (written with 1.8, same PR)
+  - [x] Scripted tool call → final answer; several tool calls in one turn
+  - [x] Malformed JSON → successful repair; failed repair → clean error
+  - [x] Max-iterations guard; unknown tool; tool that raises
+  - [x] Injection posting: inner tags defanged, injected fields rejected, loop capped
+  - Note: whether the *model* resists an injection is measured live (`make extract-demo`) and
+    by an injection posting in the gold set (2.4), not by unit tests.
 - [ ] **1.10 Chunking, embeddings, seed data**
   - [ ] `app/services/chunking.py`: fixed size with overlap (e.g. ~500 tokens / 50 overlap)
     plus an ADR explaining the sizes
