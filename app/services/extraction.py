@@ -17,6 +17,7 @@ from app.llm.tool_loop import LoopResult, run_tool_loop
 from app.llm.toolbox import extraction_tools
 from app.llm.tools import ToolContext
 from app.llm.types import CallMeta, Message, OutputSchema, Usage
+from app.services.embeddings import ensure_chunks
 from app.services.requirements import PostingRequirements
 from app.services.skills import normalize_skills
 
@@ -155,6 +156,16 @@ def run_extraction(
             "duration_ms": round((time.perf_counter() - start) * 1000),
         },
     )
+    # Embed the posting so later extractions can find it with search_similar_postings. Best
+    # effort: the extraction is stored and correct either way, and the next extraction of this
+    # posting retries (ensure_chunks only embeds what is missing).
+    try:
+        ensure_chunks(db, llm, user, posting)
+    except LLMError:
+        db.rollback()
+        logger.warning(
+            "embedding failed; posting not searchable yet", extra={"posting_id": posting.id}
+        )
     return extraction
 
 

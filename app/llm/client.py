@@ -53,6 +53,8 @@ MAX_WAIT_SECONDS = 20.0
 
 
 class LLMClient(Protocol):
+    embedding_model: str  # stored with every chunk, to detect a model change
+
     def chat(
         self,
         messages: Sequence[Message],
