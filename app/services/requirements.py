@@ -44,6 +44,9 @@ class YearsOfExperience(StrictModel):
 class LanguageRequirement(StrictModel):
     language: str = Field(min_length=1, max_length=50, description='e.g. "German".')
     level: str | None = Field(max_length=30, description='As stated, e.g. "C1", "fluent".')
+    # F4 (roadmap): "Dutch is a plus" must not count like "fluent English required". No default:
+    # strict schemas need every field required, so stored rows got it from a data migration.
+    required: bool = Field(description="false when described as a plus, preferred or optional.")
 
 
 class PostingRequirements(StrictModel):
