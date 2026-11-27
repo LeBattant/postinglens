@@ -107,7 +107,9 @@ class Profile(UUIDPrimaryKey, CreatedAt, Base):
     # Original free text, when the profile was created from text rather than JSON.
     raw_text: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+        DateTime(timezone=True),
+        server_default=func.clock_timestamp(),
+        onupdate=func.clock_timestamp(),
     )
 
 
