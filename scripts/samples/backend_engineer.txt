@@ -1,0 +1,24 @@
+Senior Backend Engineer (Python) - Northwind Logistics
+
+Location: Amsterdam, Netherlands (hybrid, 2 days a week in the office)
+
+About the role
+Northwind Logistics moves 40,000 parcels a day. You will join the platform team that owns our
+routing and tracking APIs.
+
+What you bring
+- 5+ years of professional experience building backend services
+- Strong Python; experience with FastAPI or Django
+- Postgres, including query tuning
+- Docker and CI/CD pipelines (we use GitHub Actions)
+- Experience with AWS (Lambda, SQS, RDS)
+
+Nice to have
+- k8s
+- Terraform
+- Event-driven architectures with Kafka
+
+Languages: fluent English; Dutch is a plus but not required.
+Education: BSc in Computer Science or equivalent practical experience.
+
+Apply before 15 January 2027.

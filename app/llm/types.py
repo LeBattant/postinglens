@@ -52,6 +52,17 @@ class ToolSpec:
 
 
 @dataclass(frozen=True, slots=True)
+class OutputSchema:
+    """Constrains the model's final answer to JSON matching this schema (structured outputs).
+
+    The model may still call tools first; the constraint applies to its text answer.
+    """
+
+    name: str
+    schema: Mapping[str, Any]  # strict JSON schema (app/llm/schema.py)
+
+
+@dataclass(frozen=True, slots=True)
 class Usage:
     input_tokens: int = 0
     output_tokens: int = 0

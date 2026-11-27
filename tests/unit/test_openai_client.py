@@ -18,7 +18,7 @@ from app.core.logging import request_id_var
 from app.db.models import EMBEDDING_DIM, LLMCallPurpose, LLMCallStatus
 from app.llm.client import OpenAIClient, get_llm_client
 from app.llm.errors import LLMError
-from app.llm.types import CallMeta, Message, ToolCall, ToolSpec, Usage
+from app.llm.types import CallMeta, Message, OutputSchema, ToolCall, ToolSpec, Usage
 from tests.fakes import InMemoryRecorder
 
 META = CallMeta(purpose=LLMCallPurpose.EXTRACT, prompt_version="extract_v1")
@@ -399,3 +399,23 @@ def test_client_is_built_from_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert isinstance(built, OpenAIClient)
     assert built.chat_model == "gpt-5-nano"
+
+
+def test_output_schema_is_sent_as_strict_response_format(recorder: InMemoryRecorder) -> None:
+    api = FakeOpenAI(completion('{"title": "x"}'))
+    schema = {"type": "object", "properties": {"title": {"type": "string"}}}
+
+    _chat(api.client(recorder), output=OutputSchema(name="posting_requirements", schema=schema))
+
+    assert api.requests[0]["response_format"] == {
+        "type": "json_schema",
+        "json_schema": {"name": "posting_requirements", "schema": schema, "strict": True},
+    }
+
+
+def test_no_response_format_without_an_output_schema(recorder: InMemoryRecorder) -> None:
+    api = FakeOpenAI(completion())
+
+    _chat(api.client(recorder))
+
+    assert "response_format" not in api.requests[0]

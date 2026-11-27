@@ -258,3 +258,40 @@ Template:
   HNSW search showed that a graph of many near-identical vectors can leave distant nodes
   unreachable for any scan setting; real embeddings are far less clustered, but very similar
   postings from one user could make recall worse. The eval (step 2.5) measures what matters.
+
+## ADR-010: Tool loop and extraction
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** Extraction turns posting text into `PostingRequirements`. The model may call tools
+  first, its answer must validate, and the posting itself is untrusted input.
+- **Decision:**
+  - **Tool loop** (`app/llm/tool_loop.py`): call the model; run every tool it asks for, in order;
+    send the results back; repeat until it answers. At most 3 tool rounds, then
+    `ToolLoopLimitError` (502). The loop is provider-neutral and unit-tested with a fake model.
+  - **Structured outputs for the answer**: the schema generated from `PostingRequirements` is sent
+    as a strict `response_format`, so the JSON shape is enforced by the provider. Pydantic
+    validates again, including rules a schema cannot express (`min <= max` years).
+  - **One repair attempt**: if validation fails, the exact errors go back to the model in the same
+    conversation, once. A second failure stores a failed extraction and returns 502.
+  - **Skills normalized in code after the model**: canonical names, no duplicates, a skill in at
+    most one list, whether or not the model used `lookup_skill_aliases`.
+  - **Versioned prompts** in `prompts/extract_v1.md`; released versions are never edited, and the
+    version is stored with every extraction.
+  - **Prompt-injection defence in layers**: the posting goes in the user message between
+    `<posting>` tags, with any `<posting>` tags inside it defanged; the system prompt says the
+    block is data; extra fields fail strict validation; tools are read-only and owner-scoped
+    (ADR-009); the tool loop is capped.
+  - **Its own endpoint**, `POST /postings/{id}/extractions`, instead of running on ingest (which the
+    roadmap first planned). Ingest stays fast and never fails because of the LLM, extraction can
+    be re-run, and it can become a background job (202 + polling) without changing ingest.
+    Failed attempts are stored and listed too.
+- **Alternatives considered:**
+  - *Plain JSON in the prompt, no structured outputs:* works, but invalid shapes become common and
+    every repair costs another 5-7 seconds.
+  - *Unlimited repairs or tool rounds:* unbounded cost and latency.
+  - *Extraction on ingest:* one request instead of two, but a slow or failing model would fail
+    the upload too.
+- **Consequences:** Measured on two sample postings with gpt-5-mini (reasoning effort low): one tool
+  round plus the answer took 10 s and 13 s, about $0.002 each. That is inside API Gateway's 30 s
+  limit, but a repair adds 6-7 s, so the 3.1 decision (Lambda vs App Runner, or a background job)
+  should be made with eval-scale numbers.
