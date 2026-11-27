@@ -353,3 +353,26 @@ Template:
     little gain; the logs and llm_calls rows already show what happened.
 - **Consequences:** A schema change to `CandidateProfile` needs care with stored rows: reading
   validates `Profile.data` against the current model, so a breaking change needs a data migration.
+
+## ADR-013: Changing the schemas of stored JSON
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** `PostingRequirements` and `CandidateProfile` are stored as JSONB and validated with
+  the current Pydantic model when read. Finding F4 needed a new field: `languages[].required`.
+- **Decision:** a change to one of these models is three things, shipped together:
+  1. **The model change.** No defaults (strict schemas forbid them), so the field is required.
+  2. **A data migration** (Alembic, SQL on the JSONB) that brings stored rows to the new shape,
+     with a downgrade. For F4, every stored language became `required: true`, which is what
+     `extract_v1` asked for. A test runs it on real rows in a scratch database, because the CI
+     migrations job only proves migrations on an empty database.
+  3. **A new prompt version** (`extract_v2`) when the model must be told about the change.
+     Released prompts are never edited; v2 differs from v1 only in the languages line, so the
+     eval can attribute any difference to that one change.
+- **Alternatives considered:**
+  - *A default value (`required: bool = True`):* simplest, but strict mode rejects defaults, and a
+    default would hide old rows instead of fixing them.
+  - *Versioned JSON documents (a `schema_version` key and readers per version):* needed when old
+    rows cannot be converted; overkill while every change can be migrated.
+  - *Editing `extract_v1`:* would make stored `extract_v1` results lie about their prompt.
+- **Consequences:** Schema changes cost a migration each, so batch them, and make them before the
+  gold set is labelled (2.4): a change after labelling means relabelling.

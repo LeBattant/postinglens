@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 0 / 10 done, 1 in review |
+| 2 | Matching and evaluation (week 2) | 🔄 1 / 10 done |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -157,7 +157,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
 
 ## Phase 2: Matching and evaluation (week 2)
 
-- [ ] 🔄 **2.1 Profiles** (`feat/profiles`, done locally, PR not merged yet)
+- [x] **2.1 Profiles**
   - [x] `CandidateProfile` schema with the six sections `get_profile_section` reads
   - [x] `POST /profiles` (structured JSON) and `POST /profiles/from-text` (CV structured by the
     LLM with `prompts/profile_v1.md`, raw text kept)
@@ -186,8 +186,10 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [ ] Token-bucket rate limit per key → 429 (ADR: in-memory vs Postgres on Lambda)
 - [ ] **2.4 Gold dataset:** 30–50 synthetic postings in `eval/gold/NNN.json` (remote / hybrid /
   onsite, missing fields, non-English, hidden skills, one injection); a test validates every file
-  - [ ] **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
-    labelled against the final schema (a later change means relabelling everything)
+  - [ ] 🔄 **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
+    labelled against the final schema (`feat/language-required`, done locally, PR not merged
+    yet: model field, `extract_v2` as the default prompt, data migration `54c2b88ce8a2` tested on
+    real rows, ADR-013)
   - [ ] Labelling guide (`eval/LABELLING.md`) settling F3, F5, F6 and F11 before any posting is
     labelled: "X or Y" alternatives, skill granularity (platform vs service), qualifiers of a
     skill ("Postgres, including query tuning"), general concepts ("APIs", "data pipelines") and
@@ -207,7 +209,8 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   weighted kappa or Spearman
 - [ ] **2.8 Comparison:** `extract_v2.md` (or a second model) vs v1; report the winner per field
   and why
-  - [ ] Candidate change for v2: location as place only, without work-mode details (F2)
+  - [ ] v1 vs v2 measures the F4 change (`required` on languages) on its own
+  - [ ] Candidate change for v3: location as place only, without work-mode details (F2)
 - [ ] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
 - [ ] **2.10 First results table** in the README
@@ -261,7 +264,7 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F1 | 2026-11-27, `make extract-demo` | "Postgres" and "k8s" came back unnormalized: the local `skill_aliases` table was empty. | 1.10 (`make seed`), fixed |
 | F2 | 2026-11-27, `make extract-demo` | `location` included work-mode details: "Amsterdam, Netherlands (hybrid, 2 days a week in the office)". | 2.4 labelling guide, 2.8 prompt v2 |
 | F3 | 2026-11-27, `make extract-demo` | "FastAPI or Django" became two required skills; the schema cannot say "either one", so matching would mark a FastAPI-only candidate as missing Django. | 2.4 labelling rule (alternatives count as nice-to-have), 2.2 matcher leniency |
-| F4 | 2026-11-27, `make extract-demo` | Dutch ("a plus but not required") was listed like a required language; languages have no required/optional flag. | 2.4, schema change before labelling |
+| F4 | 2026-11-27, `make extract-demo` | Dutch ("a plus but not required") was listed like a required language; languages have no required/optional flag. | Schema + `extract_v2` + data migration (ADR-013), in review; 2.2 matcher leniency |
 | F5 | 2026-11-27, `make extract-demo` | Skill granularity is a judgement call: AWS plus Lambda, SQS and RDS listed separately. Without one rule, exact-match F1 is meaningless. | 2.4 labelling guide; seed data already keeps services separate from "AWS" |
 | F6 | 2026-11-27, second `make extract-demo` | "Postgres, including query tuning" produced a separate required skill "query tuning": qualifiers of a skill become skills. | 2.4 labelling rule (a qualifier is not a separate skill) |
 | F7 | 2026-11-27, second `make extract-demo` | The injection sample lost "English at B2 level", which comes *after* the attack block (kept in the first run). The defence held, but recall suffered. | 2.4 injection posting with real requirements after the attack |
