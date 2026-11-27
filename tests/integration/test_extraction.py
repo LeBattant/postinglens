@@ -23,6 +23,7 @@ from app.llm.client import get_llm_client
 from app.llm.errors import LLMError
 from app.llm.prompts import load_prompt
 from app.services.api_keys import create_user_with_key
+from app.services.extraction import DEFAULT_PROMPT
 from app.services.postings import create_text_posting
 from tests.fakes import FakeLLMClient, answer, tool_calls
 
@@ -42,7 +43,7 @@ def good(**overrides: Any) -> dict[str, Any]:
         "nice_to_have_skills": ["k8s"],
         "years_of_experience": {"min": 5, "max": None},
         "education": None,
-        "languages": [{"language": "English", "level": "fluent"}],
+        "languages": [{"language": "English", "level": "fluent", "required": True}],
         "deadline": "2026-12-31",
     }
     data.update(overrides)
@@ -102,7 +103,7 @@ def test_extraction_with_a_tool_round(
     assert response.status_code == 201, response.text
     body = response.json()
     assert body["status"] == "succeeded"
-    assert (body["prompt_version"], body["model"]) == ("extract_v1", "fake-model")
+    assert (body["prompt_version"], body["model"]) == (DEFAULT_PROMPT, "fake-model")
     assert body["data"]["title"] == "Senior Backend Engineer"
     assert body["data"]["deadline"] == "2026-12-31"
     # The tool really ran against the alias table, and its result went back to the model.
@@ -148,12 +149,12 @@ def test_the_request_to_the_model(
 
     (request,) = llm.chat_requests
     system, user = request.messages
-    assert system.content == load_prompt("extract_v1").text
+    assert system.content == load_prompt(DEFAULT_PROMPT).text
     assert user.content is not None and user.content.endswith(f"<posting>\n{POSTING}\n</posting>")
     assert [t.name for t in request.tools] == ["lookup_skill_aliases", "search_similar_postings"]
     assert request.output is not None and request.output.name == "posting_requirements"
     assert request.meta.purpose == LLMCallPurpose.EXTRACT
-    assert (request.meta.prompt_version, request.meta.user_id) == ("extract_v1", ada[0].id)
+    assert (request.meta.prompt_version, request.meta.user_id) == (DEFAULT_PROMPT, ada[0].id)
 
 
 # --- repair --------------------------------------------------------------------------------
@@ -382,3 +383,18 @@ def test_extracted_postings_become_searchable(
 
     tool_result = json.loads(llm.chat_requests[1].messages[-1].content or "")
     assert [p["posting_id"] for p in tool_result["postings"]] == [str(posting.id)]
+
+
+def test_optional_languages_keep_required_false(
+    client: TestClient, ada: tuple[User, dict[str, str]], posting: Posting
+) -> None:
+    # F4: "fluent English; Dutch is a plus" must keep the difference through normalization.
+    languages = [
+        {"language": "English", "level": "fluent", "required": True},
+        {"language": "Dutch", "level": None, "required": False},
+    ]
+    _use(client, FakeLLMClient([answer(good(languages=languages))]))
+
+    data = _extract(client, posting, ada[1]).json()["data"]
+
+    assert data["languages"] == languages
