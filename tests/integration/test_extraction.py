@@ -10,7 +10,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import PROBLEM_CONTENT_TYPE
-from app.db.models import Extraction, ExtractionStatus, LLMCallPurpose, Posting, SkillAlias, User
+from app.db.models import (
+    Chunk,
+    Extraction,
+    ExtractionStatus,
+    LLMCallPurpose,
+    Posting,
+    SkillAlias,
+    User,
+)
 from app.llm.client import get_llm_client
 from app.llm.errors import LLMError
 from app.llm.prompts import load_prompt
@@ -293,3 +301,84 @@ def test_prompt_injection_in_the_posting_stays_inside_the_data_block(
     assert user_message.count("</posting>") == 1  # only our own closing tag
     assert user_message.rstrip().endswith("</posting>")
     assert "[/posting]" in user_message  # the posting's fake tag, defanged
+
+
+# --- embedding after extraction (ADR-011) --------------------------------------------------
+
+
+def _chunks(db: Session, posting: Posting) -> list[Chunk]:
+    return list(
+        db.scalars(select(Chunk).where(Chunk.posting_id == posting.id).order_by(Chunk.chunk_index))
+    )
+
+
+def test_a_successful_extraction_embeds_the_posting(
+    client: TestClient, db: Session, ada: tuple[User, dict[str, str]], posting: Posting
+) -> None:
+    llm = _use(client, FakeLLMClient([answer(good())]))
+
+    _extract(client, posting, ada[1])
+
+    (chunk,) = _chunks(db, posting)  # a short posting is one chunk
+    assert chunk.content == POSTING
+    assert chunk.embedding_model == "fake-embedding"
+    assert llm.embed_requests == [[POSTING]]
+
+
+def test_embedding_happens_once_per_posting(
+    client: TestClient, db: Session, ada: tuple[User, dict[str, str]], posting: Posting
+) -> None:
+    llm = _use(client, FakeLLMClient([answer(good()), answer(good())]))
+
+    _extract(client, posting, ada[1])
+    _extract(client, posting, ada[1])
+
+    assert len(llm.embed_requests) == 1
+    assert len(_chunks(db, posting)) == 1
+
+
+def test_a_new_embedding_model_re_embeds(
+    client: TestClient, db: Session, ada: tuple[User, dict[str, str]], posting: Posting
+) -> None:
+    _use(client, FakeLLMClient([answer(good())], embedding_model="old-model"))
+    _extract(client, posting, ada[1])
+    _use(client, FakeLLMClient([answer(good())], embedding_model="new-model"))
+
+    _extract(client, posting, ada[1])
+
+    assert [c.embedding_model for c in _chunks(db, posting)] == ["new-model"]
+
+
+def test_an_embedding_failure_does_not_fail_the_extraction(
+    client: TestClient, db: Session, ada: tuple[User, dict[str, str]], posting: Posting
+) -> None:
+    _use(client, FakeLLMClient([answer(good())], embed_error=LLMError()))
+
+    response = _extract(client, posting, ada[1])
+
+    assert response.status_code == 201
+    assert response.json()["status"] == "succeeded"
+    assert _chunks(db, posting) == []  # retried on the next extraction
+
+
+def test_extracted_postings_become_searchable(
+    client: TestClient, db: Session, ada: tuple[User, dict[str, str]], posting: Posting
+) -> None:
+    _use(client, FakeLLMClient([answer(good())]))
+    _extract(client, posting, ada[1])  # embeds POSTING as its only chunk
+    newer = create_text_posting(db, ada[0], "Backend engineer, Python and PostgreSQL.")
+    # Fake embeddings are deterministic: searching for POSTING's text finds POSTING's chunk.
+    llm = _use(
+        client,
+        FakeLLMClient(
+            [
+                tool_calls(("search_similar_postings", {"query": POSTING, "limit": 3})),
+                answer(good()),
+            ]
+        ),
+    )
+
+    _extract(client, newer, ada[1])
+
+    tool_result = json.loads(llm.chat_requests[1].messages[-1].content or "")
+    assert [p["posting_id"] for p in tool_result["postings"]] == [str(posting.id)]

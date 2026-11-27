@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo seed
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -25,6 +25,7 @@ help:
 	@echo "db-downgrade  undo the latest migration"
 	@echo "db-check   fail if the models and the migrations have drifted apart"
 	@echo "user       create a user + API key in the local DB: make user name=\"Demo user\""
+	@echo "seed       skill aliases (idempotent); make seed demo=1 also creates a demo user"
 	@echo "llm-smoke  three tiny real OpenAI calls: chat, embedding, tool call (checks key, schemas, costs)"
 	@echo "extract-demo  real extraction of the postings in scripts/samples (incl. a prompt injection)"
 
@@ -93,3 +94,6 @@ llm-smoke:
 
 extract-demo:
 	uv run python -m scripts.extract_demo
+
+seed:
+	uv run python -m scripts.seed $(if $(demo),--demo-user,)

@@ -39,7 +39,11 @@ class FakeLLMClient:
         script: Iterable[ChatResponse | Exception] = (),
         *,
         embeddings: Mapping[str, list[float]] | None = None,
+        embedding_model: str = "fake-embedding",
+        embed_error: Exception | None = None,
     ) -> None:
+        self.embedding_model = embedding_model
+        self._embed_error = embed_error
         self._script: deque[ChatResponse | Exception] = deque(script)
         # Fixed vectors for chosen texts (vector-search tests); other texts get fake_embedding().
         self._embeddings = dict(embeddings or {})
@@ -67,10 +71,12 @@ class FakeLLMClient:
 
     def embed(self, texts: Sequence[str], *, meta: CallMeta) -> EmbeddingResponse:
         self.embed_requests.append(list(texts))
+        if self._embed_error is not None:
+            raise self._embed_error
         return EmbeddingResponse(
             vectors=[self._embeddings.get(t) or fake_embedding(t) for t in texts],
             usage=Usage(input_tokens=sum(len(t.split()) for t in texts)),
-            model="fake-embedding",
+            model=self.embedding_model,
         )
 
     @property

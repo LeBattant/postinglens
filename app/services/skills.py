@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.db.models import SkillAlias
 
 
-def _key(name: str) -> str:
+def normalize_key(name: str) -> str:
     return " ".join(name.split()).lower()  # case- and whitespace-insensitive
 
 
@@ -21,7 +21,7 @@ def normalize_skills(db: Session, names: Iterable[str]) -> dict[str, str | None]
 
     A name that already is a canonical form ("postgresql") maps to itself ("PostgreSQL").
     """
-    keys = {name: _key(name) for name in names if name.strip()}
+    keys = {name: normalize_key(name) for name in names if name.strip()}
     if not keys:
         return {}
     wanted = set(keys.values())
