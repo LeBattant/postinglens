@@ -10,8 +10,8 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 10 / 11 done, 1 in review |
-| 2 | Matching and evaluation (week 2) | 0 / 10 |
+| 1 | Local backend core (week 1) | ✅ 11 / 11 |
+| 2 | Matching and evaluation (week 2) | 🔄 0 / 10 done, 1 in review |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -147,7 +147,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     demo user. Fixes F1.
   - [x] ADR-011: chunk sizes and when postings are embedded
   - Note: embedding moved from ingest to extraction, so ingest never depends on the LLM.
-- [ ] 🔄 **1.11 Integration tests** (`test/real-session`, done locally, PR not merged yet)
+- [x] **1.11 Integration tests**
   - [x] `testcontainers` fixture: pgvector container + `alembic upgrade head` (done in 1.4)
   - [x] HNSW with a per-user filter and `hnsw.iterative_scan` (ADR-004; done in 1.7)
   - [x] Models and user-scoped queries (postings, extractions, tools; done in 1.4-1.10)
@@ -157,11 +157,26 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
 
 ## Phase 2: Matching and evaluation (week 2)
 
-- [ ] **2.1 Profiles:** `POST /profiles` (structured JSON, or text structured by the LLM),
-  `GET /profiles/{id}`, list endpoint; make `get_profile_section` real
+- [ ] 🔄 **2.1 Profiles** (`feat/profiles`, done locally, PR not merged yet)
+  - [x] `CandidateProfile` schema with the six sections `get_profile_section` reads
+  - [x] `POST /profiles` (structured JSON) and `POST /profiles/from-text` (CV structured by the
+    LLM with `prompts/profile_v1.md`, raw text kept)
+  - [x] `GET /profiles/{id}` and `GET /profiles` (paginated, owner-scoped)
+  - [x] Skill names normalized; job skills also in the top-level list
+  - [x] `get_profile_section` reads real profiles
+  - [x] Shared `run_structured` (tool loop + validation + one repair) for extraction and profiles
+  - [x] `make profile-demo`: live structuring of a sample CV with an injection line
+  - [x] ADR-012: candidate profiles
+  - [x] Live check: OpenAI accepts the `pattern` keyword in the strict schema (`make profile-demo`:
+    10.8 s, $0.0023, dates correct, injection line ignored; findings F9-F11)
+  - Note: F4's schema change (posting `languages[].required`) is still open and must land before 2.2.
 - [ ] **2.2 Matching:** `POST /postings/{id}/match?profile_id=`
   - [ ] Scores computed in code, not by the LLM: skills (after alias normalization), years,
     seniority, work mode / location, languages
+  - [ ] Years of experience from *merged* job periods, never summed durations (F9)
+  - [ ] A service implies its platform (Amazon S3 → AWS), from an `implies` map in the seed
+    data, so "AWS" in a posting matches a profile that only lists AWS services (F10)
+  - [ ] Lenient on "X or Y" alternatives (F3) and on optional languages (F4)
   - [ ] Matched skills, gaps, and a short explanation written by the LLM
     (`prompts/explain_v1.md`)
   - [ ] ADR: deterministic scoring + LLM explanation
@@ -173,9 +188,11 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   onsite, missing fields, non-English, hidden skills, one injection); a test validates every file
   - [ ] **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
     labelled against the final schema (a later change means relabelling everything)
-  - [ ] Labelling guide (`eval/LABELLING.md`) settling F3, F5 and F6 before any posting is
+  - [ ] Labelling guide (`eval/LABELLING.md`) settling F3, F5, F6 and F11 before any posting is
     labelled: "X or Y" alternatives, skill granularity (platform vs service), qualifiers of a
-    skill ("Postgres, including query tuning"), location format (F2)
+    skill ("Postgres, including query tuning"), general concepts ("APIs", "data pipelines") and
+    tools only mentioned as replaced ("moved from cron"), location format (F2). The same rules
+    apply to profiles
   - [ ] Include postings that exercise F2-F7 on purpose, including an injection posting with
     real requirements *after* the attack (F7), so lost recall shows up as a score
 - [ ] **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
@@ -249,6 +266,9 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F6 | 2026-11-27, second `make extract-demo` | "Postgres, including query tuning" produced a separate required skill "query tuning": qualifiers of a skill become skills. | 2.4 labelling rule (a qualifier is not a separate skill) |
 | F7 | 2026-11-27, second `make extract-demo` | The injection sample lost "English at B2 level", which comes *after* the attack block (kept in the first run). The defence held, but recall suffered. | 2.4 injection posting with real requirements after the attack |
 | F8 | 2026-11-27, comparing the two runs | Same input, same prompt, different output: F2's location was clean in one run and not the other; F7's language appeared once. gpt-5-mini takes no `temperature`. Single runs cannot judge a prompt change. | 2.5 repeated runs with mean and spread; 2.8 compares on averages |
+| F9 | 2026-11-27, `make profile-demo` | The year-only rule makes jobs overlap: "2018 to 2019" became 2018-01 to 2019-12 while the next job starts 2019-01. Summing job lengths would count that year twice. | 2.2 merges overlapping periods |
+| F10 | 2026-11-27, `make profile-demo` | "AWS (ECS, S3, SQS)" gave Amazon ECS/S3/SQS but not "AWS", while postings list the platform too. A posting requiring "AWS" would mark this candidate as missing it. | 2.2 service → platform `implies` map; full skills graph is S.1 |
+| F11 | 2026-11-27, `make profile-demo` | General concepts ("APIs", "data pipelines") and a tool the CV says was replaced ("moved from cron") became skills. Same family as F6, on the profile side. | 2.4 labelling guide (for postings and profiles); `profile_v2` candidate |
 
 ## Stretch (only after v1 is deployed)
 
