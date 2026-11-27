@@ -23,6 +23,7 @@ from app.llm.errors import LLMError
 from app.llm.pricing import estimate_cost
 from app.llm.tools import ToolContext
 from app.services.extraction import extract_requirements
+from scripts._checks import require_database
 
 SAMPLES = Path(__file__).parent / "samples"
 DEMO_USER = "extract-demo"
@@ -30,6 +31,7 @@ DEMO_USER = "extract-demo"
 
 def main() -> None:
     configure_logging("WARNING")
+    require_database()  # before any API call
     try:
         llm = get_llm_client()
     except LLMError:
