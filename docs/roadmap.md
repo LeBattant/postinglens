@@ -10,7 +10,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 3 / 11 done, 1 in review |
+| 1 | Local backend core (week 1) | 🔄 4 / 11 done, 1 in review |
 | 2 | Matching and evaluation (week 2) | 0 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
@@ -65,7 +65,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] ADR-005: structured logging and request IDs
   - Note: the local `DATABASE_URL` uses `127.0.0.1`, not `localhost`. The connect timeout
     applies to each address `localhost` resolves to (IPv6 + IPv4), which doubled the wait.
-- [ ] 🔄 **1.4 Auth and error handling** (`feat/auth-errors`, done locally, PR not merged yet)
+- [x] **1.4 Auth and error handling**
   - [x] `app/core/security.py`: generate `pl_<random>` keys, store only their SHA-256
   - [x] `get_current_user` dependency reading `X-API-Key`; 401 when missing, invalid or revoked;
     `last_used_at` written at most every 5 minutes
@@ -76,14 +76,20 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] ADR-006: API key authentication and error format
   - Note: the integration-test fixture from 1.11 was pulled forward (testcontainers + Alembic +
     per-test rollback), because auth needs real database lookups. CI runs it after unit tests.
-- [ ] **1.5 Posting ingest**
-  - [ ] `POST /postings`: JSON text or multipart PDF/TXT upload (`python-multipart`, `pypdf`)
-  - [ ] Upload validation: content type + magic bytes, size limit (e.g. 5 MB), storage key is a
-    generated UUID, never the file name
-  - [ ] `Storage` protocol: filesystem backend locally, S3 backend (`boto3`) on AWS, S3 backend
-    unit-tested with `moto`
-  - [ ] `GET /postings` (paginated) and `GET /postings/{id}`, every query scoped to the user;
-    another user's posting returns 404
+- [ ] 🔄 **1.5 Posting ingest** (`feat/posting-ingest`, done locally, PR not merged yet)
+  - [x] `POST /postings` (JSON text) and `POST /postings/upload` (multipart PDF/TXT)
+  - [x] Upload validation: type from magic bytes (415 on mismatch), 5 MB limit (413), 20 PDF
+    pages, encrypted / text-less PDFs rejected, cleaned display file name; storage key is
+    generated, never the file name
+  - [x] `Storage` protocol: filesystem backend locally, S3 backend (`boto3`) on AWS, S3 backend
+    unit-tested with `moto`; file deleted again if the database insert fails
+  - [x] `GET /postings` (paginated, newest first) and `GET /postings/{id}`, every query scoped to
+    the user; another user's posting returns 404
+  - [x] ADR-007: posting ingest and upload handling
+  - Note: two endpoints instead of one, so OpenAPI (and the generated frontend types) describe
+    both request bodies. See ADR-007.
+  - Note: a flaky test exposed that `now()` is the transaction start time. Timestamps now use
+    `clock_timestamp()` (new migration), and `alembic check` compares server defaults too.
 - [ ] **1.6 LLM client wrapper** (`app/llm/client.py`)
   - [ ] `LLMClient` protocol: `chat(messages, tools)` and `embed(texts)`
   - [ ] `OpenAIClient`: timeouts, `tenacity` backoff on 429/5xx, one `llm_calls` row per call

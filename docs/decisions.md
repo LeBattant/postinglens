@@ -151,3 +151,36 @@ Template:
   - *FastAPI's default `{"detail": ...}` errors:* the shape differs between error types.
 - **Consequences:** A leaked database does not leak usable keys. Keys cannot be recovered, only
   replaced. Auth adds one indexed query per request.
+
+## ADR-007: Posting ingest and upload handling
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** Postings arrive as pasted text or as uploaded PDF / text files. Uploads are
+  untrusted input from the internet: names, declared types and contents can all be hostile.
+- **Decision:**
+  - **Two endpoints:** `POST /postings` (JSON `{"text": ...}`) and `POST /postings/upload`
+    (multipart file). The spec asks for one endpoint taking both, but one route with two body
+    types cannot be described properly in OpenAPI, and the frontend types are generated from it.
+  - **File type from the bytes:** `%PDF-` means PDF; valid UTF-8 without NUL bytes means text;
+    anything else is 415. A declared Content-Type that contradicts the content is also 415.
+  - **Limits:** 5 MB per file (413), 20 PDF pages, 50,000 characters of text. Encrypted PDFs (400)
+    and PDFs without a text layer (422, scanned images would need OCR) are rejected.
+  - **Storage keys are generated** (`postings/<user id>/<uuid>.pdf`). The client's file name is
+    cleaned (last path segment, no control characters) and kept for display only.
+  - **The file is written before the row and deleted if the insert fails**, so no file is left
+    without a row pointing at it.
+  - **Owner filter inside every query**, so another user's posting is a 404 exactly like a missing
+    one. Lists use limit/offset pagination ordered by `created_at DESC, id DESC`.
+  - **`clock_timestamp()` for timestamps** instead of `now()`, which is the transaction start time.
+    Found by a flaky test: rows created in one transaction shared a timestamp, so "newest first"
+    had no real order.
+- **Alternatives considered:**
+  - *One endpoint branching on Content-Type:* closer to the spec wording, but the request body
+    would be undocumented in OpenAPI.
+  - *Trusting the extension or Content-Type:* trivial to spoof.
+  - *Cursor (keyset) pagination:* faster on large tables and stable under inserts. Offset is
+    simpler and fine for a few hundred postings per user.
+  - *Uploading straight to S3 with presigned URLs:* avoids the Lambda body limit (~6 MB), but
+    needs a second request and server-side validation after upload. Worth it for large files.
+- **Consequences:** Hostile files are stopped before anything is stored. Text extraction is
+  pypdf's: layout-heavy PDFs can come out with odd line breaks, which the LLM extraction tolerates.

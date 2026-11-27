@@ -82,6 +82,20 @@ class NotFoundError(AppError):
     status = HTTPStatus.NOT_FOUND
 
 
+class PayloadTooLargeError(AppError):
+    status = HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+
+
+class UnsupportedMediaTypeError(AppError):
+    status = HTTPStatus.UNSUPPORTED_MEDIA_TYPE
+
+
+class UnprocessableError(AppError):
+    """Well-formed input that cannot be used, e.g. a PDF with no extractable text."""
+
+    status = HTTPStatus.UNPROCESSABLE_ENTITY
+
+
 class RateLimitedError(AppError):
     status = HTTPStatus.TOO_MANY_REQUESTS
 
