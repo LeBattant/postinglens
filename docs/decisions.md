@@ -184,3 +184,41 @@ Template:
     needs a second request and server-side validation after upload. Worth it for large files.
 - **Consequences:** Hostile files are stopped before anything is stored. Text extraction is
   pypdf's: layout-heavy PDFs can come out with odd line breaks, which the LLM extraction tolerates.
+
+## ADR-008: LLM client wrapper
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** Extraction, matching, the judge and embeddings all call OpenAI. Every call needs a
+  timeout, retries, and a record of tokens, latency and cost. Tests must run without the network.
+- **Decision:**
+  - **An `LLMClient` protocol with our own small types** (`Message`, `ToolCall`, `ToolSpec`,
+    `ChatResponse`) in `app/llm/types.py`. Only `app/llm/client.py` imports the OpenAI SDK.
+    Tests use `FakeLLMClient`, which plays back scripted responses.
+  - **Chat Completions API with function tools**, the classic function-calling interface.
+  - **Retries in our code with tenacity; the SDK's own retries are off** (`max_retries=0`), so
+    each attempt is logged and recorded and attempts are not multiplied. Retried: 429, 5xx,
+    timeouts and connection errors. Not retried: other 4xx. A numeric `Retry-After` is honoured,
+    otherwise exponential backoff with jitter (max 20 s). 4 attempts, 25 s timeout each.
+  - **One `llm_calls` row per attempt, failed ones included**, written in its own transaction, so
+    the cost of a request that later fails is kept. A failed write is logged, never raised.
+  - **Cost from a static price table** (`app/llm/pricing.py`, dated), counting cached input
+    tokens at their lower rate. It is an estimate; OpenAI's usage page is the bill.
+  - **Defaults: `gpt-5-mini` with `reasoning_effort=low`, `text-embedding-3-small` at 1536
+    dimensions**, all changeable through settings. Embeddings are checked against the
+    `chunks.embedding` size before they reach the database.
+  - **Provider failures become a 502** with a generic message; the provider's error text goes
+    to the logs and llm_calls only.
+- **Alternatives considered:**
+  - *Using the SDK types everywhere:* less code now, but every test would build SDK objects and
+    every module would depend on one vendor.
+  - *Responses API:* OpenAI's newer API, with server-side conversation state. The tool loop here
+    is short and stateless, and Chat Completions keeps each request self-contained and easy to
+    replay in tests.
+  - *SDK built-in retries:* fine, but invisible: no per-attempt logs or rows, no Retry-After
+    test.
+  - *LangChain or LiteLLM:* broad provider support, but a large dependency that hides exactly
+    the loop this project exists to show.
+- **Consequences:** A worst-case call (4 attempts x 25 s + waits) takes far longer than API
+  Gateway's 30-second limit. Interactive endpoints must keep model latency low (small model, low
+  reasoning effort, few tool rounds). If real extraction latency is too close to 30 s, extraction
+  moves to a background job (stretch goal S.4) and the endpoint returns 202.

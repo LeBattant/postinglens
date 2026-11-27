@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -25,6 +25,7 @@ help:
 	@echo "db-downgrade  undo the latest migration"
 	@echo "db-check   fail if the models and the migrations have drifted apart"
 	@echo "user       create a user + API key in the local DB: make user name=\"Demo user\""
+	@echo "llm-smoke  two tiny real OpenAI calls to check the key, models and cost tracking"
 
 install:
 	uv sync
@@ -85,3 +86,6 @@ db-check:
 
 user:
 	uv run python -m scripts.create_user --name "$(name)"
+
+llm-smoke:
+	uv run python -m scripts.llm_smoke
