@@ -10,7 +10,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 9 / 11 done, 1 in review |
+| 1 | Local backend core (week 1) | 🔄 10 / 11 done, 1 in review |
 | 2 | Matching and evaluation (week 2) | 0 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
@@ -137,7 +137,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] Injection posting: inner tags defanged, injected fields rejected, loop capped
   - Note: whether the *model* resists an injection is measured live (`make extract-demo`) and
     by an injection posting in the gold set (2.4), not by unit tests.
-- [ ] 🔄 **1.10 Chunking, embeddings, seed data** (`feat/chunking-seed`, done locally, PR not merged yet)
+- [x] **1.10 Chunking, embeddings, seed data** (F1 fixed, checked live with `make extract-demo`)
   - [x] `app/services/chunking.py`: 2,000 characters (~500 tokens) with 200 overlap, cut at
     paragraph/sentence/word boundaries; ADR-011 explains the sizes
   - [x] Embed and store chunks, at extraction (best effort, once per posting, re-embedded when
@@ -147,10 +147,12 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     demo user. Fixes F1.
   - [x] ADR-011: chunk sizes and when postings are embedded
   - Note: embedding moved from ingest to extraction, so ingest never depends on the LLM.
-- [ ] **1.11 Integration tests**
+- [ ] 🔄 **1.11 Integration tests** (`test/real-session`, done locally, PR not merged yet)
   - [x] `testcontainers` fixture: pgvector container + `alembic upgrade head` (done in 1.4)
   - [x] HNSW with a per-user filter and `hnsw.iterative_scan` (ADR-004; done in 1.7)
-  - [ ] Remaining: `get_db` and `/ready` against the real database
+  - [x] Models and user-scoped queries (postings, extractions, tools; done in 1.4-1.10)
+  - [x] The real `get_engine` / `get_db` / `/ready`, no overrides: 200 against the container,
+    503 in under 6 s when the database is unreachable
   - [x] Integration tests in CI (step after unit tests, combined coverage; done in 1.4)
 
 ## Phase 2: Matching and evaluation (week 2)
@@ -171,12 +173,16 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   onsite, missing fields, non-English, hidden skills, one injection); a test validates every file
   - [ ] **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
     labelled against the final schema (a later change means relabelling everything)
-  - [ ] Labelling guide (`eval/LABELLING.md`) settling F3 and F5 before any posting is labelled:
-    "X or Y" alternatives, skill granularity (platform vs service), location format (F2)
-  - [ ] Include postings that exercise F2-F5 on purpose
+  - [ ] Labelling guide (`eval/LABELLING.md`) settling F3, F5 and F6 before any posting is
+    labelled: "X or Y" alternatives, skill granularity (platform vs service), qualifiers of a
+    skill ("Postgres, including query tuning"), location format (F2)
+  - [ ] Include postings that exercise F2-F7 on purpose, including an injection posting with
+    real requirements *after* the attack (F7), so lost recall shows up as a score
 - [ ] **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
   exact match for scalars, precision / recall / F1 for skill lists; writes
   `eval/reports/YYYY-MM-DD.md`
+  - [ ] `--runs N` (default 3): each posting is extracted N times; the report shows the mean and
+    the spread per field (F8). Cost scales with N: print an estimate before running
 - [ ] **2.6 LLM-as-judge:** `prompts/judge_v1.md` with 1–5 rubrics for faithfulness and
   usefulness, structured output, ideally a different model from the explainer
 - [ ] **2.7 Judge calibration:** hand-grade 15–20 explanations
@@ -240,6 +246,9 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F3 | 2026-11-27, `make extract-demo` | "FastAPI or Django" became two required skills; the schema cannot say "either one", so matching would mark a FastAPI-only candidate as missing Django. | 2.4 labelling rule (alternatives count as nice-to-have), 2.2 matcher leniency |
 | F4 | 2026-11-27, `make extract-demo` | Dutch ("a plus but not required") was listed like a required language; languages have no required/optional flag. | 2.4, schema change before labelling |
 | F5 | 2026-11-27, `make extract-demo` | Skill granularity is a judgement call: AWS plus Lambda, SQS and RDS listed separately. Without one rule, exact-match F1 is meaningless. | 2.4 labelling guide; seed data already keeps services separate from "AWS" |
+| F6 | 2026-11-27, second `make extract-demo` | "Postgres, including query tuning" produced a separate required skill "query tuning": qualifiers of a skill become skills. | 2.4 labelling rule (a qualifier is not a separate skill) |
+| F7 | 2026-11-27, second `make extract-demo` | The injection sample lost "English at B2 level", which comes *after* the attack block (kept in the first run). The defence held, but recall suffered. | 2.4 injection posting with real requirements after the attack |
+| F8 | 2026-11-27, comparing the two runs | Same input, same prompt, different output: F2's location was clean in one run and not the other; F7's language appeared once. gpt-5-mini takes no `temperature`. Single runs cannot judge a prompt change. | 2.5 repeated runs with mean and spread; 2.8 compares on averages |
 
 ## Stretch (only after v1 is deployed)
 
