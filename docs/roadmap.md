@@ -10,7 +10,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 7 / 11 done, 2 in review |
+| 1 | Local backend core (week 1) | 🔄 9 / 11 done, 1 in review |
 | 2 | Matching and evaluation (week 2) | 0 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
@@ -114,7 +114,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] `make llm-smoke` also sends the real tool definitions to OpenAI
   - [x] ADR-009: tool registry and the model's tools
   - Note: the vector search was pulled forward from 1.10, and the HNSW filter test from 1.11.
-- [ ] 🔄 **1.8 Tool loop and extraction** (`feat/extraction`, done locally, PR not merged yet)
+- [x] **1.8 Tool loop and extraction** (checked live with `make extract-demo`, see findings F1-F5)
   - [x] `app/llm/tool_loop.py`: send → run requested tools → send results → repeat, at most 3
     tool rounds; unknown or failing tools return an error result to the model
   - [x] `PostingRequirements` Pydantic schema (title, company, location, work mode, seniority,
@@ -130,19 +130,23 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] ADR-010: tool loop and extraction
   - Note: extraction is its own endpoint instead of running on ingest (ADR-010).
   - Note: measured 10-13 s per extraction (one tool round + answer), about $0.002 each.
-- [ ] 🔄 **1.9 Tool loop unit tests** with the fake client (written with 1.8, same PR)
+- [x] **1.9 Tool loop unit tests** with the fake client (written with 1.8, same PR)
   - [x] Scripted tool call → final answer; several tool calls in one turn
   - [x] Malformed JSON → successful repair; failed repair → clean error
   - [x] Max-iterations guard; unknown tool; tool that raises
   - [x] Injection posting: inner tags defanged, injected fields rejected, loop capped
   - Note: whether the *model* resists an injection is measured live (`make extract-demo`) and
     by an injection posting in the gold set (2.4), not by unit tests.
-- [ ] **1.10 Chunking, embeddings, seed data**
-  - [ ] `app/services/chunking.py`: fixed size with overlap (e.g. ~500 tokens / 50 overlap)
-    plus an ADR explaining the sizes
-  - [ ] Embed and store chunks on ingest
+- [ ] 🔄 **1.10 Chunking, embeddings, seed data** (`feat/chunking-seed`, done locally, PR not merged yet)
+  - [x] `app/services/chunking.py`: 2,000 characters (~500 tokens) with 200 overlap, cut at
+    paragraph/sentence/word boundaries; ADR-011 explains the sizes
+  - [x] Embed and store chunks, at extraction (best effort, once per posting, re-embedded when
+    the embedding model changes)
   - [x] Real `search_similar_postings` (cosine `<=>`, scoped to the user; done in 1.7)
-  - [ ] `scripts/seed.py`: skill aliases and a demo user
+  - [x] `make seed`: 80 skills / 174 aliases (idempotent upsert); `make seed demo=1` adds a
+    demo user. Fixes F1.
+  - [x] ADR-011: chunk sizes and when postings are embedded
+  - Note: embedding moved from ingest to extraction, so ingest never depends on the LLM.
 - [ ] **1.11 Integration tests**
   - [x] `testcontainers` fixture: pgvector container + `alembic upgrade head` (done in 1.4)
   - [x] HNSW with a per-user filter and `hnsw.iterative_scan` (ADR-004; done in 1.7)
@@ -165,6 +169,11 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [ ] Token-bucket rate limit per key → 429 (ADR: in-memory vs Postgres on Lambda)
 - [ ] **2.4 Gold dataset:** 30–50 synthetic postings in `eval/gold/NNN.json` (remote / hybrid /
   onsite, missing fields, non-English, hidden skills, one injection); a test validates every file
+  - [ ] **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
+    labelled against the final schema (a later change means relabelling everything)
+  - [ ] Labelling guide (`eval/LABELLING.md`) settling F3 and F5 before any posting is labelled:
+    "X or Y" alternatives, skill granularity (platform vs service), location format (F2)
+  - [ ] Include postings that exercise F2-F5 on purpose
 - [ ] **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
   exact match for scalars, precision / recall / F1 for skill lists; writes
   `eval/reports/YYYY-MM-DD.md`
@@ -175,6 +184,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   weighted kappa or Spearman
 - [ ] **2.8 Comparison:** `extract_v2.md` (or a second model) vs v1; report the winner per field
   and why
+  - [ ] Candidate change for v2: location as place only, without work-mode details (F2)
 - [ ] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
 - [ ] **2.10 First results table** in the README
@@ -218,6 +228,18 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [ ] Key decisions (link to `docs/decisions.md`), known limitations, next steps
   - [ ] Real coverage number; line about building with Claude Code
 - [ ] **3.10 Running cost:** stop RDS when idle (it restarts itself after 7 days); teardown tested
+
+## Findings log
+
+Observations from real runs that change the plan. Each one says where it is dealt with.
+
+| # | Found | Finding | Dealt with in |
+|---|---|---|---|
+| F1 | 2026-11-27, `make extract-demo` | "Postgres" and "k8s" came back unnormalized: the local `skill_aliases` table was empty. | 1.10 (`make seed`), fixed |
+| F2 | 2026-11-27, `make extract-demo` | `location` included work-mode details: "Amsterdam, Netherlands (hybrid, 2 days a week in the office)". | 2.4 labelling guide, 2.8 prompt v2 |
+| F3 | 2026-11-27, `make extract-demo` | "FastAPI or Django" became two required skills; the schema cannot say "either one", so matching would mark a FastAPI-only candidate as missing Django. | 2.4 labelling rule (alternatives count as nice-to-have), 2.2 matcher leniency |
+| F4 | 2026-11-27, `make extract-demo` | Dutch ("a plus but not required") was listed like a required language; languages have no required/optional flag. | 2.4, schema change before labelling |
+| F5 | 2026-11-27, `make extract-demo` | Skill granularity is a judgement call: AWS plus Lambda, SQS and RDS listed separately. Without one rule, exact-match F1 is meaningless. | 2.4 labelling guide; seed data already keeps services separate from "AWS" |
 
 ## Stretch (only after v1 is deployed)
 

@@ -295,3 +295,33 @@ Template:
   round plus the answer took 10 s and 13 s, about $0.002 each. That is inside API Gateway's 30 s
   limit, but a repair adds 6-7 s, so the 3.1 decision (Lambda vs App Runner, or a background job)
   should be made with eval-scale numbers.
+
+## ADR-011: Chunk sizes and when postings are embedded
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** `search_similar_postings` needs each posting split into chunks and embedded.
+  Postings are short (one to three pages); the embedding model accepts up to 8,191 tokens.
+- **Decision:**
+  - **Chunks of up to 2,000 characters (~500 tokens) with 200 characters (~10%) overlap**, cut at
+    the best boundary in the last 40% of the window: paragraph, line, sentence, clause, word.
+    500 tokens holds one section of a posting (requirements, benefits), so a chunk is about one
+    thing and its vector is not an average of unrelated sections; the overlap keeps a sentence
+    that straddles a cut whole in one chunk. Most postings become 1-3 chunks.
+  - **Measured in characters, not tokens.** About 4 characters per English token is accurate
+    enough for a limit that only has to be roughly right, and it avoids a tokenizer dependency
+    (and its downloaded vocabulary files) in the Lambda image.
+  - **Embedded at extraction, not at ingest.** Saving a posting never depends on the LLM
+    (ADR-010), only analysed postings cost anything, and the extraction request already has an
+    LLM client. Best effort: a failure is logged and the extraction still succeeds; the next
+    extraction embeds what is missing. All of a posting's chunks go in one embedding request.
+  - **Chunks store the configured embedding model.** If it changes, the posting is re-embedded:
+    vectors from two models are not comparable.
+  - **Seed data in code** (`app/services/seed_data.py`, 80 skills, 174 aliases), upserted by an
+    idempotent `make seed` that later runs on every deploy.
+- **Alternatives considered:**
+  - *Whole posting as one vector:* simpler, but long postings blur into one generic vector.
+  - *Token-exact chunking (tiktoken):* precise, but a dependency for no practical gain here.
+  - *Embedding at ingest:* every posting searchable immediately, but ingest would fail or slow
+    down with the LLM, and need an API key.
+- **Consequences:** A posting that was saved but never extracted is not found by search, which
+  matches what the search is for (comparing analysed postings).
