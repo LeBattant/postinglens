@@ -25,7 +25,7 @@ help:
 	@echo "db-downgrade  undo the latest migration"
 	@echo "db-check   fail if the models and the migrations have drifted apart"
 	@echo "user       create a user + API key in the local DB: make user name=\"Demo user\""
-	@echo "llm-smoke  two tiny real OpenAI calls to check the key, models and cost tracking"
+	@echo "llm-smoke  three tiny real OpenAI calls: chat, embedding, tool call (checks key, schemas, costs)"
 
 install:
 	uv sync

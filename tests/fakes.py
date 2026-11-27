@@ -7,7 +7,7 @@ so tool-loop tests can say "the model calls this tool, then answers with that JS
 import hashlib
 import json
 from collections import deque
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -32,8 +32,15 @@ class ChatRequest:
 
 
 class FakeLLMClient:
-    def __init__(self, script: Iterable[ChatResponse | Exception] = ()) -> None:
+    def __init__(
+        self,
+        script: Iterable[ChatResponse | Exception] = (),
+        *,
+        embeddings: Mapping[str, list[float]] | None = None,
+    ) -> None:
         self._script: deque[ChatResponse | Exception] = deque(script)
+        # Fixed vectors for chosen texts (vector-search tests); other texts get fake_embedding().
+        self._embeddings = dict(embeddings or {})
         self.chat_requests: list[ChatRequest] = []
         self.embed_requests: list[list[str]] = []
 
@@ -54,7 +61,7 @@ class FakeLLMClient:
     def embed(self, texts: Sequence[str], *, meta: CallMeta) -> EmbeddingResponse:
         self.embed_requests.append(list(texts))
         return EmbeddingResponse(
-            vectors=[fake_embedding(t) for t in texts],
+            vectors=[self._embeddings.get(t) or fake_embedding(t) for t in texts],
             usage=Usage(input_tokens=sum(len(t.split()) for t in texts)),
             model="fake-embedding",
         )

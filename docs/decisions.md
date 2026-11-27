@@ -222,3 +222,39 @@ Template:
   Gateway's 30-second limit. Interactive endpoints must keep model latency low (small model, low
   reasoning effort, few tool rounds). If real extraction latency is too close to 30 s, extraction
   moves to a background job (stretch goal S.4) and the endpoint returns 202.
+
+## ADR-009: Tool registry and the model's tools
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** During extraction and matching the model may call our functions. Tool arguments
+  are written by the model, and the model reads untrusted posting text, so arguments must be
+  treated like user input.
+- **Decision:**
+  - **A tool = name + description + Pydantic args model + handler** (`app/llm/tools.py`). The
+    JSON schema the model sees is generated from the args model, and the same model validates
+    what comes back, so the two cannot drift apart.
+  - **OpenAI strict mode** (`strict: true`): extra fields forbidden, every field required, `X | None`
+    for optional values. A tool whose args model breaks these rules fails when the module is
+    imported, not at request time. Arguments are validated again on our side.
+  - **Tools never raise into the loop.** Unknown tool, malformed JSON, invalid arguments and handler
+    crashes all become an error result the model can read. Crash details go to the logs only.
+    Results are capped at 4,000 characters.
+  - **Read-only and owner-scoped.** Handlers get a `ToolContext` built by our code: user, posting
+    and profile come from the request, never from the model. No tool takes a user or profile ID
+    argument (a test checks this). A prompt injection can at most make the model read the
+    current user's own data.
+  - **Tools:** `lookup_skill_aliases(names)` (a list, not one name per call, to save round trips;
+    the spec named it `lookup_skill_alias(name)`), `search_similar_postings(query, limit)` (the real
+    pgvector search, already in this step), `get_profile_section(section)`. Extraction gets the
+    first two, matching gets the first and the last.
+  - **Filtered vector search uses `hnsw.iterative_scan = relaxed_order`**, with results re-sorted
+    in Python. A test shows the failure without it (ADR-004).
+- **Alternatives considered:**
+  - *Hand-written JSON schemas:* drift from the validation code over time.
+  - *`openai.pydantic_function_tool()`:* generates the same schema, but ties the registry to one
+    provider's SDK; ours produces a provider-neutral `ToolSpec`.
+  - *Write tools (e.g. "save skill alias"):* would let a prompt injection change data.
+- **Consequences:** Adding a tool is one Pydantic model and one function. Testing the filtered
+  HNSW search showed that a graph of many near-identical vectors can leave distant nodes
+  unreachable for any scan setting; real embeddings are far less clustered, but very similar
+  postings from one user could make recall worse. The eval (step 2.5) measures what matters.
