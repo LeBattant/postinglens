@@ -10,7 +10,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
-| 1 | Local backend core (week 1) | 🔄 2 / 11 done, 1 in review |
+| 1 | Local backend core (week 1) | 🔄 3 / 11 done, 1 in review |
 | 2 | Matching and evaluation (week 2) | 0 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
@@ -55,7 +55,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] CI `migrations` job: upgrade → check → downgrade → upgrade against a real Postgres
   - [x] Make targets: `migrate`, `migration m="..."`, `db-downgrade`, `db-check`
   - [x] ADR-003 (sync SQLAlchemy, UUID keys, VARCHAR+CHECK enums) and ADR-004 (HNSW vs IVFFlat)
-- [ ] 🔄 **1.3 Observability basics** (`feat/observability`, done locally, PR not merged yet)
+- [x] **1.3 Observability basics**
   - [x] `app/core/logging.py`: JSON logs (stdlib formatter); uvicorn logs routed through it
   - [x] Request-ID middleware (`X-Request-ID` or a new UUID) stored in a `contextvar`, added
     to every log line and echoed in the response header; unsafe incoming IDs are replaced
@@ -65,12 +65,17 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] ADR-005: structured logging and request IDs
   - Note: the local `DATABASE_URL` uses `127.0.0.1`, not `localhost`. The connect timeout
     applies to each address `localhost` resolves to (IPv6 + IPv4), which doubled the wait.
-- [ ] **1.4 Auth and error handling**
-  - [ ] `app/core/security.py`: generate `pl_<random>` keys, store only their SHA-256
-    (ADR: why a fast hash is fine for random keys but not for passwords)
-  - [ ] `get_current_user` dependency reading `X-API-Key`; 401 when missing, invalid or revoked
-  - [ ] Problem+json error handlers for 400 / 401 / 403 / 404 / 422 / 429
-  - [ ] `scripts/create_user.py` that prints a new key once
+- [ ] 🔄 **1.4 Auth and error handling** (`feat/auth-errors`, done locally, PR not merged yet)
+  - [x] `app/core/security.py`: generate `pl_<random>` keys, store only their SHA-256
+  - [x] `get_current_user` dependency reading `X-API-Key`; 401 when missing, invalid or revoked;
+    `last_used_at` written at most every 5 minutes
+  - [x] `GET /me` as the first protected endpoint
+  - [x] Problem+json (RFC 9457) for 400 / 401 / 403 / 404 / 405 / 422 / 429 / 500, documented in
+    the OpenAPI schema; 500s handled in the middleware so they keep the request ID
+  - [x] `scripts/create_user.py` (`make user name="..."`) that prints a new key once
+  - [x] ADR-006: API key authentication and error format
+  - Note: the integration-test fixture from 1.11 was pulled forward (testcontainers + Alembic +
+    per-test rollback), because auth needs real database lookups. CI runs it after unit tests.
 - [ ] **1.5 Posting ingest**
   - [ ] `POST /postings`: JSON text or multipart PDF/TXT upload (`python-multipart`, `pypdf`)
   - [ ] Upload validation: content type + magic bytes, size limit (e.g. 5 MB), storage key is a
@@ -110,10 +115,10 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [ ] Embed and store chunks; real `search_similar_postings` (cosine `<=>`, scoped to the user)
   - [ ] `scripts/seed.py`: skill aliases and a demo user
 - [ ] **1.11 Integration tests**
-  - [ ] `testcontainers` fixture: pgvector container + `alembic upgrade head`
+  - [x] `testcontainers` fixture: pgvector container + `alembic upgrade head` (done in 1.4)
   - [ ] Tests for models, user-scoped queries, vector search (including HNSW with a per-user
     filter and `hnsw.iterative_scan`, see ADR-004), `get_db` / `/ready`
-  - [ ] Separate CI job for integration tests
+  - [x] Integration tests in CI (step after unit tests, combined coverage; done in 1.4)
 
 ## Phase 2: Matching and evaluation (week 2)
 

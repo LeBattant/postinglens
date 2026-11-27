@@ -12,7 +12,10 @@ from app.db.base import Base
 
 config = context.config
 
-if config.config_file_name is not None:
+# Use alembic.ini's logging only when run from the CLI. Code that runs migrations itself (the test
+# fixtures, later the Lambda "migrate" mode) sets configure_logger=False: fileConfig would replace
+# the app's JSON handler and disable every logger created before it.
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
