@@ -9,8 +9,13 @@ from app.core.config import get_settings
 
 @lru_cache
 def get_engine() -> Engine:
-    # pool_pre_ping drops connections the server closed (RDS restarts, idle Lambda containers).
-    return create_engine(get_settings().database_url, pool_pre_ping=True)
+    return create_engine(
+        get_settings().database_url,
+        # Drop connections the server closed (RDS restarts, idle Lambda containers).
+        pool_pre_ping=True,
+        # Fail in seconds, not minutes, when the database is unreachable (e.g. for /ready).
+        connect_args={"connect_timeout": 5},
+    )
 
 
 @lru_cache
