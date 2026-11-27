@@ -20,6 +20,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.4",
+    "testcontainers[postgres]>=4.15.0",
 ]
 
 [tool.ruff]
@@ -44,10 +45,14 @@ select = [
 
 [tool.mypy]
 strict = true
-packages = ["app"]
+packages = ["app", "scripts"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--cov=app --cov-report=term-missing"
+
+[tool.coverage.run]
+# Migrations are exercised up and down by the CI "migrations" job, not by the test suite.
+omit = ["app/db/migrations/*"]
