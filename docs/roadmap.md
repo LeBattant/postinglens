@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 1 / 10 done, 1 in review |
+| 2 | Matching and evaluation (week 2) | 🔄 2 / 10 done |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -170,7 +170,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] Live check: OpenAI accepts the `pattern` keyword in the strict schema (`make profile-demo`:
     10.8 s, $0.0023, dates correct, injection line ignored; findings F9-F11)
   - Note: F4's schema change (posting `languages[].required`) is still open and must land before 2.2.
-- [ ] 🔄 **2.2 Matching** (`feat/matching`, done locally, PR not merged yet)
+- [x] **2.2 Matching** (checked live with `make match-demo`: 30 s for the whole flow, $0.006; findings F12, F13)
   - [x] `POST /postings/{id}/matches?profile_id=` and `GET /postings/{id}/matches`; uses the
     latest successful extraction (409 if none); matches stored (`matches` table)
   - [x] Scores computed in code, not by the LLM: seven dimensions (skills, nice-to-have, years,
@@ -209,13 +209,20 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     the spread per field (F8). Cost scales with N: print an estimate before running
 - [ ] **2.6 LLM-as-judge:** `prompts/judge_v1.md` with 1–5 rubrics for faithfulness and
   usefulness, structured output, ideally a different model from the explainer
-- [ ] **2.7 Judge calibration:** hand-grade 15–20 explanations
+  - [ ] The rubrics must catch F13's failures: internal field names, scoring artifacts stated as
+    facts, listing everything instead of what matters, a verdict word ("strong") that the score
+    does not support
+- [ ] **2.7 Judge calibration:** hand-grade 15–20 explanations (the first `make match-demo`
+  explanation, F13, is a ready example of a low usefulness grade)
   (`eval/calibration/human_grades.json`); report exact agreement, agreement within 1 point,
   weighted kappa or Spearman
 - [ ] **2.8 Comparison:** `extract_v2.md` (or a second model) vs v1; report the winner per field
   and why
   - [ ] v1 vs v2 measures the F4 change (`required` on languages) on its own
   - [ ] Candidate change for v3: location as place only, without work-mode details (F2)
+  - [ ] Candidate change for v3: a qualifier of a skill is not a separate skill (F6), since it
+    now causes wrong gaps in matches
+  - [ ] Candidate change for `explain_v2`: the F13 failures, measured by the judge (2.6)
 - [ ] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
 - [ ] **2.10 First results table** in the README
@@ -271,12 +278,14 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F3 | 2026-11-27, `make extract-demo` | "FastAPI or Django" became two required skills; the schema cannot say "either one", so matching would mark a FastAPI-only candidate as missing Django. | 2.4 labelling rule (alternatives count as nice-to-have); a later extraction prompt. Not fixable in the matcher (ADR-014) |
 | F4 | 2026-11-27, `make extract-demo` | Dutch ("a plus but not required") was listed like a required language; languages have no required/optional flag. | Done: schema + `extract_v2` + data migration (ADR-013); matcher ignores optional languages (2.2) |
 | F5 | 2026-11-27, `make extract-demo` | Skill granularity is a judgement call: AWS plus Lambda, SQS and RDS listed separately. Without one rule, exact-match F1 is meaningless. | 2.4 labelling guide; seed data already keeps services separate from "AWS" |
-| F6 | 2026-11-27, second `make extract-demo` | "Postgres, including query tuning" produced a separate required skill "query tuning": qualifiers of a skill become skills. | 2.4 labelling rule (a qualifier is not a separate skill) |
+| F6 | 2026-11-27, second `make extract-demo` | "Postgres, including query tuning" produced a separate required skill "query tuning": qualifiers of a skill become skills. 2 of 4 runs so far, and since 2.2 it shows up as a wrong "missing required skill" in matches and their explanations. | 2.4 labelling rule (a qualifier is not a separate skill); 2.8 `extract_v3` candidate |
 | F7 | 2026-11-27, second `make extract-demo` | The injection sample lost "English at B2 level", which comes *after* the attack block (kept in the first run). The defence held, but recall suffered. | 2.4 injection posting with real requirements after the attack |
 | F8 | 2026-11-27, comparing the two runs | Same input, same prompt, different output: F2's location was clean in one run and not the other; F7's language appeared once. gpt-5-mini takes no `temperature`. Single runs cannot judge a prompt change. | 2.5 repeated runs with mean and spread; 2.8 compares on averages. Tally over 3 runs of each sample: location dirty 2/3 (F2), English B2 kept 2/3 (F7), "query tuning" 1/3 (F6) |
 | F9 | 2026-11-27, `make profile-demo` | The year-only rule makes jobs overlap: "2018 to 2019" became 2018-01 to 2019-12 while the next job starts 2019-01. Summing job lengths would count that year twice. | Done in 2.2 (merged periods, tested) |
-| F10 | 2026-11-27, `make profile-demo` | "AWS (ECS, S3, SQS)" gave Amazon ECS/S3/SQS but not "AWS", while postings list the platform too. A posting requiring "AWS" would mark this candidate as missing it. | Done in 2.2 (`SKILL_IMPLIES`, tested); a full skills graph is S.1 |
+| F10 | 2026-11-27, `make profile-demo` | "AWS (ECS, S3, SQS)" gave Amazon ECS/S3/SQS but not "AWS", while postings list the platform too. A posting requiring "AWS" would mark this candidate as missing it. | Done in 2.2 (`SKILL_IMPLIES`, tested); a full skills graph is S.1. Not exercised in the first `make match-demo`: that run's CV structuring listed "AWS" itself (F8 variance) |
 | F11 | 2026-11-27, `make profile-demo` | General concepts ("APIs", "data pipelines") and a tool the CV says was replaced ("moved from cron") became skills. Same family as F6, on the profile side. | 2.4 labelling guide (for postings and profiles); `profile_v2` candidate |
+| F12 | 2026-11-27, `make match-demo` | Location matching has no geography: a candidate who wants "Europe" scored 0 for a job in Amsterdam, and the explanation said the location requirement "is not met". A known limitation (ADR-014), now visibly wrong. | Open: a small region map (city → country → region), or skip the dimension when the candidate names only a region |
+| F13 | 2026-11-27, `make match-demo` | The explanation broke `explain_v1`'s own rules: named the field `years_of_experience`, stated the F12 scoring artifact as a fact, listed every skill instead of the important ones, and called 75 with three missing required skills "strong". | 2.6 judge rubrics; 2.7 calibration example; `explain_v2` candidate |
 
 ## Stretch (only after v1 is deployed)
 
