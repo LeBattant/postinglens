@@ -14,7 +14,9 @@ from app.services import postings as service
 from app.services.storage import Storage, get_storage
 from app.services.uploads import MAX_TEXT_CHARS, validate_upload
 
-router = APIRouter(prefix="/postings", tags=["postings"], responses=problem_responses(401, 422))
+router = APIRouter(
+    prefix="/postings", tags=["postings"], responses=problem_responses(401, 429, 422)
+)
 
 PREVIEW_CHARS = 200
 

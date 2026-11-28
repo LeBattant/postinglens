@@ -410,3 +410,33 @@ Template:
   scored 0 (finding F12); "X or Y" skills (F3)
   cannot be recognised because the extraction does not record alternatives, so that fix belongs in
   a later extraction prompt.
+
+## ADR-015: Rate limiting per API key, in Postgres
+- **Status:** Accepted
+- **Date:** 2026-11-28
+- **Context:** Each API key needs a request limit, mostly to cap what one key can spend on OpenAI.
+  On Lambda the API runs in many short-lived containers at once.
+- **Decision:**
+  - **A token bucket per key, stored on the `api_keys` row** (`rate_tokens`, `rate_updated_at`;
+    null means full). Refill and take happen in **one SQL statement under a row lock**
+    (`SELECT ... FOR UPDATE` in a CTE, then `UPDATE ... RETURNING`), so concurrent requests on
+    one key cannot spend the same token. A test shows the lock with two real connections.
+  - **The take commits at once**, so the lock is never held while a request waits on the LLM.
+  - **Costs:** every authenticated request pays 1 token, automatically, through `CurrentUser`;
+    requests that can call the LLM (extraction, CV structuring, matching) pay 10 in total,
+    charged before any work, so a refused request never reaches the model. Defaults: bursts of
+    60, refilled at 60 a minute, so about 6 LLM requests a minute after a burst. All configurable;
+    an LLM cost larger than the bucket is rejected at startup.
+  - **429 problem+json with `Retry-After`**, the seconds until enough tokens are back.
+  - **An access matrix test** lists every route once and checks, for each: 401 without a valid
+    key, 404 for another user's posting or profile (identical to a missing ID), 429 with an empty
+    bucket. Guard tests fail when a route is missing from the matrix, or when a route that can
+    reach the LLM does not pay the LLM rate.
+- **Alternatives considered:**
+  - *In-memory buckets:* no database write, but each Lambda container has its own bucket, so the
+    real limit is the per-container limit times the number of containers, which nobody controls.
+  - *Redis:* the usual choice at scale, but another service to run and pay for, for one counter.
+  - *API Gateway usage plans:* work with gateway API keys, not with our own keys and per-route
+    costs, and give no way to charge LLM requests more.
+- **Consequences:** one extra small write per authenticated request (on the row the key lookup
+  already reads). Fine at this scale; Redis is the step up if it ever is not.

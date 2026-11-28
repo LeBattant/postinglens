@@ -149,17 +149,28 @@ def test_file_is_removed_if_the_database_insert_fails(
     storage: LocalStorage,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def failing_commit() -> None:
-        raise RuntimeError("database went away")
+    # Fail only the commit that inserts the posting. Other commits in the request (last_used_at,
+    # the rate limiter) must go through, or the request fails before the code under test runs
+    # and this test passes for the wrong reason.
+    real_commit = db.commit
 
-    _ = client.get("/me", headers=ada)  # authenticate once so last_used_at is already written
-    monkeypatch.setattr(db, "commit", failing_commit)
+    def commit_failing_for_postings() -> None:
+        if any(isinstance(obj, Posting) for obj in db.new):
+            raise RuntimeError("database went away")
+        real_commit()
+
+    calls: list[str] = []
+    real_put, real_delete = storage.put, storage.delete
+    monkeypatch.setattr(db, "commit", commit_failing_for_postings)
+    monkeypatch.setattr(storage, "put", lambda k, d, c: (calls.append("put"), real_put(k, d, c)))
+    monkeypatch.setattr(storage, "delete", lambda k: (calls.append("delete"), real_delete(k)))
 
     response = client.post(
         "/postings/upload", files={"file": ("p.txt", POSTING.encode(), "text/plain")}, headers=ada
     )
 
     assert response.status_code == 500
+    assert calls == ["put", "delete"]  # the file was written, then removed by the cleanup
     assert not any(storage.root.rglob("*.txt"))
 
 

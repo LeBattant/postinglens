@@ -10,6 +10,7 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     DateTime,
     Enum,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -91,6 +92,11 @@ class ApiKey(UUIDPrimaryKey, CreatedAt, Base):
     key_hash: Mapped[str] = mapped_column(String(64), unique=True)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Token bucket for rate limiting (app/core/rate_limit.py). Null means a full bucket, so new
+    # and existing keys need no value. Kept in Postgres, not in memory: on Lambda every container
+    # would otherwise have its own bucket (ADR-015).
+    rate_tokens: Mapped[float | None] = mapped_column(Float)
+    rate_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     user: Mapped[User] = relationship(back_populates="api_keys")
 

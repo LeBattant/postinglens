@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -40,6 +40,15 @@ class Settings(BaseSettings):
     openai_timeout_seconds: float = 25.0
     openai_max_attempts: int = 4
 
+    # Rate limiting, a token bucket per API key (ADR-015). Every authenticated request costs 1
+    # token; requests that call the LLM cost rate_limit_llm_cost in total, since they are what
+    # costs money. Defaults: bursts of 60, refilled at 60 tokens a minute, so about 6 LLM requests
+    # a minute once the burst is used up.
+    rate_limit_enabled: bool = True
+    rate_limit_capacity: int = Field(default=60, ge=1)
+    rate_limit_refill_per_minute: float = Field(default=60.0, gt=0)
+    rate_limit_llm_cost: int = Field(default=10, ge=1)
+
     @field_validator("openai_api_key", "openai_reasoning_effort", "s3_bucket", mode="before")
     @classmethod
     def _empty_means_unset(cls, value: object) -> object:
@@ -48,6 +57,13 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.strip():
             return None
         return value
+
+    @model_validator(mode="after")
+    def _llm_cost_fits_in_the_bucket(self) -> Self:
+        # Otherwise every LLM request would be refused forever.
+        if self.rate_limit_llm_cost > self.rate_limit_capacity:
+            raise ValueError("RATE_LIMIT_LLM_COST cannot be larger than RATE_LIMIT_CAPACITY")
+        return self
 
     @model_validator(mode="after")
     def _s3_needs_a_bucket(self) -> Self:
