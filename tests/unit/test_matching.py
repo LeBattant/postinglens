@@ -208,6 +208,48 @@ def test_location_matches_by_text_and_is_skipped_for_remote_roles() -> None:
 
 
 @pytest.mark.parametrize(
+    ("locations", "score"),
+    [
+        (["Europe"], None),  # F12: a region alone is not compared
+        (["EU", "worldwide"], None),
+        (["Europe", "Amsterdam"], 1.0),  # a matching specific place still counts
+        (["Europe", "Lisbon"], None),  # no specific match, but the region might cover it
+        (["Lisbon"], 0.0),  # only specific places, none matching
+    ],
+    ids=["region", "regions", "region-and-match", "region-and-other-city", "other-city"],
+)
+def test_broad_regions_are_not_scored_against_a_place(
+    locations: list[str], score: float | None
+) -> None:
+    prefs = {"work_modes": ["hybrid"], "locations": locations, "titles": [], "seniority": []}
+
+    scores = score_match(posting(), candidate(preferences=prefs), today=TODAY)
+
+    assert dim(scores, Dimension.LOCATION).score == score
+
+
+def test_a_region_only_candidate_is_not_penalized_in_the_overall_score() -> None:
+    # The first live match: "Europe" vs Amsterdam scored 0 and cost 5 points.
+    europe = {
+        "work_modes": ["hybrid"],
+        "locations": ["Europe"],
+        "titles": [],
+        "seniority": ["senior"],
+    }
+    amsterdam = {**europe, "locations": ["Amsterdam"]}
+
+    with_region = score_match(
+        posting(nice_to_have_skills=[]), candidate(preferences=europe), today=TODAY
+    )
+    with_city = score_match(
+        posting(nice_to_have_skills=[]), candidate(preferences=amsterdam), today=TODAY
+    )
+
+    assert with_region.overall == with_city.overall == 100
+    assert "names a region (Europe)" in dim(with_region, Dimension.LOCATION).detail
+
+
+@pytest.mark.parametrize(
     ("level", "score"), [("senior", 1.0), ("mid", 0.5), ("lead", 0.5), ("junior", 0.0)]
 )
 def test_seniority_one_level_off_is_half(level: str, score: float) -> None:

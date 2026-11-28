@@ -405,6 +405,8 @@ Template:
   - *Embedding similarity between posting and CV:* one number, no explanation of what is missing.
   - *Weighting learned from data:* no labelled matches exist yet; the eval can tune weights later.
 - **Known limitations:** language levels are not compared (free text, no common scale); location
-  is text overlap, no geography ("Netherlands" does not match "Utrecht"); "X or Y" skills (F3)
+  is text overlap, no geography ("Netherlands" does not match "Utrecht"); a candidate who names
+  only a broad region ("Europe", "EU", "worldwide") is not scored on location at all, rather than
+  scored 0 (finding F12); "X or Y" skills (F3)
   cannot be recognised because the extraction does not record alternatives, so that fix belongs in
   a later extraction prompt.
