@@ -43,3 +43,13 @@ def test_an_alias_under_two_skills_is_rejected(monkeypatch: pytest.MonkeyPatch) 
 
     with pytest.raises(ValueError, match="maps to both 'Terraform' and 'TensorFlow'"):
         alias_rows()
+
+
+def test_implications_use_canonical_names() -> None:
+    from app.services.seed_data import SKILL_IMPLIES
+
+    for skill, implied in SKILL_IMPLIES.items():
+        assert skill in SKILL_ALIASES, skill
+        for name in implied:
+            assert name in SKILL_ALIASES, f"{skill} -> {name}"
+            assert name != skill

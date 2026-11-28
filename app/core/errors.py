@@ -82,6 +82,13 @@ class NotFoundError(AppError):
     status = HTTPStatus.NOT_FOUND
 
 
+class ConflictError(AppError):
+    """The request is valid, but the resource is not in a state that allows it (e.g. matching a
+    posting that has not been extracted yet)."""
+
+    status = HTTPStatus.CONFLICT
+
+
 class PayloadTooLargeError(AppError):
     status = HTTPStatus.REQUEST_ENTITY_TOO_LARGE
 

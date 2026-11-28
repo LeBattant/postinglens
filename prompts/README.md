@@ -19,3 +19,4 @@ Rules:
 | `extract_v1` | Posting requirements extraction | First version. |
 | `extract_v2` | Posting requirements extraction | Languages get `required` (finding F4). Only change from v1, so the eval can attribute any difference to it. |
 | `profile_v1` | Structuring a CV into a candidate profile | First version. |
+| `explain_v1` | Explaining a match to the candidate | First version. |

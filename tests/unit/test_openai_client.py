@@ -419,3 +419,25 @@ def test_no_response_format_without_an_output_schema(recorder: InMemoryRecorder)
     _chat(api.client(recorder))
 
     assert "response_format" not in api.requests[0]
+
+
+def test_optional_client_is_none_without_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import Settings
+    from app.llm import client as client_module
+
+    monkeypatch.setattr(
+        client_module,
+        "get_llm_client",
+        lambda: get_llm_client.__wrapped__(),  # uncached, so the patched settings are read
+    )
+    monkeypatch.setattr(
+        "app.llm.client.get_settings",
+        lambda: Settings(_env_file=None, openai_api_key=None),  # type: ignore[call-arg]
+    )
+    assert client_module.get_optional_llm_client() is None
+
+    monkeypatch.setattr(
+        "app.llm.client.get_settings",
+        lambda: Settings(_env_file=None, openai_api_key="sk-test"),  # type: ignore[call-arg]
+    )
+    assert isinstance(client_module.get_optional_llm_client(), OpenAIClient)

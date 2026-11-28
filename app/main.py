@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api import extractions, health, postings, profiles, users
+from app.api import extractions, health, matches, postings, profiles, users
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
@@ -17,6 +17,7 @@ def create_app() -> FastAPI:
     app.include_router(postings.router)
     app.include_router(extractions.router)
     app.include_router(profiles.router)
+    app.include_router(matches.router)
     return app
 
 

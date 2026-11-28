@@ -337,3 +337,12 @@ def get_llm_client() -> LLMClient:
         reasoning_effort=settings.openai_reasoning_effort,
         max_attempts=settings.openai_max_attempts,
     )
+
+
+def get_optional_llm_client() -> LLMClient | None:
+    """FastAPI dependency for endpoints that work without the LLM (matching scores are computed
+    in code; only the explanation needs a model). None when OPENAI_API_KEY is not set."""
+    try:
+        return get_llm_client()
+    except LLMError:
+        return None
