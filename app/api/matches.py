@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, Field
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, LlmRateLimit
 from app.api.pagination import Page, Pagination
 from app.core.errors import problem_responses
 from app.db.models import Match
@@ -18,7 +18,7 @@ from app.services.profiles import get_profile
 router = APIRouter(
     prefix="/postings/{posting_id}/matches",
     tags=["matches"],
-    responses=problem_responses(401, 404, 422),
+    responses=problem_responses(401, 429, 404, 422),
 )
 
 
@@ -52,7 +52,12 @@ class MatchRead(BaseModel):
         )
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, responses=problem_responses(409))
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    responses=problem_responses(409),
+    dependencies=[LlmRateLimit],
+)
 def create_match(
     posting_id: uuid.UUID,
     profile_id: Annotated[uuid.UUID, Query(description="The profile to match against.")],

@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from app.api.deps import CurrentUser
 from app.core.errors import problem_responses
 
-router = APIRouter(tags=["users"], responses=problem_responses(401))
+router = APIRouter(tags=["users"], responses=problem_responses(401, 429))
 
 
 class MeResponse(BaseModel):

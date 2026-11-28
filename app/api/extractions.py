@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, LlmRateLimit
 from app.api.pagination import Page, Pagination
 from app.core.errors import problem_responses
 from app.db.models import Extraction, ExtractionStatus
@@ -18,7 +18,7 @@ from app.services.requirements import PostingRequirements
 router = APIRouter(
     prefix="/postings/{posting_id}/extractions",
     tags=["extractions"],
-    responses=problem_responses(401, 404, 422),
+    responses=problem_responses(401, 429, 404, 422),
 )
 
 
@@ -35,7 +35,12 @@ class ExtractionRead(BaseModel):
     created_at: datetime
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, responses=problem_responses(502))
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    responses=problem_responses(502),
+    dependencies=[LlmRateLimit],
+)
 def create_extraction(
     posting_id: uuid.UUID,
     db: DbSession,
