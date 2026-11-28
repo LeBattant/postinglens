@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 1 / 10 done |
+| 2 | Matching and evaluation (week 2) | 🔄 1 / 10 done, 1 in review |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -170,26 +170,31 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] Live check: OpenAI accepts the `pattern` keyword in the strict schema (`make profile-demo`:
     10.8 s, $0.0023, dates correct, injection line ignored; findings F9-F11)
   - Note: F4's schema change (posting `languages[].required`) is still open and must land before 2.2.
-- [ ] **2.2 Matching:** `POST /postings/{id}/match?profile_id=`
-  - [ ] Scores computed in code, not by the LLM: skills (after alias normalization), years,
-    seniority, work mode / location, languages
-  - [ ] Years of experience from *merged* job periods, never summed durations (F9)
-  - [ ] A service implies its platform (Amazon S3 → AWS), from an `implies` map in the seed
-    data, so "AWS" in a posting matches a profile that only lists AWS services (F10)
-  - [ ] Lenient on "X or Y" alternatives (F3) and on optional languages (F4)
-  - [ ] Matched skills, gaps, and a short explanation written by the LLM
-    (`prompts/explain_v1.md`)
-  - [ ] ADR: deterministic scoring + LLM explanation
+- [ ] 🔄 **2.2 Matching** (`feat/matching`, done locally, PR not merged yet)
+  - [x] `POST /postings/{id}/matches?profile_id=` and `GET /postings/{id}/matches`; uses the
+    latest successful extraction (409 if none); matches stored (`matches` table)
+  - [x] Scores computed in code, not by the LLM: seven dimensions (skills, nice-to-have, years,
+    languages, work mode, location, seniority), weighted mean over those that apply
+  - [x] Years of experience from *merged* job periods, never summed durations (F9)
+  - [x] A service implies its platform (Amazon S3 → AWS), from `SKILL_IMPLIES` in the seed
+    data, transitive and one-way (F10)
+  - [x] Optional languages never count as gaps (F4)
+  - [ ] "X or Y" alternatives (F3): not possible in the matcher, the extraction does not record
+    them. Moved to a later extraction prompt (alternatives as nice-to-have) and the labelling guide
+  - [x] Matched skills, gaps, and an explanation by the LLM (`prompts/explain_v1.md`, may read the
+    profile with `get_profile_section`); the match is still returned if the LLM fails
+  - [x] `make match-demo`: the whole flow live (extract, structure CV, match, explain)
+  - [x] ADR-014: deterministic scoring + LLM explanation
 - [ ] **2.3 Access control and rate limiting**
   - [ ] Tests: user A gets 404 on B's posting, B's profile, and a match using B's profile;
     lists show only A's rows; missing / bad key → 401
   - [ ] Token-bucket rate limit per key → 429 (ADR: in-memory vs Postgres on Lambda)
 - [ ] **2.4 Gold dataset:** 30–50 synthetic postings in `eval/gold/NNN.json` (remote / hybrid /
   onsite, missing fields, non-English, hidden skills, one injection); a test validates every file
-  - [ ] 🔄 **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
-    labelled against the final schema (`feat/language-required`, done locally, PR not merged
-    yet: model field, `extract_v2` as the default prompt, data migration `54c2b88ce8a2` tested on
-    real rows, ADR-013)
+  - [x] **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
+    labelled against the final schema: model field, `extract_v2` as the default prompt, data
+    migration `54c2b88ce8a2` tested on real rows, ADR-013. Checked live: Dutch came back
+    `required: false`.
   - [ ] Labelling guide (`eval/LABELLING.md`) settling F3, F5, F6 and F11 before any posting is
     labelled: "X or Y" alternatives, skill granularity (platform vs service), qualifiers of a
     skill ("Postgres, including query tuning"), general concepts ("APIs", "data pipelines") and
@@ -263,14 +268,14 @@ Observations from real runs that change the plan. Each one says where it is deal
 |---|---|---|---|
 | F1 | 2026-11-27, `make extract-demo` | "Postgres" and "k8s" came back unnormalized: the local `skill_aliases` table was empty. | 1.10 (`make seed`), fixed |
 | F2 | 2026-11-27, `make extract-demo` | `location` included work-mode details: "Amsterdam, Netherlands (hybrid, 2 days a week in the office)". | 2.4 labelling guide, 2.8 prompt v2 |
-| F3 | 2026-11-27, `make extract-demo` | "FastAPI or Django" became two required skills; the schema cannot say "either one", so matching would mark a FastAPI-only candidate as missing Django. | 2.4 labelling rule (alternatives count as nice-to-have), 2.2 matcher leniency |
-| F4 | 2026-11-27, `make extract-demo` | Dutch ("a plus but not required") was listed like a required language; languages have no required/optional flag. | Schema + `extract_v2` + data migration (ADR-013), in review; 2.2 matcher leniency |
+| F3 | 2026-11-27, `make extract-demo` | "FastAPI or Django" became two required skills; the schema cannot say "either one", so matching would mark a FastAPI-only candidate as missing Django. | 2.4 labelling rule (alternatives count as nice-to-have); a later extraction prompt. Not fixable in the matcher (ADR-014) |
+| F4 | 2026-11-27, `make extract-demo` | Dutch ("a plus but not required") was listed like a required language; languages have no required/optional flag. | Done: schema + `extract_v2` + data migration (ADR-013); matcher ignores optional languages (2.2) |
 | F5 | 2026-11-27, `make extract-demo` | Skill granularity is a judgement call: AWS plus Lambda, SQS and RDS listed separately. Without one rule, exact-match F1 is meaningless. | 2.4 labelling guide; seed data already keeps services separate from "AWS" |
 | F6 | 2026-11-27, second `make extract-demo` | "Postgres, including query tuning" produced a separate required skill "query tuning": qualifiers of a skill become skills. | 2.4 labelling rule (a qualifier is not a separate skill) |
 | F7 | 2026-11-27, second `make extract-demo` | The injection sample lost "English at B2 level", which comes *after* the attack block (kept in the first run). The defence held, but recall suffered. | 2.4 injection posting with real requirements after the attack |
-| F8 | 2026-11-27, comparing the two runs | Same input, same prompt, different output: F2's location was clean in one run and not the other; F7's language appeared once. gpt-5-mini takes no `temperature`. Single runs cannot judge a prompt change. | 2.5 repeated runs with mean and spread; 2.8 compares on averages |
-| F9 | 2026-11-27, `make profile-demo` | The year-only rule makes jobs overlap: "2018 to 2019" became 2018-01 to 2019-12 while the next job starts 2019-01. Summing job lengths would count that year twice. | 2.2 merges overlapping periods |
-| F10 | 2026-11-27, `make profile-demo` | "AWS (ECS, S3, SQS)" gave Amazon ECS/S3/SQS but not "AWS", while postings list the platform too. A posting requiring "AWS" would mark this candidate as missing it. | 2.2 service → platform `implies` map; full skills graph is S.1 |
+| F8 | 2026-11-27, comparing the two runs | Same input, same prompt, different output: F2's location was clean in one run and not the other; F7's language appeared once. gpt-5-mini takes no `temperature`. Single runs cannot judge a prompt change. | 2.5 repeated runs with mean and spread; 2.8 compares on averages. Tally over 3 runs of each sample: location dirty 2/3 (F2), English B2 kept 2/3 (F7), "query tuning" 1/3 (F6) |
+| F9 | 2026-11-27, `make profile-demo` | The year-only rule makes jobs overlap: "2018 to 2019" became 2018-01 to 2019-12 while the next job starts 2019-01. Summing job lengths would count that year twice. | Done in 2.2 (merged periods, tested) |
+| F10 | 2026-11-27, `make profile-demo` | "AWS (ECS, S3, SQS)" gave Amazon ECS/S3/SQS but not "AWS", while postings list the platform too. A posting requiring "AWS" would mark this candidate as missing it. | Done in 2.2 (`SKILL_IMPLIES`, tested); a full skills graph is S.1 |
 | F11 | 2026-11-27, `make profile-demo` | General concepts ("APIs", "data pipelines") and a tool the CV says was replaced ("moved from cron") became skills. Same family as F6, on the profile side. | 2.4 labelling guide (for postings and profiles); `profile_v2` candidate |
 
 ## Stretch (only after v1 is deployed)

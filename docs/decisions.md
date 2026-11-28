@@ -376,3 +376,35 @@ Template:
   - *Editing `extract_v1`:* would make stored `extract_v1` results lie about their prompt.
 - **Consequences:** Schema changes cost a migration each, so batch them, and make them before the
   gold set is labelled (2.4): a change after labelling means relabelling.
+
+## ADR-014: Matching: deterministic scores, LLM explanation
+- **Status:** Accepted
+- **Date:** 2026-11-27
+- **Context:** A match must be reproducible, testable and explainable to a candidate. LLM-written
+  scores vary from run to run (F8) and cannot be unit-tested.
+- **Decision:**
+  - **Scores in code** (`app/services/matching.py`, pure functions): seven dimensions, each 0-1 or
+    "does not apply": required skills 0.40, experience 0.15, languages 0.15, nice-to-have skills
+    0.10, work mode 0.10, location 0.05, seniority 0.05. The overall score is the weighted mean of
+    the dimensions that apply, re-weighted, so a posting that says nothing about location is not
+    scored on it.
+  - **The findings, as rules:** skills compared by canonical name, plus a one-way implication map
+    (Amazon S3 → AWS, FastAPI → Python, transitive; F10). Years from *merged* job periods (F9),
+    a job without an end runs until today. Only required languages count (F4). More years than the
+    maximum is not penalized; seniority one level off scores 0.5.
+  - **The LLM only explains** (`prompts/explain_v1.md`), and may read the profile with
+    `get_profile_section` (at most two calls). The match data it gets is wrapped as untrusted,
+    because skill names and titles come from posting and CV text.
+  - **The explanation is optional:** if the LLM fails or no API key is set, the match is still
+    stored and returned with its scores, and `explanation_error` says why.
+  - **A match scores the posting's latest successful extraction** and records which one; no
+    extraction yet is a 409. Matches are stored for history and for the judge (2.6).
+- **Alternatives considered:**
+  - *LLM-computed scores:* richer judgement, but non-reproducible, untestable, and they would make
+    the judge grade the model against itself.
+  - *Embedding similarity between posting and CV:* one number, no explanation of what is missing.
+  - *Weighting learned from data:* no labelled matches exist yet; the eval can tune weights later.
+- **Known limitations:** language levels are not compared (free text, no common scale); location
+  is text overlap, no geography ("Netherlands" does not match "Utrecht"); "X or Y" skills (F3)
+  cannot be recognised because the extraction does not record alternatives, so that fix belongs in
+  a later extraction prompt.
