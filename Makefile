@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo seed
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -29,6 +29,7 @@ help:
 	@echo "llm-smoke  three tiny real OpenAI calls: chat, embedding, tool call (checks key, schemas, costs)"
 	@echo "extract-demo  real extraction of the postings in scripts/samples (incl. a prompt injection)"
 	@echo "profile-demo  real structuring of the CVs in scripts/samples/profiles (incl. an injection)"
+	@echo "match-demo  the whole flow live: extract, structure CV, match and explain (< 1 cent)"
 
 install:
 	uv sync
@@ -101,3 +102,6 @@ seed:
 
 profile-demo:
 	uv run python -m scripts.profile_demo
+
+match-demo:
+	uv run python -m scripts.match_demo
