@@ -205,3 +205,27 @@ class LLMCall(UUIDPrimaryKey, CreatedAt, Base):
     latency_ms: Mapped[int] = mapped_column(Integer)
     cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), default=Decimal(0))
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class Match(UUIDPrimaryKey, CreatedAt, Base):
+    """A posting scored against a profile, with the LLM's explanation. Kept for history and so the
+    LLM-as-judge (step 2.6) has real explanations to grade."""
+
+    __tablename__ = "matches"
+    __table_args__ = (Index("ix_matches_posting_id_created_at", "posting_id", "created_at"),)
+
+    posting_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("postings.id", ondelete="CASCADE"))
+    profile_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("profiles.id", ondelete="CASCADE"), index=True
+    )
+    # The extraction whose requirements were scored: later extractions do not change this match.
+    extraction_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("extractions.id", ondelete="CASCADE"), index=True
+    )
+    overall: Mapped[int] = mapped_column(Integer)
+    scores: Mapped[dict[str, Any]] = mapped_column(JSONB)  # app/services/matching.MatchScores
+    explanation: Mapped[str | None] = mapped_column(Text)
+    # Why there is no explanation, in our own words (never the provider's message).
+    explanation_error: Mapped[str | None] = mapped_column(Text)
+    prompt_version: Mapped[str | None] = mapped_column(String(50))
+    model: Mapped[str | None] = mapped_column(String(100))

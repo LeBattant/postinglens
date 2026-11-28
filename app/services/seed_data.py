@@ -98,3 +98,40 @@ SKILL_ALIASES: dict[str, list[str]] = {
     "Test-driven development": ["tdd"],
     "Agile": ["scrum"],
 }
+
+# Skill -> skills it implies, for matching (finding F10): a candidate with Amazon S3 has AWS. One
+# direction only: knowing AWS does not mean knowing S3. Applied transitively (Next.js -> React ->
+# JavaScript). Only safe implications: a service implies its platform, a framework its language,
+# a CI tool CI/CD. All names must be canonical names from SKILL_ALIASES (a test checks).
+SKILL_IMPLIES: dict[str, list[str]] = {
+    # Cloud services imply their platform
+    "AWS Lambda": ["AWS"],
+    "Amazon S3": ["AWS"],
+    "Amazon SQS": ["AWS"],
+    "Amazon RDS": ["AWS"],
+    "Amazon ECS": ["AWS"],
+    "AWS CDK": ["AWS"],
+    # Frameworks and libraries imply their language
+    "FastAPI": ["Python"],
+    "Django": ["Python"],
+    "Flask": ["Python"],
+    "Pandas": ["Python"],
+    "NumPy": ["Python"],
+    "PyTorch": ["Python"],
+    "scikit-learn": ["Python"],
+    "Spring Boot": ["Java"],
+    "Ruby on Rails": ["Ruby"],
+    "Laravel": ["PHP"],
+    "Express": ["Node.js"],
+    "Node.js": ["JavaScript"],
+    "React": ["JavaScript"],
+    "Vue.js": ["JavaScript"],
+    "Angular": ["TypeScript"],
+    "Next.js": ["React"],
+    "TypeScript": ["JavaScript"],
+    "pgvector": ["PostgreSQL"],
+    # CI tools imply the practice
+    "GitHub Actions": ["CI/CD"],
+    "GitLab CI": ["CI/CD"],
+    "Jenkins": ["CI/CD"],
+}
