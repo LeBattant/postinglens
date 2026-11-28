@@ -17,6 +17,16 @@ from app.services.skills import normalize_key
 
 SENIORITY_ORDER = list(Seniority)
 
+# Location preferences too broad to compare by text (finding F12). Compared after normalize_key.
+BROAD_REGIONS = frozenset(
+    {
+        "europe", "eu", "european union", "emea", "dach", "benelux", "nordics", "scandinavia",
+        "north america", "south america", "latin america", "latam", "americas",
+        "asia", "apac", "asia pacific", "middle east", "africa", "oceania",
+        "worldwide", "anywhere", "global", "remote",
+    }
+)  # fmt: skip
+
 
 class Dimension(enum.StrEnum):
     REQUIRED_SKILLS = "required_skills"
@@ -242,8 +252,21 @@ def _location_dimension(
     # Simple text overlap ("Amsterdam" in "Amsterdam, Netherlands"). No geography: a candidate
     # who wants "Netherlands" does not match "Utrecht". A known limitation (ADR-014).
     posting = normalize_key(requirements.location)
-    ok = any(normalize_key(p) in posting or posting in normalize_key(p) for p in places)
-    return _dim(Dimension.LOCATION, 1.0 if ok else 0.0, f"{requirements.location}.")
+    regions = [p for p in places if normalize_key(p) in BROAD_REGIONS]
+    specific = [p for p in places if normalize_key(p) not in BROAD_REGIONS]
+    if any(normalize_key(p) in posting or posting in normalize_key(p) for p in specific):
+        return _dim(Dimension.LOCATION, 1.0, f"{requirements.location}.")
+    if regions:
+        # Finding F12: "Europe" vs "Amsterdam" scored 0 and was explained as "not met". Without
+        # geography the code cannot tell whether the job is inside the region, so it does not
+        # score location rather than score it wrongly.
+        return _dim(
+            Dimension.LOCATION,
+            None,
+            f"The candidate names a region ({_join(regions)}); not compared with "
+            f"{requirements.location}.",
+        )
+    return _dim(Dimension.LOCATION, 0.0, f"{requirements.location}.")
 
 
 def _seniority_dimension(
