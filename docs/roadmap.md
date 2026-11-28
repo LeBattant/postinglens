@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 2 / 10 done |
+| 2 | Matching and evaluation (week 2) | 🔄 2 / 10 done, 1 in review |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -185,10 +185,19 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     profile with `get_profile_section`); the match is still returned if the LLM fails
   - [x] `make match-demo`: the whole flow live (extract, structure CV, match, explain)
   - [x] ADR-014: deterministic scoring + LLM explanation
-- [ ] **2.3 Access control and rate limiting**
-  - [ ] Tests: user A gets 404 on B's posting, B's profile, and a match using B's profile;
-    lists show only A's rows; missing / bad key → 401
-  - [ ] Token-bucket rate limit per key → 429 (ADR: in-memory vs Postgres on Lambda)
+- [ ] 🔄 **2.3 Access control and rate limiting** (`feat/access-rate-limit`, done locally, PR not merged yet)
+  - [x] Access matrix (`tests/integration/test_access_matrix.py`): every route checked for 401
+    without a valid key, 404 for another user's posting / profile (identical to a missing ID),
+    429 with an empty bucket; a match with another user's profile is 404; lists show only own rows
+  - [x] Guard tests: the matrix must list every route, and every route that can reach the LLM must
+    pay the LLM rate
+  - [x] Token-bucket rate limit per key in Postgres, atomic under a row lock (tested with two
+    connections); 1 token per request, 10 per LLM request, charged before the model is called;
+    429 with `Retry-After`
+  - [x] ADR-015: rate limiting in Postgres vs in memory vs Redis
+  - Note: the rate limiter's commit made an existing test pass for the wrong reason (the upload
+    cleanup path was never reached); the test now fails only the posting insert and checks that
+    the file was written and then removed.
 - [ ] **2.4 Gold dataset:** 30–50 synthetic postings in `eval/gold/NNN.json` (remote / hybrid /
   onsite, missing fields, non-English, hidden skills, one injection); a test validates every file
   - [x] **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
