@@ -31,7 +31,7 @@ extractor must produce.
 | `nice_to_have_skills` | Skills described as a plus, preferred, a bonus or optional, and every skill in an "X or Y" choice. |
 | `years_of_experience` | Professional experience asked for. "3+" is `min 3, max null`; "2-4" is `min 2, max 4`; "first experience (0-2 years)" is `min 0, max 2`. Words count too: "two to four years" is `2`/`4`. |
 | `education` | A short English phrase with the posting's meaning, e.g. "Bachelor's degree in computer science or equivalent experience". `null` if none is stated. The eval compares this field leniently. |
-| `languages` | Human languages the posting asks for. `language` in English ("German"); `level` as stated, in English, keeping CEFR codes ("C1", "fluent", "good"); when a word and a code are both given ("fließend (mindestens C1)"), the code. `required: false` when described as a plus, preferred, welcome or optional (finding F4), even with "but not necessary" added. A language the posting *only* says is not needed ("Swedish is not required") is not listed at all. |
+| `languages` | Human languages the posting asks for. `language` in English ("German"); `level` as stated, in English, keeping CEFR codes ("C1", "fluent", "good"); when a word and a code are both given ("fließend (mindestens C1)"), the code. `required: false` when described as a plus, preferred, welcome or optional (finding F4), even with "but not necessary" added. A language the posting says is not needed ("Swedish is not required") is listed with `required: false` and no level (finding F16): the posting names it, and for matching an optional language is never a gap. |
 | `deadline` | `YYYY-MM-DD`, only when the posting gives a complete date. `null` otherwise. |
 
 ## Skills
