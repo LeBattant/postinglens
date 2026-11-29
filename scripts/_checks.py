@@ -2,9 +2,10 @@
 
 import sys
 
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import OperationalError
 
+from app.db.models import SkillAlias
 from app.db.session import get_sessionmaker
 
 
@@ -19,3 +20,12 @@ def require_database() -> None:
             "The database is not reachable (DATABASE_URL in .env).\n"
             "Start it with `make up`, then run `make migrate seed` if it is new."
         )
+
+
+def require_skill_aliases() -> None:
+    """Exit if the skill aliases are not seeded: skill names would not be made canonical, and
+    every "Postgres" would count as a wrong skill."""
+    with get_sessionmaker()() as db:
+        count = db.scalar(select(func.count()).select_from(SkillAlias))
+    if not count:
+        sys.exit("The skill aliases are not seeded. Run `make seed` first.")

@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -13,7 +13,7 @@ help:
 	@echo "test-integration  integration tests against a throwaway Postgres container"
 	@echo "lint       ruff lint + format check"
 	@echo "format     auto-fix lint issues and format the code"
-	@echo "typecheck  mypy (strict) on app/ and scripts/"
+	@echo "typecheck  mypy (strict) on app/, scripts/ and eval/"
 	@echo "check      lint + typecheck + test (what CI runs)"
 	@echo "up         start the docker compose stack in the background"
 	@echo "down       stop the stack (data is kept)"
@@ -30,6 +30,7 @@ help:
 	@echo "extract-demo  real extraction of the postings in scripts/samples (incl. a prompt injection)"
 	@echo "profile-demo  real structuring of the CVs in scripts/samples/profiles (incl. an injection)"
 	@echo "match-demo  the whole flow live: extract, structure CV, match and explain (< 1 cent)"
+	@echo "eval       score extraction against eval/gold; asks before spending: make eval args=\"--runs 1\""
 
 install:
 	uv sync
@@ -105,3 +106,7 @@ profile-demo:
 
 match-demo:
 	uv run python -m scripts.match_demo
+
+# Real API calls: prints the estimated cost and asks first. Options: make eval args="--help"
+eval:
+	uv run python -m eval.run_eval $(args)

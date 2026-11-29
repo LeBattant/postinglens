@@ -74,7 +74,14 @@ SKILL_ALIASES: dict[str, list[str]] = {
     "Ansible": [],
     "Linux": [],
     "Git": [],
-    "CI/CD": ["ci cd", "cicd", "continuous integration", "continuous delivery"],
+    "CI/CD": [
+        "ci cd",
+        "cicd",
+        "continuous integration",
+        "continuous delivery",
+        "ci/cd pipeline",
+        "ci/cd pipelines",
+    ],
     "GitHub Actions": ["gh actions"],
     "GitLab CI": ["gitlab-ci", "gitlab ci/cd"],
     "Jenkins": [],
@@ -94,7 +101,12 @@ SKILL_ALIASES: dict[str, list[str]] = {
     "LLMs": ["llm", "large language models"],
     # Practices
     "Event-driven architecture": ["event-driven architectures", "event driven architecture", "eda"],
-    "Microservices": ["microservice architecture", "microservices architecture"],
+    "Microservices": [
+        "microservice",
+        "microservice architecture",
+        "microservice architectures",
+        "microservices architecture",
+    ],
     "Test-driven development": ["tdd"],
     "Agile": ["scrum"],
 }

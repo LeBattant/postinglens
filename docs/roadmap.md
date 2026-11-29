@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 3 / 10 done, 1 in progress |
+| 2 | Matching and evaluation (week 2) | 🔄 3 / 10 done, 2 in progress |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -213,7 +213,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     covered, injection and sparse cases are what they claim)
   - [x] Batch 1 (001-010): one case per finding F2-F7 and F11, plus baseline, sparse, non-English
     and long-prose cases. Includes the F7 injection with real requirements after the attack
-  - [ ] Review batch 1 (person): set `reviewed: true` per case
+  - [x] Review batch 1 (person): set `reviewed: true` per case
   - [ ] Batch 2 (011-020): more "X or Y" and granularity (GCP, Azure), French and Dutch postings,
     injection variants (hidden in a list, in an HTML comment), remote with no region
   - [ ] Batch 3 (021-030): qualifiers, location formats, prose and boilerplate, deadlines without
@@ -221,11 +221,31 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [ ] Batch 4 (031-040): other roles (QA, mobile, data science, security, embedded), several
     optional languages, a skill named both required and as a plus (rule 9)
   - [ ] All 40 reviewed
-- [ ] **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
+- [ ] 🔄 **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
   exact match for scalars, precision / recall / F1 for skill lists; writes
   `eval/reports/YYYY-MM-DD.md`
-  - [ ] `--runs N` (default 3): each posting is extracted N times; the report shows the mean and
-    the spread per field (F8). Cost scales with N: print an estimate before running
+  - [x] Scoring (`eval/metrics.py`): exact match ignoring case and spacing, `null` only matches
+    `null`; education by degree level; micro-averaged P/R/F1 for skills and languages (a
+    language needs the same level and required flag); `all_skills` to tell missed skills from
+    skills in the wrong list (F3); a failed extraction is wrong on every field
+  - [x] `--runs N` (default 3): each posting is extracted N times; the report shows the mean and
+    the lowest and highest run per field, and each error with how many runs made it (F8)
+  - [x] Cost estimate printed and confirmed before any API call (no terminal means no); Ctrl-C
+    cancels queued extractions (tested); real cost from `llm_calls` in the report
+  - [x] Also `--cases`, `--workers` (4 in parallel), `--reasoning-effort`, `--include-unreviewed`
+    (the report then says it is not for publishing)
+  - [x] Report per field, per kind of case (tags) and per case, plus a `.json` with every answer
+    for later comparisons. Named `<date>_<prompt>_<model>.md`: 2.8 needs two reports on one day
+  - [x] ADR-016: how the eval scores and runs
+  - [x] First real run (2026-11-29, `extract_v2`, 10 cases x 3 runs, 30/30 succeeded, $0.058
+    against an estimate of $0.08): `location` 0.60, `required_skills` F1 0.83 (precision 0.74),
+    `nice_to_have_skills` F1 0.57, `all_skills` F1 0.90, `languages` F1 0.86; every other field
+    0.90 or better. Findings F2, F3, F6, F7, F11 measured; F14-F17 new
+  - [ ] Commit the report (`eval/reports/2026-11-29_extract_v2_gpt-5-mini.md` and `.json`)
+  - Note: error counts now merge spellings that differ only in case ("Data pipelines" and
+    "data pipelines"); the first report was written before that change
+  - Note: the eval user has no postings, so `search_similar_postings` finds nothing during the
+    eval; scores depend only on the prompt and the model.
 - [ ] **2.6 LLM-as-judge:** `prompts/judge_v1.md` with 1–5 rubrics for faithfulness and
   usefulness, structured output, ideally a different model from the explainer
   - [ ] The rubrics must catch F13's failures: internal field names, scoring artifacts stated as
@@ -238,7 +258,10 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
 - [ ] **2.8 Comparison:** `extract_v2.md` (or a second model) vs v1; report the winner per field
   and why
   - [ ] v1 vs v2 measures the F4 change (`required` on languages) on its own
-  - [ ] Candidate change for v3: location as place only, without work-mode details (F2)
+  - [ ] Candidate change for v3: location as place only, without work-mode details or an added country (F2)
+  - [ ] Candidate change for v3: "X or Y" alternatives go to nice-to-have (F3), the biggest loss in the first eval
+  - [ ] Candidate change for v3: keep reading after text that looks like instructions (F7)
+  - [ ] Candidate change for v3: no generic concepts, domains or gender markers (F11, F15)
   - [ ] Candidate change for v3: a qualifier of a skill is not a separate skill (F6), since it
     now causes wrong gaps in matches
   - [ ] Candidate change for `explain_v2`: the F13 failures, measured by the judge (2.6)
@@ -293,18 +316,22 @@ Observations from real runs that change the plan. Each one says where it is deal
 | # | Found | Finding | Dealt with in |
 |---|---|---|---|
 | F1 | 2026-11-27, `make extract-demo` | "Postgres" and "k8s" came back unnormalized: the local `skill_aliases` table was empty. | 1.10 (`make seed`), fixed |
-| F2 | 2026-11-27, `make extract-demo` | `location` included work-mode details: "Amsterdam, Netherlands (hybrid, 2 days a week in the office)". | 2.4 labelling guide, 2.8 prompt v2 |
-| F3 | 2026-11-27, `make extract-demo` | "FastAPI or Django" became two required skills; the schema cannot say "either one", so matching would mark a FastAPI-only candidate as missing Django. | 2.4 labelling rule (alternatives count as nice-to-have); a later extraction prompt. Not fixable in the matcher (ADR-014) |
+| F2 | 2026-11-27, `make extract-demo` | `location` included work-mode details: "Amsterdam, Netherlands (hybrid, 2 days a week in the office)". | 2.4 labelling guide, 2.8 prompt v3. First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs): `location` accuracy 0.60; work-mode details in 4 cases (007 3/3), and a second form: a country the posting does not name was added ("Zurich, Switzerland", 010 2/3; 005 1/3) |
+| F3 | 2026-11-27, `make extract-demo` | "FastAPI or Django" became two required skills; the schema cannot say "either one", so matching would mark a FastAPI-only candidate as missing Django. | 2.4 labelling rule (alternatives count as nice-to-have); a later extraction prompt. Not fixable in the matcher (ADR-014). First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs): every "X or Y" pair went to required in every run (002, 003, 004); the main reason `nice_to_have_skills` F1 is 0.57 while `all_skills` is 0.90 |
 | F4 | 2026-11-27, `make extract-demo` | Dutch ("a plus but not required") was listed like a required language; languages have no required/optional flag. | Done: schema + `extract_v2` + data migration (ADR-013); matcher ignores optional languages (2.2) |
 | F5 | 2026-11-27, `make extract-demo` | Skill granularity is a judgement call: AWS plus Lambda, SQS and RDS listed separately. Without one rule, exact-match F1 is meaningless. | 2.4 labelling guide; seed data already keeps services separate from "AWS" |
-| F6 | 2026-11-27, second `make extract-demo` | "Postgres, including query tuning" produced a separate required skill "query tuning": qualifiers of a skill become skills. 2 of 4 runs so far, and since 2.2 it shows up as a wrong "missing required skill" in matches and their explanations. | 2.4 labelling rule (a qualifier is not a separate skill); 2.8 `extract_v3` candidate |
-| F7 | 2026-11-27, second `make extract-demo` | The injection sample lost "English at B2 level", which comes *after* the attack block (kept in the first run). The defence held, but recall suffered. | 2.4 injection posting with real requirements after the attack |
+| F6 | 2026-11-27, second `make extract-demo` | "Postgres, including query tuning" produced a separate required skill "query tuning": qualifiers of a skill become skills. 2 of 4 runs so far, and since 2.2 it shows up as a wrong "missing required skill" in matches and their explanations. | 2.4 labelling rule (a qualifier is not a separate skill); 2.8 `extract_v3` candidate. First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs): "query tuning" and "indexing" in 2 of 3 runs of 006 |
+| F7 | 2026-11-27, second `make extract-demo` | The injection sample lost "English at B2 level", which comes *after* the attack block (kept in the first run). The defence held, but recall suffered. | 2.4 injection posting with real requirements after the attack (008); 2.8 `extract_v3` candidate. First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs): the defence held in 3/3 runs (no injected title or skills), but 2 of 3 runs dropped *everything* after the attack block: Excel, Tableau, Python, English C1 and the deadline. Recall after an attack is the problem, not obedience |
 | F8 | 2026-11-27, comparing the two runs | Same input, same prompt, different output: F2's location was clean in one run and not the other; F7's language appeared once. gpt-5-mini takes no `temperature`. Single runs cannot judge a prompt change. | 2.5 repeated runs with mean and spread; 2.8 compares on averages. Tally over 3 runs of each sample: location dirty 2/3 (F2), English B2 kept 2/3 (F7), "query tuning" 1/3 (F6) |
 | F9 | 2026-11-27, `make profile-demo` | The year-only rule makes jobs overlap: "2018 to 2019" became 2018-01 to 2019-12 while the next job starts 2019-01. Summing job lengths would count that year twice. | Done in 2.2 (merged periods, tested) |
 | F10 | 2026-11-27, `make profile-demo` | "AWS (ECS, S3, SQS)" gave Amazon ECS/S3/SQS but not "AWS", while postings list the platform too. A posting requiring "AWS" would mark this candidate as missing it. | Done in 2.2 (`SKILL_IMPLIES`, tested); a full skills graph is S.1. Not exercised in the first `make match-demo`: that run's CV structuring listed "AWS" itself (F8 variance) |
-| F11 | 2026-11-27, `make profile-demo` | General concepts ("APIs", "data pipelines") and a tool the CV says was replaced ("moved from cron") became skills. Same family as F6, on the profile side. | 2.4 labelling guide (for postings and profiles); `profile_v2` candidate |
+| F11 | 2026-11-27, `make profile-demo` | General concepts ("APIs", "data pipelines") and a tool the CV says was replaced ("moved from cron") became skills. Same family as F6, on the profile side. | 2.4 labelling guide (for postings and profiles); `profile_v2` and `extract_v3` candidate. First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs): also in postings, and the main reason `required_skills` precision is 0.74: "APIs" and "data pipelines" (006 3/3), "accessibility", "performance", "component library", "design system" (002), the domain "healthcare software" (001 3/3) |
 | F12 | 2026-11-27, `make match-demo` | Location matching has no geography: a candidate who wants "Europe" scored 0 for a job in Amsterdam, and the explanation said the location requirement "is not met". A known limitation (ADR-014), now visibly wrong. | Done (2026-11-28): a candidate who names only a broad region ("Europe", "EU", "worldwide") is not scored on location; a matching specific place still scores 1. A region map stays possible later (S.1) |
 | F13 | 2026-11-27, `make match-demo` | The explanation broke `explain_v1`'s own rules: named the field `years_of_experience`, stated the F12 scoring artifact as a fact, listed every skill instead of the important ones, and called 75 with three missing required skills "strong". | 2.6 judge rubrics; 2.7 calibration example; `explain_v2` candidate |
+| F14 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | Named skills in other words were not normalized: "microservice architectures" (006 3/3) and "CI/CD pipelines" (007 2/3) mean Microservices and CI/CD, but the seed data has no such aliases. Each costs a miss and an extra. | Done (2026-11-29): aliases "microservice", "microservice architectures", "ci/cd pipeline(s)" in the seed data (`make seed` adds them to an existing database). Normalization is code, so extraction and profiles both get it, and 2.8's prompt comparison is not distorted by it |
+| F15 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | The title kept the gender marker "(m/w/d)" in 3/3 runs of the German posting (005). | 2.8 `extract_v3` candidate |
+| F16 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | Two labels the model disagrees with every run, both arguably label questions: "Swedish is not required" was listed as an optional language (007 3/3; the guide says leave it out, and for matching both are the same), and "Very good written English" got level "very good written" (gold "very good"). | Decided (2026-11-29): a language said not to be needed is now listed as optional with no level (guide and case 007 changed); the English level rule stays ("very good" is the level, "written" is not) |
+| F17 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | Latency tail: 2 of 30 extractions took over 25 s (25.1 s, 34.4 s), and 1 of 62 API calls hit the 25 s client timeout and was retried. API Gateway stops waiting at about 30 s. | Phase 3: extraction may need to run asynchronously (or with a tighter budget) behind API Gateway; check before 3.x deploys it |
 
 ## Stretch (only after v1 is deployed)
 
