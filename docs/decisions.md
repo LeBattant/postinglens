@@ -440,3 +440,44 @@ Template:
     costs, and give no way to charge LLM requests more.
 - **Consequences:** one extra small write per authenticated request (on the row the key lookup
   already reads). Fine at this scale; Redis is the step up if it ever is not.
+
+## ADR-016: How the extraction eval scores and runs
+- **Status:** Accepted
+- **Date:** 2026-11-29
+- **Context:** `make eval` compares the extractor's answers with the gold labels
+  (`eval/LABELLING.md`). Its numbers decide which prompt wins (2.8) and go in the README, so the
+  scoring rules have to be fixed before the first run. The model is also not deterministic: the
+  same posting gave different answers in the demos (finding F8).
+- **Decision:**
+  - **Single values: exact match**, ignoring case and spacing. `null` only matches `null`, so an
+    invented seniority is as wrong as a missed one. `education` is free text and compared
+    leniently: both null, or both set with the same degree levels (bachelor, master, PhD).
+  - **Lists: micro-averaged precision, recall and F1**, after the alias normalization the
+    extractor already applies. A language matches only with the same level and required flag
+    (F4). An extra `all_skills` score ignores which list a skill is in, to separate "missed" from
+    "filed in the wrong list" (F3).
+  - **A failed extraction counts as wrong on every field**, so failing never raises a score.
+  - **Several runs per case (default 3)**; the report shows the mean and the worst and best run,
+    and each error with how many runs made it. Jobs are queued run by run, 4 in parallel.
+  - **Only reviewed cases by default.** Unreviewed ones need a flag, and the report then says it
+    is not for publishing.
+  - **Spending needs a yes.** The command prints an estimate from the prompt and posting lengths
+    (calibrated on the demos' `llm_calls` rows, rounded up) and asks; no terminal means no.
+    Ctrl-C cancels queued extractions. The real cost comes from `llm_calls` afterwards.
+  - **The eval user has no postings**, so `search_similar_postings` finds nothing and the score
+    depends only on the prompt and the model.
+  - **Reports are named `<date>_<prompt>_<model>.md`** instead of the spec's `<date>.md`, since
+    comparing prompts means two reports on one day. A `.json` file next to each keeps every
+    answer, so reports can be compared again later without paying for the runs. Each report
+    records the commit and whether the code had uncommitted changes.
+- **Alternatives considered:**
+  - *Macro-averaged F1 (mean of per-case F1):* every case weighs the same, but a sparse posting
+    with no skills has no defined F1, and one-skill cases swing the mean. Micro is the usual
+    choice for extraction and easier to explain.
+  - *An LLM to compare education and titles:* fairer to wording, but it would make the metric
+    itself uncertain and cost money; the judge (2.6) is for the explanation instead.
+  - *One run per case:* a third of the cost, but F8 showed a single run can flip a field either
+    way, so a prompt comparison on one run would mostly measure noise.
+- **Consequences:** a full run (40 cases x 3) costs about $0.30 and a few minutes. Exact match is
+  strict: a title written slightly differently counts as wrong, and the errors list shows these
+  so a person can tell a wording difference from a real mistake.
