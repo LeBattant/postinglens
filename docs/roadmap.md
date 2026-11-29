@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 2 / 10 done, 1 in review |
+| 2 | Matching and evaluation (week 2) | 🔄 3 / 10 done, 1 in progress |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -185,7 +185,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     profile with `get_profile_section`); the match is still returned if the LLM fails
   - [x] `make match-demo`: the whole flow live (extract, structure CV, match, explain)
   - [x] ADR-014: deterministic scoring + LLM explanation
-- [ ] 🔄 **2.3 Access control and rate limiting** (`feat/access-rate-limit`, done locally, PR not merged yet)
+- [x] **2.3 Access control and rate limiting**
   - [x] Access matrix (`tests/integration/test_access_matrix.py`): every route checked for 401
     without a valid key, 404 for another user's posting / profile (identical to a missing ID),
     429 with an empty bucket; a match with another user's profile is 404; lists show only own rows
@@ -198,19 +198,29 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - Note: the rate limiter's commit made an existing test pass for the wrong reason (the upload
     cleanup path was never reached); the test now fails only the posting insert and checks that
     the file was written and then removed.
-- [ ] **2.4 Gold dataset:** 30–50 synthetic postings in `eval/gold/NNN.json` (remote / hybrid /
-  onsite, missing fields, non-English, hidden skills, one injection); a test validates every file
+- [ ] 🔄 **2.4 Gold dataset:** 40 synthetic postings in `eval/gold/NNN.json`, drafted with Claude
+  from labels fixed first, every case reviewed by a person (`reviewed: true`); a test validates
+  every file. Decisions (2026-11-29): 40 cases in 4 batches of 10; "X or Y" skills are both
+  nice-to-have; only named tools and methods count as skills
   - [x] **First:** schema change from F4 (`languages[].required: bool`), so the gold set is
     labelled against the final schema: model field, `extract_v2` as the default prompt, data
     migration `54c2b88ce8a2` tested on real rows, ADR-013. Checked live: Dutch came back
     `required: false`.
-  - [ ] Labelling guide (`eval/LABELLING.md`) settling F3, F5, F6 and F11 before any posting is
-    labelled: "X or Y" alternatives, skill granularity (platform vs service), qualifiers of a
-    skill ("Postgres, including query tuning"), general concepts ("APIs", "data pipelines") and
-    tools only mentioned as replaced ("moved from cron"), location format (F2). The same rules
-    apply to profiles
-  - [ ] Include postings that exercise F2-F7 on purpose, including an injection posting with
-    real requirements *after* the attack (F7), so lost recall shows up as a score
+  - [x] Labelling guide (`eval/LABELLING.md`) settling F2, F3, F4, F5, F6 and F11, plus titles,
+    remote locations, education, languages and implied skills
+  - [x] Case format (`eval/gold.py`: id, name, tags, checks, reviewed, text, expected) and
+    validation (`tests/unit/test_gold.py`: canonical skill names, one list per skill, every tag
+    covered, injection and sparse cases are what they claim)
+  - [x] Batch 1 (001-010): one case per finding F2-F7 and F11, plus baseline, sparse, non-English
+    and long-prose cases. Includes the F7 injection with real requirements after the attack
+  - [ ] Review batch 1 (person): set `reviewed: true` per case
+  - [ ] Batch 2 (011-020): more "X or Y" and granularity (GCP, Azure), French and Dutch postings,
+    injection variants (hidden in a list, in an HTML comment), remote with no region
+  - [ ] Batch 3 (021-030): qualifiers, location formats, prose and boilerplate, deadlines without
+    a year (null), seniority words (lead, principal, staff, intern), education variants
+  - [ ] Batch 4 (031-040): other roles (QA, mobile, data science, security, embedded), several
+    optional languages, a skill named both required and as a plus (rule 9)
+  - [ ] All 40 reviewed
 - [ ] **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
   exact match for scalars, precision / recall / F1 for skill lists; writes
   `eval/reports/YYYY-MM-DD.md`
