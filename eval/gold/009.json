@@ -1,0 +1,28 @@
+{
+  "id": "009",
+  "name": "Sparse posting: nothing may be invented",
+  "tags": [
+    "sparse"
+  ],
+  "checks": [
+    "Everything not written stays null or empty: no typical skills, no seniority, no years."
+  ],
+  "reviewed": true,
+  "text": "Software Engineer at Brightfield\n\nWe're a small team in Austin building tools for independent bookstores. We're hiring a\nsoftware engineer. If that sounds like you, get in touch: jobs@brightfield.example",
+  "expected": {
+    "title": "Software Engineer",
+    "company": "Brightfield",
+    "location": "Austin",
+    "work_mode": null,
+    "seniority": null,
+    "required_skills": [],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": null,
+      "max": null
+    },
+    "education": null,
+    "languages": [],
+    "deadline": null
+  }
+}

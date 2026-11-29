@@ -1,0 +1,47 @@
+{
+  "id": "001",
+  "name": "Baseline backend posting",
+  "tags": [
+    "baseline",
+    "hybrid",
+    "deadline"
+  ],
+  "checks": [
+    "Plain lists: every skill is stated directly.",
+    "Seniority is null: the title has no level, and 3+ years must not be turned into one.",
+    "'Experience in healthcare software' is a domain, not a skill."
+  ],
+  "reviewed": true,
+  "text": "Backend Engineer (Python) - Fernwood Health\nBerlin, Germany | Hybrid\n\nFernwood Health builds the scheduling software that 300 clinics across Germany use to book\nappointments. Our product team of 25 ships to production several times a day.\n\nWhat you will do\n- Build and run the services behind our booking platform\n- Work with product and design on new features, from first sketch to production\n- Take part in our on-call rotation (one week in six)\n\nWhat you bring\n- 3+ years of professional backend development\n- Strong Python, with FastAPI in production\n- PostgreSQL and Redis\n- Docker; our pipelines run on GitHub Actions\n- Fluent English\n\nNice to have\n- Kubernetes\n- Experience in healthcare software\n\nHybrid: two days a week in our Berlin office. Apply by 31 January 2027.",
+  "expected": {
+    "title": "Backend Engineer (Python)",
+    "company": "Fernwood Health",
+    "location": "Berlin, Germany",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "Redis",
+      "Docker",
+      "GitHub Actions"
+    ],
+    "nice_to_have_skills": [
+      "Kubernetes"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": "2027-01-31"
+  }
+}

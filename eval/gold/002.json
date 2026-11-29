@@ -1,0 +1,45 @@
+{
+  "id": "002",
+  "name": "Remote frontend role with an 'X or Y' testing tool",
+  "tags": [
+    "remote",
+    "x-or-y"
+  ],
+  "checks": [
+    "Location for a remote role is the region candidates must be in: 'EU'.",
+    "'Jest or Vitest' puts both in nice-to-have (F3).",
+    "'Several years' is not a number: years stay null."
+  ],
+  "reviewed": true,
+  "text": "Senior Frontend Engineer\nLoomwork - fully remote within the EU\n\nLoomwork makes collaborative whiteboards for remote teams. We are 40 people in 14 countries\nand have been remote-first since day one.\n\nYou will lead the frontend of our new editor: performance, accessibility and a component\nlibrary the whole company relies on.\n\nRequirements\n- Several years of building production web applications\n- Deep knowledge of React and TypeScript\n- Next.js\n- Writing tests with Jest or Vitest\n- Our working language is English\n\nBonus points\n- GraphQL\n- You have contributed to an open-source design system\n\nYou must live in an EU country.",
+  "expected": {
+    "title": "Senior Frontend Engineer",
+    "company": "Loomwork",
+    "location": "EU",
+    "work_mode": "remote",
+    "seniority": "senior",
+    "required_skills": [
+      "React",
+      "TypeScript",
+      "Next.js"
+    ],
+    "nice_to_have_skills": [
+      "Jest",
+      "Vitest",
+      "GraphQL"
+    ],
+    "years_of_experience": {
+      "min": null,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": null,
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

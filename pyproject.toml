@@ -52,7 +52,7 @@ select = [
 
 [tool.mypy]
 strict = true
-packages = ["app", "scripts"]
+packages = ["app", "scripts", "eval"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
