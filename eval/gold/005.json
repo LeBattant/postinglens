@@ -1,0 +1,52 @@
+{
+  "id": "005",
+  "name": "Junior Java role in German",
+  "tags": [
+    "non-english",
+    "onsite",
+    "deadline",
+    "education"
+  ],
+  "checks": [
+    "Title without the gender marker '(m/w/d)'; title and company stay as written.",
+    "Values in English: languages, levels, education.",
+    "'erste Berufserfahrung (0-2 Jahre)' is min 0, max 2.",
+    "Deadline 15.01.2027 is 2027-01-15."
+  ],
+  "reviewed": true,
+  "text": "Junior Softwareentwickler Java (m/w/d)\nBrandt Logistik GmbH, Hamburg\n\nDie Brandt Logistik GmbH ist ein familiengeführter Logistikdienstleister mit 1.200\nMitarbeitenden. Für unsere IT in Hamburg suchen wir Verstärkung.\n\nDeine Aufgaben\n- Weiterentwicklung unseres Lagerverwaltungssystems\n- Zusammenarbeit mit den Fachabteilungen\n\nDein Profil\n- Abgeschlossenes Studium der Informatik oder eine vergleichbare Ausbildung\n- Erste Berufserfahrung (0-2 Jahre) in der Softwareentwicklung\n- Kenntnisse in Java und Spring Boot\n- SQL-Grundlagen\n- Sicherer Umgang mit Git\n- Erste Erfahrung mit Docker wünschenswert\n- Deutsch fließend (mindestens C1) und gute Englischkenntnisse\n\nArbeitsort: vor Ort in Hamburg.\nBewerbungsschluss: 15.01.2027",
+  "expected": {
+    "title": "Junior Softwareentwickler Java",
+    "company": "Brandt Logistik GmbH",
+    "location": "Hamburg",
+    "work_mode": "onsite",
+    "seniority": "junior",
+    "required_skills": [
+      "Java",
+      "Spring Boot",
+      "SQL",
+      "Git"
+    ],
+    "nice_to_have_skills": [
+      "Docker"
+    ],
+    "years_of_experience": {
+      "min": 0,
+      "max": 2
+    },
+    "education": "Degree in computer science or comparable vocational training",
+    "languages": [
+      {
+        "language": "German",
+        "level": "C1",
+        "required": true
+      },
+      {
+        "language": "English",
+        "level": "good",
+        "required": true
+      }
+    ],
+    "deadline": "2027-01-15"
+  }
+}

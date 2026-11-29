@@ -1,0 +1,45 @@
+{
+  "id": "007",
+  "name": "Work-mode details written into the location",
+  "tags": [
+    "location-format",
+    "hybrid"
+  ],
+  "checks": [
+    "Location is 'Stockholm, Sweden' only: the hybrid details belong in work_mode (F2).",
+    "'Swedish is not required' means Swedish is not listed at all."
+  ],
+  "reviewed": true,
+  "text": "Senior Platform Engineer\nNorrland Energy\nLocation: Stockholm, Sweden (hybrid - 3 days a week in the office)\n\nNorrland Energy runs 40 wind farms across northern Sweden. The platform team gives our\nengineers the tools to ship safely and fast.\n\nRequirements\n- 6+ years of experience, at least 2 of them on a platform or infrastructure team\n- Go for our internal tooling\n- Kubernetes and Helm\n- Terraform\n- Google Cloud\n- Building CI/CD pipelines\n\nNice to have\n- Rust\n\nEnglish is our company language. Swedish is not required.",
+  "expected": {
+    "title": "Senior Platform Engineer",
+    "company": "Norrland Energy",
+    "location": "Stockholm, Sweden",
+    "work_mode": "hybrid",
+    "seniority": "senior",
+    "required_skills": [
+      "Go",
+      "Kubernetes",
+      "Helm",
+      "Terraform",
+      "Google Cloud",
+      "CI/CD"
+    ],
+    "nice_to_have_skills": [
+      "Rust"
+    ],
+    "years_of_experience": {
+      "min": 6,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": null,
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

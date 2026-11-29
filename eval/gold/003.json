@@ -1,0 +1,57 @@
+{
+  "id": "003",
+  "name": "Data engineer with two 'X or Y' choices and 'Medior'",
+  "tags": [
+    "x-or-y",
+    "onsite",
+    "seniority-word",
+    "optional-language",
+    "education"
+  ],
+  "checks": [
+    "'Airflow or Dagster' and 'Snowflake or BigQuery': all four nice-to-have (F3).",
+    "'Medior' is mid seniority.",
+    "Dutch is optional: required false (F4).",
+    "'2-4 years' is min 2, max 4."
+  ],
+  "reviewed": true,
+  "text": "Data Engineer (Medior)\nQuarry Analytics - Rotterdam, Netherlands - office-based\n\nQuarry Analytics turns sensor data from 2,000 cargo ships into fuel savings. Our data team\nof six builds the pipelines everything else depends on.\n\nWe are looking for\n- 2-4 years of experience as a data engineer\n- SQL and Python\n- Apache Spark\n- dbt\n- An orchestrator such as Airflow or Dagster\n- A cloud data warehouse: Snowflake or BigQuery\n- A Bachelor's or Master's degree in a quantitative field\n\nNice to have\n- Kafka\n- Dutch is a plus; English is our working language and is required\n\nThis role is based in our Rotterdam office five days a week.",
+  "expected": {
+    "title": "Data Engineer (Medior)",
+    "company": "Quarry Analytics",
+    "location": "Rotterdam, Netherlands",
+    "work_mode": "onsite",
+    "seniority": "mid",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Apache Spark",
+      "dbt"
+    ],
+    "nice_to_have_skills": [
+      "Airflow",
+      "Dagster",
+      "Snowflake",
+      "BigQuery",
+      "Kafka"
+    ],
+    "years_of_experience": {
+      "min": 2,
+      "max": 4
+    },
+    "education": "Bachelor's or Master's degree in a quantitative field",
+    "languages": [
+      {
+        "language": "English",
+        "level": null,
+        "required": true
+      },
+      {
+        "language": "Dutch",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

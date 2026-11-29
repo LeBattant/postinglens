@@ -1,0 +1,50 @@
+{
+  "id": "006",
+  "name": "Qualifiers and generic concepts that are not skills",
+  "tags": [
+    "qualifiers",
+    "hybrid",
+    "optional-language"
+  ],
+  "checks": [
+    "'PostgreSQL, including query tuning and indexing' is PostgreSQL only (F6).",
+    "'data pipelines' and 'APIs' are generic concepts, not skills (F11).",
+    "'microservice architectures' is the method Microservices: a skill.",
+    "Portuguese is optional (F4)."
+  ],
+  "reviewed": true,
+  "text": "Backend Developer\nSaltmarsh Media - Lisbon, Portugal (hybrid)\n\nSaltmarsh Media publishes six news sites with 20 million monthly readers. Our backend team\nkeeps the content platform fast during the biggest news days.\n\nWhat we are looking for\n- 4+ years of backend development with Python and Django\n- PostgreSQL, including query tuning and indexing\n- Celery for background jobs\n- Experience building data pipelines\n- Familiarity with APIs and microservice architectures\n- Clear communication with editors and product managers\n\nSpeaking Portuguese is a plus, but our team works in English, which you need to be fluent in.\n\nWe meet in the Lisbon office on Tuesdays and Thursdays.",
+  "expected": {
+    "title": "Backend Developer",
+    "company": "Saltmarsh Media",
+    "location": "Lisbon, Portugal",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "Celery",
+      "Microservices"
+    ],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": 4,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "Portuguese",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

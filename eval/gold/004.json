@@ -1,0 +1,53 @@
+{
+  "id": "004",
+  "name": "SRE with an AWS platform and its services",
+  "tags": [
+    "granularity",
+    "x-or-y",
+    "hybrid"
+  ],
+  "checks": [
+    "'AWS (Lambda, ECS, S3, RDS)' is five skills: AWS plus four services (F5).",
+    "'Python or Go' for tooling: both nice-to-have (F3).",
+    "Title has no level: seniority null."
+  ],
+  "reviewed": true,
+  "text": "Site Reliability Engineer\nHalcyon Payments, Dublin, Ireland (hybrid)\n\nHalcyon processes card payments for 9,000 online shops. When we are down, they cannot sell.\nYou will keep us up.\n\nOur platform runs on AWS (Lambda, ECS, S3, RDS), provisioned with Terraform. Batch workloads\nrun on Kubernetes. We watch everything with Prometheus and Grafana.\n\nYou have\n- 5+ years in operations, SRE or platform roles\n- Strong Linux skills\n- Terraform and Kubernetes in production\n- Hands-on experience with the AWS services above\n- Prometheus and Grafana\n- Scripting for automation in Python or Go\n- Very good written English\n\nNice to have: Helm.\n\nHybrid: three days a week in our Dublin office.",
+  "expected": {
+    "title": "Site Reliability Engineer",
+    "company": "Halcyon Payments",
+    "location": "Dublin, Ireland",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "AWS",
+      "AWS Lambda",
+      "Amazon ECS",
+      "Amazon S3",
+      "Amazon RDS",
+      "Terraform",
+      "Kubernetes",
+      "Prometheus",
+      "Grafana",
+      "Linux"
+    ],
+    "nice_to_have_skills": [
+      "Python",
+      "Go",
+      "Helm"
+    ],
+    "years_of_experience": {
+      "min": 5,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "very good",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

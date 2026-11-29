@@ -1,0 +1,55 @@
+{
+  "id": "010",
+  "name": "Requirements in prose, inside long boilerplate",
+  "tags": [
+    "boilerplate",
+    "prose",
+    "hybrid",
+    "education",
+    "deadline",
+    "optional-language"
+  ],
+  "checks": [
+    "'two to four years' is min 2, max 4.",
+    "Machine learning is a named method: a skill. PyTorch, Docker, Kubernetes are required.",
+    "MLflow is 'a plus': nice-to-have. German is optional (F4).",
+    "The benefits and diversity sections contain no requirements."
+  ],
+  "reviewed": true,
+  "text": "Machine Learning Engineer - Corvid Labs, Zurich\n\nAbout Corvid Labs\nCorvid Labs was founded in 2019 by three researchers from ETH Zurich. Today we are 80 people\nhelping hospitals predict bed demand up to two weeks ahead. Our models run in 35 hospitals in\nSwitzerland and Austria, and our work has been published in three peer-reviewed journals. We\nbelieve that good forecasting is a quiet kind of care: when a ward knows what is coming, nurses\nspend less time firefighting and more time with patients.\n\nThe role\nYou will join a team of five machine learning engineers and work closely with our data\nscientists and clinical partners. Your work starts when a model looks good in a notebook and\nends when it runs reliably every night in a hospital's environment.\n\nAbout you\nYou have spent two to four years putting machine learning models into production, mostly in\nPython with PyTorch, and you are comfortable packaging and running them with Docker and\nKubernetes. Experience with MLflow is a plus. You hold an MSc or PhD in computer science,\nstatistics or a related field. You write and speak English fluently; German is welcome but not\nnecessary.\n\nWhat we offer\n- 30 days of paid holiday\n- A yearly learning budget of CHF 3,000\n- Half-price public transport pass\n- Hybrid work: two days a week in our office next to Zurich main station\n\nCorvid Labs is an equal opportunity employer. We welcome applications from everyone,\nregardless of background, gender, age, religion, disability or sexual orientation.\n\nApplications close on 20 December 2026.",
+  "expected": {
+    "title": "Machine Learning Engineer",
+    "company": "Corvid Labs",
+    "location": "Zurich",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Machine learning",
+      "Python",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have_skills": [
+      "MLflow"
+    ],
+    "years_of_experience": {
+      "min": 2,
+      "max": 4
+    },
+    "education": "MSc or PhD in computer science, statistics or a related field",
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "German",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": "2026-12-20"
+  }
+}
