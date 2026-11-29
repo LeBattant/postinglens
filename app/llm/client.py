@@ -26,7 +26,7 @@ from tenacity import (
     wait_exponential_jitter,
 )
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.logging import request_id_var
 from app.db.models import EMBEDDING_DIM, LLMCallStatus
 from app.db.session import get_sessionmaker
@@ -319,7 +319,11 @@ def _response_format(output: OutputSchema) -> ResponseFormatJSONSchema:
 @lru_cache
 def get_llm_client() -> LLMClient:
     """FastAPI dependency. Built once per process; tests override it with a fake."""
-    settings = get_settings()
+    return build_llm_client(get_settings())
+
+
+def build_llm_client(settings: Settings) -> OpenAIClient:
+    """A client for the given settings. The eval uses it to try another model or effort."""
     if settings.openai_api_key is None:
         logger.error("OPENAI_API_KEY is not set")
         raise LLMError("The language model is not configured.")
