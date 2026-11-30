@@ -17,7 +17,7 @@ from app.llm.tools import ToolContext
 from app.llm.types import ToolCall
 from app.services.api_keys import create_user_with_key
 from app.services.seed import seed_skill_aliases
-from tests.fakes import FakeLLMClient, answer
+from tests.fakes import FakeLLMClient, answer, untrusted_block
 
 CV = """Ada Lovelace - Backend developer
 2021-03 to now: Backend Developer at Acme. Python, Postgres, k8s.
@@ -173,7 +173,7 @@ def test_create_from_text(client: TestClient, ada: tuple[User, dict[str, str]]) 
     (request,) = llm.chat_requests
     system, user = request.messages
     assert system.content == load_prompt("profile_v1").text
-    assert user.content is not None and user.content.endswith(f"<cv>\n{CV}\n</cv>")
+    assert untrusted_block(user.content, "cv") == CV
     assert request.tools == []  # no tool round: skills are normalized in code
     assert request.output is not None and request.output.name == "candidate_profile"
     assert (request.meta.purpose, request.meta.prompt_version) == (

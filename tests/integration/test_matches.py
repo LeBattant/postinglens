@@ -28,7 +28,7 @@ from app.services.candidate_profile import CandidateProfile
 from app.services.postings import create_text_posting
 from app.services.profiles import create_profile
 from app.services.seed import seed_skill_aliases
-from tests.fakes import FakeLLMClient, answer, tool_calls
+from tests.fakes import FakeLLMClient, answer, tool_calls, untrusted_block
 
 EXPLANATION = (
     "You are a strong fit: Python, PostgreSQL and AWS (through your Amazon S3 work) match."
@@ -190,8 +190,8 @@ def test_the_explanation_request(
     system, user = request.messages
     assert system.content == load_prompt("explain_v1").text
     content = user.content or ""
-    assert content.startswith("Explain this match.\n\n<match>\n") and content.endswith("\n</match>")
-    data = json.loads(content.split("<match>\n", 1)[1].rsplit("\n</match>", 1)[0])
+    assert content.startswith("Explain this match.\n\n<match id=")
+    data = json.loads(untrusted_block(content, "match"))
     assert data["posting"]["required_skills"] == ["Python", "PostgreSQL", "AWS"]
     assert data["match"]["overall"] == 90
     assert [t.name for t in request.tools] == ["lookup_skill_aliases", "get_profile_section"]
@@ -351,5 +351,5 @@ def test_injected_text_in_the_match_data_stays_inside_the_block(
 
     assert llm is not None
     content = llm.chat_requests[0].messages[1].content or ""
-    assert content.count("</match>") == 1
-    assert "[/match]" in content
+    data = untrusted_block(content, "match")
+    assert "</match>" not in data and "[/match]" in data

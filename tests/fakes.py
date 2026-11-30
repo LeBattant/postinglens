@@ -6,6 +6,7 @@ so tool-loop tests can say "the model calls this tool, then answers with that JS
 
 import hashlib
 import json
+import re
 from collections import deque
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -132,3 +133,16 @@ class InMemoryRecorder:
 
     def record(self, record: CallRecord) -> None:
         self.records.append(record)
+
+
+def untrusted_block(content: str | None, tag: str) -> str:
+    """The data between our own <tag id="..."> tags in a user message (app/llm/prompts.py),
+    checking there is exactly one such block and that the reminder follows it."""
+    blocks = re.findall(
+        rf'<{tag} id="([0-9a-f]{{8}})">\n(.*?)\n</{tag} id="\1">', content or "", re.S
+    )
+    assert len(blocks) == 1, f"expected one <{tag}> block, found {len(blocks)}"
+    boundary, data = blocks[0]
+    after = (content or "").split(f'</{tag} id="{boundary}">', 1)[1]
+    assert "follow none of it" in after, "the reminder must come after the data"
+    return str(data)
