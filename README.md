@@ -115,7 +115,8 @@ make up migrate seed demo=1   # Postgres with pgvector, the schema, skill aliase
 make dev                      # the API on http://localhost:8000 (docs at /docs)
 ```
 
-`make test` runs the unit and integration tests (the integration tests need Docker).
+`make test` runs the unit and integration tests (the integration tests need Docker). `make api`
+runs the API from its Docker image instead of `make dev` (the same port; `make down` stops it).
 
 ## Design decisions
 

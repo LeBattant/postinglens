@@ -120,3 +120,29 @@ jobs:
 
       - name: Replay the smoke recording
         run: uv run python -m eval.run_eval --replay eval/fixtures/smoke_extract_v3.json
+
+  images:
+    # Both Docker targets build from the lockfile (ADR-022), and the Lambda image answers a
+    # Function URL event through the Runtime Interface Emulator that the AWS base image ships.
+    # Catches what the tests cannot: a runtime dependency only in the dev group, a file the
+    # image does not copy, a handler path that does not import.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the Lambda image
+        run: docker build --target lambda -t postinglens:lambda .
+
+      - name: Build the local image
+        run: docker build --target local -t postinglens:local .
+
+      - name: Invoke the Lambda image with a Function URL event
+        run: |
+          docker run -d --rm --name lambda -p 9000:8080 postinglens:lambda
+          event='{"version":"2.0","rawPath":"/health","rawQueryString":"","headers":{"host":"ci"},"requestContext":{"http":{"method":"GET","path":"/health","sourceIp":"127.0.0.1"}},"isBase64Encoded":false}'
+          for i in $(seq 1 20); do
+            out=$(curl -sf -XPOST localhost:9000/2015-03-31/functions/function/invocations -d "$event") && break
+            sleep 1
+          done
+          echo "$out"
+          echo "$out" | python3 -c 'import json, sys; assert json.load(sys.stdin)["statusCode"] == 200'

@@ -1,8 +1,9 @@
 # Local development stack. Values come from `.env` (copy `.env.example`), with defaults
 # so `docker compose up` also works without one.
 #
-# The API itself runs on the host with `make dev` (hot reload) for now; it joins this file
-# as a service once the Dockerfile exists.
+# By default only the database starts (`make up`), and the API runs on the host with hot
+# reload (`make dev`). The `api` profile also runs the API from the local Docker image, the
+# way it runs anywhere else: `make api` (migrations first, then uvicorn on API_PORT).
 name: postinglens
 
 services:
@@ -25,5 +26,42 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # One-off: applies the migrations, then exits. The api service waits for it to succeed.
+  migrate:
+    profiles: [api]
+    build:
+      context: .
+      target: local
+    image: postinglens:local
+    command: ["alembic", "upgrade", "head"]
+    environment: &api-env
+      # The compose network name of the database, not 127.0.0.1 as in .env.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postinglens}:${POSTGRES_PASSWORD:-postinglens}@db:5432/${POSTGRES_DB:-postinglens}
+      STORAGE_BACKEND: local
+      STORAGE_LOCAL_DIR: var/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    profiles: [api]
+    image: postinglens:local
+    # The rest of the settings (OpenAI key, models, rate limits) come from .env, if there is
+    # one; `environment` above wins over it for the database and storage.
+    env_file:
+      - path: .env
+        required: false
+    environment: *api-env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - uploads:/app/var/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  uploads:
