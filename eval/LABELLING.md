@@ -24,7 +24,7 @@ extractor must produce.
 |---|---|
 | `title` | As written, without company, location or gender markers such as "(m/w/d)", "(f/m/x)", "(H/F)". |
 | `company` | The hiring company as written. `null` when an agency recruits for an unnamed client. |
-| `location` | **The place only**, as written ("Amsterdam, Netherlands"), without work-mode details such as "(hybrid, 2 days in the office)" (finding F2). Do not add a country the posting does not name. For remote roles: the region candidates must be in, as written ("EU", "UK"); `null` if none is named. |
+| `location` | **The place only**, as written ("Amsterdam, Netherlands"), without work-mode details such as "(hybrid, 2 days in the office)" (finding F2). Do not add a country the posting does not name. When the posting names the place more than once, use the most specific form it gives (finding F20). For remote roles: the region candidates must be in, as written ("EU", "UK"); `null` if none is named. |
 | `work_mode` | `remote`, `hybrid` or `onsite`, only when the posting says so. "Office-based" and "vor Ort" are `onsite`. |
 | `seniority` | From the title or explicit wording only, never from years of experience. "Medior" is `mid`; "Intern", "internship" and "Werkstudent" are `intern`; "Lead" is `lead`; "Principal" is `principal`. "Staff" is `lead`: the schema has one level between senior and principal, and staff sits right above senior. `null` when the posting does not say. |
 | `required_skills` | See "Skills" below. |

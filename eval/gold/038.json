@@ -9,14 +9,15 @@
   "checks": [
     "Python is a requirement and 'Python scripting is a plus': required only (rule 9).",
     "French B2 is required; German, Luxembourgish and Portuguese are optional.",
-    "'Customer-facing experience' is a soft skill (rule 7)."
+    "'Customer-facing experience' is a soft skill (rule 7).",
+    "Location is the most specific form the posting gives: the body names Luxembourg City (F20)."
   ],
   "reviewed": true,
   "text": "Solutions Engineer\nMoselle Payments S.A. - Luxembourg\n\nMoselle Payments connects 2,000 European merchants to card schemes and local payment methods. As\na solutions engineer you help new merchants go live, from the first call to the first payment.\n\nRequirements\n- 2+ years in a technical, customer-facing role\n- SQL\n- REST APIs: you can read API documentation and debug a failing request\n- Python\n- Fluent English and French at B2 level or above\n\nNice to have\n- Python scripting for small integrations\n- German, Luxembourgish or Portuguese\n\nThree days a week in our office in Luxembourg City.",
   "expected": {
     "title": "Solutions Engineer",
     "company": "Moselle Payments S.A.",
-    "location": "Luxembourg",
+    "location": "Luxembourg City, Luxembourg",
     "work_mode": "hybrid",
     "seniority": null,
     "required_skills": [
