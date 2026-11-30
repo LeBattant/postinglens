@@ -59,6 +59,8 @@ service or practice ("Python", "PostgreSQL", "AWS Lambda", "CI/CD", "Microservic
 8. **Technology in task descriptions counts as required** when the role works with it ("you will
    build our services in Go"), unless the posting marks it optional. Technology mentioned for
    another reason (company history, "we moved away from PHP") is not a skill of the role.
+   A platform named as the kind of experience is a skill: "3+ years of Android development"
+   and "building iOS apps" name Android and iOS.
 9. **A skill appears in at most one list.** If a posting names it as both, it is required.
 
 ## The case file
