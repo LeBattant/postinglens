@@ -293,7 +293,11 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] `extract_v3` is the default (ADR-017)
   - [ ] Candidate for v4: human languages never in the skill lists (F21); "good English" keeps
     its level (F18); alternatives named in the task description (037)
-  - [ ] F7 in code: the fake end of the posting is not solved by a prompt rule
+  - [x] F7 in code (ADR-018): a reminder after the data in the user message (the model reads it
+    last, after any injected "ignore the rest"), and a random id on the data tags for every
+    request, so a posting cannot write the real closing tag. Same for CVs and match data
+  - [ ] Check F7 (person): `make eval args="--cases 008,015,016"` (about $0.03), then the full
+    run (about $0.35) and `make compare` against the v3 report, to see that nothing else got worse
   - Note: v3 was written after looking at the baseline's errors on these same 40 cases, so its
     gain is an optimistic estimate. A held-out set of new cases would measure it fairly; say so
     next to the numbers in the README (2.10)
