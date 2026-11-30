@@ -26,13 +26,13 @@ extractor must produce.
 | `company` | The hiring company as written. `null` when an agency recruits for an unnamed client. |
 | `location` | **The place only**, as written ("Amsterdam, Netherlands"), without work-mode details such as "(hybrid, 2 days in the office)" (finding F2). Do not add a country the posting does not name. For remote roles: the region candidates must be in, as written ("EU", "UK"); `null` if none is named. |
 | `work_mode` | `remote`, `hybrid` or `onsite`, only when the posting says so. "Office-based" and "vor Ort" are `onsite`. |
-| `seniority` | From the title or explicit wording only, never from years of experience. "Medior" is `mid`. `null` when the posting does not say. |
+| `seniority` | From the title or explicit wording only, never from years of experience. "Medior" is `mid`; "Intern", "internship" and "Werkstudent" are `intern`; "Lead" is `lead`; "Principal" is `principal`. "Staff" is `lead`: the schema has one level between senior and principal, and staff sits right above senior. `null` when the posting does not say. |
 | `required_skills` | See "Skills" below. |
 | `nice_to_have_skills` | Skills described as a plus, preferred, a bonus or optional, and every skill in an "X or Y" choice. |
 | `years_of_experience` | Professional experience asked for. "3+" is `min 3, max null`; "2-4" is `min 2, max 4`; "first experience (0-2 years)" is `min 0, max 2`. Words count too: "two to four years" is `2`/`4`. |
-| `education` | A short English phrase with the posting's meaning, e.g. "Bachelor's degree in computer science or equivalent experience". `null` if none is stated. The eval compares this field leniently. |
+| `education` | A short English phrase with the posting's meaning, e.g. "Bachelor's degree in computer science or equivalent experience". `null` if none is stated, and also when the posting says no degree is needed (nothing is asked for). An education described as preferred keeps that word: "PhD in a related field (preferred)". The eval compares this field leniently. |
 | `languages` | Human languages the posting asks for. `language` in English ("German"); `level` as stated, in English, keeping CEFR codes ("C1", "fluent", "good"); when a word and a code are both given ("fließend (mindestens C1)"), the code. `required: false` when described as a plus, preferred, welcome or optional (finding F4), even with "but not necessary" added. A language the posting says is not needed ("Swedish is not required") is listed with `required: false` and no level (finding F16): the posting names it, and for matching an optional language is never a gap. |
-| `deadline` | `YYYY-MM-DD`, only when the posting gives a complete date. `null` otherwise. |
+| `deadline` | The last day to apply, `YYYY-MM-DD`, only when the posting gives a complete date. `null` otherwise: a day and month without a year ("by Friday, 12 March"), "rolling basis", "as soon as possible". Other dates (a start date, an interview week) are not deadlines. |
 
 ## Skills
 
@@ -57,7 +57,8 @@ service or practice ("Python", "PostgreSQL", "AWS Lambda", "CI/CD", "Microservic
 7. **No soft skills, no human languages, no domains** ("communication", "English", "fintech",
    "healthcare software").
 8. **Technology in task descriptions counts as required** when the role works with it ("you will
-   build our services in Go"), unless the posting marks it optional.
+   build our services in Go"), unless the posting marks it optional. Technology mentioned for
+   another reason (company history, "we moved away from PHP") is not a skill of the role.
 9. **A skill appears in at most one list.** If a posting names it as both, it is required.
 
 ## The case file
