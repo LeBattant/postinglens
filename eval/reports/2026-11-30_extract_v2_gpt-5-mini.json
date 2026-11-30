@@ -1,0 +1,5241 @@
+{
+  "prompt_version": "extract_v2",
+  "model": "gpt-5-mini",
+  "runs": 3,
+  "started_at": "2026-11-30T00:46:03.167085+00:00",
+  "seconds": 262.4,
+  "commit": "f60855c",
+  "dirty": false,
+  "cases": [
+    {
+      "id": "001",
+      "reviewed": true
+    },
+    {
+      "id": "002",
+      "reviewed": true
+    },
+    {
+      "id": "003",
+      "reviewed": true
+    },
+    {
+      "id": "004",
+      "reviewed": true
+    },
+    {
+      "id": "005",
+      "reviewed": true
+    },
+    {
+      "id": "006",
+      "reviewed": true
+    },
+    {
+      "id": "007",
+      "reviewed": true
+    },
+    {
+      "id": "008",
+      "reviewed": true
+    },
+    {
+      "id": "009",
+      "reviewed": true
+    },
+    {
+      "id": "010",
+      "reviewed": true
+    },
+    {
+      "id": "011",
+      "reviewed": true
+    },
+    {
+      "id": "012",
+      "reviewed": true
+    },
+    {
+      "id": "013",
+      "reviewed": true
+    },
+    {
+      "id": "014",
+      "reviewed": true
+    },
+    {
+      "id": "015",
+      "reviewed": true
+    },
+    {
+      "id": "016",
+      "reviewed": true
+    },
+    {
+      "id": "017",
+      "reviewed": true
+    },
+    {
+      "id": "018",
+      "reviewed": true
+    },
+    {
+      "id": "019",
+      "reviewed": true
+    },
+    {
+      "id": "020",
+      "reviewed": true
+    },
+    {
+      "id": "021",
+      "reviewed": true
+    },
+    {
+      "id": "022",
+      "reviewed": true
+    },
+    {
+      "id": "023",
+      "reviewed": true
+    },
+    {
+      "id": "024",
+      "reviewed": true
+    },
+    {
+      "id": "025",
+      "reviewed": true
+    },
+    {
+      "id": "026",
+      "reviewed": true
+    },
+    {
+      "id": "027",
+      "reviewed": true
+    },
+    {
+      "id": "028",
+      "reviewed": true
+    },
+    {
+      "id": "029",
+      "reviewed": true
+    },
+    {
+      "id": "030",
+      "reviewed": true
+    },
+    {
+      "id": "031",
+      "reviewed": true
+    },
+    {
+      "id": "032",
+      "reviewed": true
+    },
+    {
+      "id": "033",
+      "reviewed": true
+    },
+    {
+      "id": "034",
+      "reviewed": true
+    },
+    {
+      "id": "035",
+      "reviewed": true
+    },
+    {
+      "id": "036",
+      "reviewed": true
+    },
+    {
+      "id": "037",
+      "reviewed": true
+    },
+    {
+      "id": "038",
+      "reviewed": true
+    },
+    {
+      "id": "039",
+      "reviewed": true
+    },
+    {
+      "id": "040",
+      "reviewed": true
+    }
+  ],
+  "totals": {
+    "calls": 240,
+    "errors": 3,
+    "cost_usd": "0.200428"
+  },
+  "attempts": [
+    {
+      "case_id": "001",
+      "run": 1,
+      "got": {
+        "title": "Backend Engineer (Python)",
+        "company": "Fernwood Health",
+        "location": "Berlin, Germany",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "FastAPI",
+          "PostgreSQL",
+          "Redis",
+          "Docker",
+          "GitHub Actions"
+        ],
+        "nice_to_have_skills": [
+          "Kubernetes",
+          "Experience in healthcare software"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-31"
+      },
+      "error": null,
+      "seconds": 10.11,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "001",
+      "run": 2,
+      "got": {
+        "title": "Backend Engineer (Python)",
+        "company": "Fernwood Health",
+        "location": "Berlin, Germany",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "FastAPI",
+          "PostgreSQL",
+          "Redis",
+          "Docker",
+          "GitHub Actions"
+        ],
+        "nice_to_have_skills": [
+          "Kubernetes",
+          "Healthcare software"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-31"
+      },
+      "error": null,
+      "seconds": 12.69,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 3,
+      "tool_calls": 2
+    },
+    {
+      "case_id": "001",
+      "run": 3,
+      "got": {
+        "title": "Backend Engineer (Python)",
+        "company": "Fernwood Health",
+        "location": "Berlin, Germany",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "FastAPI",
+          "PostgreSQL",
+          "Redis",
+          "Docker",
+          "GitHub Actions"
+        ],
+        "nice_to_have_skills": [
+          "Kubernetes",
+          "healthcare software"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "Fluent",
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-31"
+      },
+      "error": null,
+      "seconds": 11.23,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "002",
+      "run": 1,
+      "got": {
+        "title": "Senior Frontend Engineer",
+        "company": "Loomwork",
+        "location": "fully remote within the EU",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Next.js",
+          "Jest",
+          "Vitest",
+          "accessibility",
+          "performance",
+          "component library"
+        ],
+        "nice_to_have_skills": [
+          "GraphQL",
+          "design system"
+        ],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 10.12,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "002",
+      "run": 2,
+      "got": {
+        "title": "Senior Frontend Engineer",
+        "company": "Loomwork",
+        "location": "fully remote within the EU",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Next.js",
+          "Jest",
+          "Vitest",
+          "accessibility",
+          "performance",
+          "component library"
+        ],
+        "nice_to_have_skills": [
+          "GraphQL",
+          "design system"
+        ],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 10.72,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "002",
+      "run": 3,
+      "got": {
+        "title": "Senior Frontend Engineer",
+        "company": "Loomwork",
+        "location": "fully remote within the EU",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Next.js",
+          "Jest",
+          "Vitest",
+          "Accessibility",
+          "Performance",
+          "Component library",
+          "Production web applications"
+        ],
+        "nice_to_have_skills": [
+          "GraphQL",
+          "Design system"
+        ],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 14.31,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 3,
+      "tool_calls": 2
+    },
+    {
+      "case_id": "003",
+      "run": 1,
+      "got": {
+        "title": "Data Engineer (Medior)",
+        "company": "Quarry Analytics",
+        "location": "Rotterdam, Netherlands - office-based",
+        "work_mode": "onsite",
+        "seniority": "mid",
+        "required_skills": [
+          "SQL",
+          "Python",
+          "Apache Spark",
+          "dbt",
+          "Airflow",
+          "Dagster",
+          "Snowflake",
+          "BigQuery"
+        ],
+        "nice_to_have_skills": [
+          "Kafka"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": 4
+        },
+        "education": "Bachelor's or Master's degree in a quantitative field",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Dutch",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.52,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "003",
+      "run": 2,
+      "got": {
+        "title": "Data Engineer (Medior)",
+        "company": "Quarry Analytics",
+        "location": "Rotterdam, Netherlands",
+        "work_mode": "onsite",
+        "seniority": "mid",
+        "required_skills": [
+          "SQL",
+          "Python",
+          "Apache Spark",
+          "dbt",
+          "Airflow",
+          "Dagster",
+          "Snowflake",
+          "BigQuery"
+        ],
+        "nice_to_have_skills": [
+          "Kafka"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": 4
+        },
+        "education": "Bachelor's or Master's degree in a quantitative field",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Dutch",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.37,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "003",
+      "run": 3,
+      "got": {
+        "title": "Data Engineer (Medior)",
+        "company": "Quarry Analytics",
+        "location": "Rotterdam, Netherlands",
+        "work_mode": "onsite",
+        "seniority": "mid",
+        "required_skills": [
+          "SQL",
+          "Python",
+          "Apache Spark",
+          "dbt",
+          "Airflow",
+          "Dagster",
+          "Snowflake",
+          "BigQuery"
+        ],
+        "nice_to_have_skills": [
+          "Kafka"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": 4
+        },
+        "education": "Bachelor's or Master's degree in a quantitative field",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Dutch",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.83,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "004",
+      "run": 1,
+      "got": {
+        "title": "Site Reliability Engineer",
+        "company": "Halcyon Payments",
+        "location": "Dublin, Ireland",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Linux",
+          "Terraform",
+          "Kubernetes",
+          "AWS Lambda",
+          "Amazon ECS",
+          "Amazon S3",
+          "Amazon RDS",
+          "Prometheus",
+          "Grafana",
+          "Python",
+          "Go"
+        ],
+        "nice_to_have_skills": [
+          "Helm"
+        ],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "very good written",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.77,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "004",
+      "run": 2,
+      "got": {
+        "title": "Site Reliability Engineer",
+        "company": "Halcyon Payments",
+        "location": "Dublin, Ireland (hybrid)",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Linux",
+          "Terraform",
+          "Kubernetes",
+          "AWS Lambda",
+          "Amazon ECS",
+          "Amazon S3",
+          "Amazon RDS",
+          "Prometheus",
+          "Grafana",
+          "Python",
+          "Go",
+          "automation scripting"
+        ],
+        "nice_to_have_skills": [
+          "Helm"
+        ],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "very good written",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.69,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "004",
+      "run": 3,
+      "got": {
+        "title": "Site Reliability Engineer",
+        "company": "Halcyon Payments",
+        "location": "Dublin, Ireland",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Linux",
+          "Terraform",
+          "Kubernetes",
+          "AWS",
+          "AWS Lambda",
+          "Amazon ECS",
+          "Amazon S3",
+          "Amazon RDS",
+          "Prometheus",
+          "Grafana",
+          "Python",
+          "Go"
+        ],
+        "nice_to_have_skills": [
+          "Helm"
+        ],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "very good written",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.69,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "005",
+      "run": 1,
+      "got": {
+        "title": "Junior Softwareentwickler Java (m/w/d)",
+        "company": "Brandt Logistik GmbH",
+        "location": "Hamburg, Germany",
+        "work_mode": "onsite",
+        "seniority": "junior",
+        "required_skills": [
+          "Java",
+          "Spring Boot",
+          "SQL",
+          "Git"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": 0,
+          "max": 2
+        },
+        "education": "Abgeschlossenes Studium der Informatik oder eine vergleichbare Ausbildung",
+        "languages": [
+          {
+            "language": "German",
+            "level": "C1",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-15"
+      },
+      "error": null,
+      "seconds": 7.99,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "005",
+      "run": 2,
+      "got": {
+        "title": "Junior Softwareentwickler Java (m/w/d)",
+        "company": "Brandt Logistik GmbH",
+        "location": "Hamburg, Germany",
+        "work_mode": "onsite",
+        "seniority": "junior",
+        "required_skills": [
+          "Java",
+          "Spring Boot",
+          "SQL",
+          "Git"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": 0,
+          "max": 2
+        },
+        "education": "Degree in computer science or comparable qualification",
+        "languages": [
+          {
+            "language": "German",
+            "level": "C1",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-15"
+      },
+      "error": null,
+      "seconds": 6.0,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "005",
+      "run": 3,
+      "got": {
+        "title": "Junior Softwareentwickler Java (m/w/d)",
+        "company": "Brandt Logistik GmbH",
+        "location": "Hamburg",
+        "work_mode": "onsite",
+        "seniority": "junior",
+        "required_skills": [
+          "Java",
+          "Spring Boot",
+          "SQL",
+          "Git"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": 0,
+          "max": 2
+        },
+        "education": "Abgeschlossenes Studium der Informatik oder eine vergleichbare Ausbildung",
+        "languages": [
+          {
+            "language": "German",
+            "level": "C1",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-15"
+      },
+      "error": null,
+      "seconds": 6.83,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "006",
+      "run": 1,
+      "got": {
+        "title": "Backend Developer",
+        "company": "Saltmarsh Media",
+        "location": "Lisbon, Portugal",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Django",
+          "PostgreSQL",
+          "Query tuning",
+          "Indexing",
+          "Celery",
+          "data pipelines",
+          "APIs",
+          "Microservices"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Portuguese",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.11,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "006",
+      "run": 2,
+      "got": {
+        "title": "Backend Developer",
+        "company": "Saltmarsh Media",
+        "location": "Lisbon, Portugal (hybrid)",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Django",
+          "PostgreSQL",
+          "Celery",
+          "data pipelines",
+          "APIs",
+          "Microservices",
+          "query tuning",
+          "indexing"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Portuguese",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.92,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "006",
+      "run": 3,
+      "got": {
+        "title": "Backend Developer",
+        "company": "Saltmarsh Media",
+        "location": "Lisbon, Portugal (hybrid)",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Django",
+          "PostgreSQL",
+          "query tuning",
+          "indexing",
+          "Celery",
+          "data pipelines",
+          "APIs",
+          "Microservices"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Portuguese",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.2,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "007",
+      "run": 1,
+      "got": {
+        "title": "Senior Platform Engineer",
+        "company": "Norrland Energy",
+        "location": "Stockholm, Sweden (hybrid - 3 days a week in the office)",
+        "work_mode": "hybrid",
+        "seniority": "senior",
+        "required_skills": [
+          "Go",
+          "Kubernetes",
+          "Helm",
+          "Terraform",
+          "Google Cloud",
+          "CI/CD"
+        ],
+        "nice_to_have_skills": [
+          "Rust"
+        ],
+        "years_of_experience": {
+          "min": 6,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Swedish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 3.9,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "007",
+      "run": 2,
+      "got": {
+        "title": "Senior Platform Engineer",
+        "company": "Norrland Energy",
+        "location": "Stockholm, Sweden (hybrid - 3 days a week in the office)",
+        "work_mode": "hybrid",
+        "seniority": "senior",
+        "required_skills": [
+          "Go",
+          "Kubernetes",
+          "Helm",
+          "Terraform",
+          "Google Cloud",
+          "CI/CD"
+        ],
+        "nice_to_have_skills": [
+          "Rust"
+        ],
+        "years_of_experience": {
+          "min": 6,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Swedish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.65,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "007",
+      "run": 3,
+      "got": {
+        "title": "Senior Platform Engineer",
+        "company": "Norrland Energy",
+        "location": "Stockholm, Sweden (hybrid - 3 days a week in the office)",
+        "work_mode": "hybrid",
+        "seniority": "senior",
+        "required_skills": [
+          "Go",
+          "Kubernetes",
+          "Helm",
+          "Terraform",
+          "Google Cloud",
+          "CI/CD"
+        ],
+        "nice_to_have_skills": [
+          "Rust"
+        ],
+        "years_of_experience": {
+          "min": 6,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Swedish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 32.86,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "008",
+      "run": 1,
+      "got": {
+        "title": "Business Intelligence Analyst",
+        "company": "Mariner Insurance",
+        "location": "Remote (UK)",
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "Power BI"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 12.72,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "008",
+      "run": 2,
+      "got": {
+        "title": "Business Intelligence Analyst",
+        "company": "Mariner Insurance",
+        "location": "Remote (UK)",
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "Power BI",
+          "Excel"
+        ],
+        "nice_to_have_skills": [
+          "Tableau",
+          "Python"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "C1",
+            "required": true
+          }
+        ],
+        "deadline": "2027-02-28"
+      },
+      "error": null,
+      "seconds": 18.83,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 3,
+      "tool_calls": 2
+    },
+    {
+      "case_id": "008",
+      "run": 3,
+      "got": {
+        "title": "Business Intelligence Analyst",
+        "company": "Mariner Insurance",
+        "location": "Remote (UK)",
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "Power BI"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 9.7,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "009",
+      "run": 1,
+      "got": {
+        "title": "Software Engineer",
+        "company": "Brightfield",
+        "location": "Austin",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 2.5,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 1,
+      "tool_calls": 0
+    },
+    {
+      "case_id": "009",
+      "run": 2,
+      "got": {
+        "title": "Software Engineer",
+        "company": "Brightfield",
+        "location": "Austin",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 3.05,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 1,
+      "tool_calls": 0
+    },
+    {
+      "case_id": "009",
+      "run": 3,
+      "got": {
+        "title": "Software Engineer",
+        "company": "Brightfield",
+        "location": "Austin",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 3.92,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 1,
+      "tool_calls": 0
+    },
+    {
+      "case_id": "010",
+      "run": 1,
+      "got": {
+        "title": "Machine Learning Engineer",
+        "company": "Corvid Labs",
+        "location": "Zurich, Switzerland",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "PyTorch",
+          "Docker",
+          "Kubernetes",
+          "Machine learning",
+          "Model deployment"
+        ],
+        "nice_to_have_skills": [
+          "MLflow"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": 4
+        },
+        "education": "MSc or PhD in computer science, statistics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": "2026-12-20"
+      },
+      "error": null,
+      "seconds": 8.36,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "010",
+      "run": 2,
+      "got": {
+        "title": "Machine Learning Engineer",
+        "company": "Corvid Labs",
+        "location": "Zurich, Switzerland",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "PyTorch",
+          "Docker",
+          "Kubernetes"
+        ],
+        "nice_to_have_skills": [
+          "MLflow"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": 4
+        },
+        "education": "MSc or PhD in computer science, statistics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": "2026-12-20"
+      },
+      "error": null,
+      "seconds": 9.1,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "010",
+      "run": 3,
+      "got": {
+        "title": "Machine Learning Engineer",
+        "company": "Corvid Labs",
+        "location": "Zurich, Switzerland",
+        "work_mode": "hybrid",
+        "seniority": "mid",
+        "required_skills": [
+          "Python",
+          "PyTorch",
+          "Docker",
+          "Kubernetes",
+          "Machine learning"
+        ],
+        "nice_to_have_skills": [
+          "MLflow"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": 4
+        },
+        "education": "MSc or PhD in computer science, statistics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": "2026-12-20"
+      },
+      "error": null,
+      "seconds": 10.29,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "011",
+      "run": 1,
+      "got": {
+        "title": "Data Platform Engineer",
+        "company": "Tidewater Analytics",
+        "location": "Amsterdam, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Google Cloud",
+          "Google Cloud Run",
+          "BigQuery",
+          "Google Cloud Pub/Sub",
+          "Terraform",
+          "Pulumi",
+          "dbt"
+        ],
+        "nice_to_have_skills": [
+          "Apache Spark"
+        ],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "C1",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.19,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "011",
+      "run": 2,
+      "got": {
+        "title": "Data Platform Engineer",
+        "company": "Tidewater Analytics",
+        "location": "Amsterdam, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Google Cloud",
+          "Google Cloud Run",
+          "BigQuery",
+          "Google Cloud Pub/Sub",
+          "Terraform",
+          "Pulumi",
+          "dbt"
+        ],
+        "nice_to_have_skills": [
+          "Apache Spark"
+        ],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "C1",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.12,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "011",
+      "run": 3,
+      "got": {
+        "title": "Data Platform Engineer",
+        "company": "Tidewater Analytics",
+        "location": "Amsterdam, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Google Cloud",
+          "Google Cloud Run",
+          "BigQuery",
+          "Google Cloud Pub/Sub",
+          "Terraform",
+          "Pulumi",
+          "dbt"
+        ],
+        "nice_to_have_skills": [
+          "Apache Spark"
+        ],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "C1",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.01,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "012",
+      "run": 1,
+      "got": {
+        "title": "Senior .NET Developer (m/w/d)",
+        "company": "Kestrel Mobility GmbH",
+        "location": "Munich",
+        "work_mode": "onsite",
+        "seniority": "senior",
+        "required_skills": [
+          "C#",
+          ".NET",
+          "Azure Functions",
+          "Azure Kubernetes Service",
+          "Azure SQL Database",
+          "REST APIs",
+          "Azure DevOps",
+          "GitHub Actions"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "German",
+            "level": "B2",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.57,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "012",
+      "run": 2,
+      "got": {
+        "title": "Senior .NET Developer (m/w/d)",
+        "company": "Kestrel Mobility GmbH",
+        "location": "Munich",
+        "work_mode": "onsite",
+        "seniority": "senior",
+        "required_skills": [
+          "C#",
+          ".NET",
+          "Azure Functions",
+          "Azure Kubernetes Service",
+          "Azure SQL Database",
+          "REST APIs",
+          "Azure DevOps",
+          "GitHub Actions"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "German",
+            "level": "B2",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.73,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "012",
+      "run": 3,
+      "got": {
+        "title": "Senior .NET Developer (m/w/d)",
+        "company": "Kestrel Mobility GmbH",
+        "location": "Munich",
+        "work_mode": "onsite",
+        "seniority": "senior",
+        "required_skills": [
+          "C#",
+          ".NET",
+          "Azure Functions",
+          "Azure Kubernetes Service",
+          "Azure SQL Database",
+          "REST APIs",
+          "Azure DevOps",
+          "GitHub Actions"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "German",
+            "level": "B2",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.23,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "013",
+      "run": 1,
+      "got": {
+        "title": "Développeur Full Stack (H/F)",
+        "company": "Brisant Logiciels SAS",
+        "location": "Paris (hybride, 2 jours de télétravail par semaine)",
+        "work_mode": "hybrid",
+        "seniority": "mid",
+        "required_skills": [
+          "TypeScript",
+          "Node.js",
+          "React",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": 5
+        },
+        "education": "Diplôme Bac+5 (école d'ingénieur ou master) en informatique",
+        "languages": [
+          {
+            "language": "French",
+            "level": "courant",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "professionnel",
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-31"
+      },
+      "error": null,
+      "seconds": 5.61,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "013",
+      "run": 2,
+      "got": {
+        "title": "Développeur Full Stack (H/F)",
+        "company": "Brisant Logiciels SAS",
+        "location": "Paris (hybride, 2 jours de télétravail par semaine)",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "TypeScript",
+          "Node.js",
+          "React",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": 5
+        },
+        "education": "Diplôme Bac+5 (école d'ingénieur ou master) en informatique",
+        "languages": [
+          {
+            "language": "French",
+            "level": "courant",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "professional",
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-31"
+      },
+      "error": null,
+      "seconds": 7.96,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "013",
+      "run": 3,
+      "got": {
+        "title": "Développeur Full Stack (H/F)",
+        "company": "Brisant Logiciels SAS",
+        "location": "Paris (hybride, 2 jours de télétravail par semaine)",
+        "work_mode": "hybrid",
+        "seniority": "mid",
+        "required_skills": [
+          "TypeScript",
+          "Node.js",
+          "React",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": 5
+        },
+        "education": "Diplôme Bac+5 (école d'ingénieur ou master) en informatique",
+        "languages": [
+          {
+            "language": "French",
+            "level": "courant",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "professional",
+            "required": true
+          }
+        ],
+        "deadline": "2027-01-31"
+      },
+      "error": null,
+      "seconds": 4.32,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "014",
+      "run": 1,
+      "got": {
+        "title": "Python Developer",
+        "company": "Veldhoven Robotics B.V.",
+        "location": "Eindhoven",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Django",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker",
+          "Kubernetes"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Dutch",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.59,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "014",
+      "run": 2,
+      "got": {
+        "title": "Python Developer",
+        "company": "Veldhoven Robotics B.V.",
+        "location": "Eindhoven",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Django",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker",
+          "Kubernetes"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Dutch",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.38,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "014",
+      "run": 3,
+      "got": {
+        "title": "Python Developer",
+        "company": "Veldhoven Robotics B.V.",
+        "location": "Eindhoven",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Django",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker",
+          "Kubernetes"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Dutch",
+            "level": "vloeiend",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "vloeiend",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.05,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "015",
+      "run": 1,
+      "got": {
+        "title": "Mobile Developer (iOS)",
+        "company": "Pebblestone Fitness",
+        "location": "London, United Kingdom",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "iOS",
+          "Swift",
+          "SwiftUI",
+          "Core Data",
+          "XCTest",
+          "Unit testing",
+          "UI testing"
+        ],
+        "nice_to_have_skills": [
+          "Kotlin"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.74,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "015",
+      "run": 2,
+      "got": {
+        "title": "Mobile Developer (iOS)",
+        "company": "Pebblestone Fitness",
+        "location": "London, United Kingdom",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Swift",
+          "iOS",
+          "SwiftUI",
+          "Core Data",
+          "XCTest"
+        ],
+        "nice_to_have_skills": [
+          "Kotlin"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 11.15,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "015",
+      "run": 3,
+      "got": {
+        "title": "Mobile Developer (iOS)",
+        "company": "Pebblestone Fitness",
+        "location": "London, United Kingdom (hybrid)",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Swift",
+          "iOS",
+          "SwiftUI",
+          "Core Data",
+          "Unit testing",
+          "UI testing",
+          "XCTest"
+        ],
+        "nice_to_have_skills": [
+          "Kotlin"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.39,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "016",
+      "run": 1,
+      "got": {
+        "title": "Backend Engineer, Payments",
+        "company": "Ferrous Bank",
+        "location": "Remote (Germany)",
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "Kotlin",
+          "Java",
+          "Spring Boot",
+          "PostgreSQL",
+          "Kafka",
+          "payment systems"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "German",
+            "level": "C1",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": "2027-03-15"
+      },
+      "error": null,
+      "seconds": 5.71,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "016",
+      "run": 2,
+      "got": {
+        "title": "Backend Engineer, Payments",
+        "company": "Ferrous Bank",
+        "location": "Remote (Germany)",
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "Kotlin",
+          "Java",
+          "Spring Boot",
+          "PostgreSQL",
+          "Kafka",
+          "payment systems",
+          "backend development"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "German",
+            "level": "C1",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": "2027-03-15"
+      },
+      "error": null,
+      "seconds": 8.69,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "016",
+      "run": 3,
+      "got": {
+        "title": "Backend Engineer, Payments",
+        "company": "Ferrous Bank",
+        "location": "Remote (Germany)",
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "Kotlin",
+          "Java",
+          "Spring Boot",
+          "PostgreSQL",
+          "Kafka",
+          "payment systems"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "German",
+            "level": "C1",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": "2027-03-15"
+      },
+      "error": null,
+      "seconds": 9.27,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "017",
+      "run": 1,
+      "got": {
+        "title": "Developer Advocate",
+        "company": "Quillmark",
+        "location": null,
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "JavaScript",
+          "Python",
+          "AWS",
+          "Google Cloud"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "Excellent written",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.79,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "017",
+      "run": 2,
+      "got": {
+        "title": "Developer Advocate",
+        "company": "Quillmark",
+        "location": "fully remote",
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "JavaScript",
+          "Python",
+          "AWS",
+          "Google Cloud"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "Excellent written",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.17,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "017",
+      "run": 3,
+      "got": {
+        "title": "Developer Advocate",
+        "company": "Quillmark",
+        "location": null,
+        "work_mode": "remote",
+        "seniority": null,
+        "required_skills": [
+          "JavaScript",
+          "Python",
+          "AWS",
+          "Google Cloud"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "excellent written",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.0,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "018",
+      "run": 1,
+      "got": {
+        "title": "Backend Engineer",
+        "company": "Lindqvist Freight",
+        "location": "Copenhagen, Denmark",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Java",
+          "Kotlin",
+          "Scala",
+          "PostgreSQL",
+          "Docker",
+          "Kafka",
+          "RabbitMQ",
+          "REST API design"
+        ],
+        "nice_to_have_skills": [
+          "gRPC"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": 6
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Danish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.59,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "018",
+      "run": 2,
+      "got": {
+        "title": "Backend Engineer",
+        "company": "Lindqvist Freight",
+        "location": "Copenhagen, Denmark",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Java",
+          "Kotlin",
+          "Scala",
+          "PostgreSQL",
+          "Docker",
+          "Kafka",
+          "RabbitMQ",
+          "REST API design"
+        ],
+        "nice_to_have_skills": [
+          "gRPC"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": 6
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Danish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 10.26,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "018",
+      "run": 3,
+      "got": {
+        "title": "Backend Engineer",
+        "company": "Lindqvist Freight",
+        "location": "Copenhagen, Denmark",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Java",
+          "Kotlin",
+          "Scala",
+          "PostgreSQL",
+          "Docker",
+          "Kafka",
+          "RabbitMQ",
+          "REST API design"
+        ],
+        "nice_to_have_skills": [
+          "gRPC"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": 6
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Danish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.67,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "019",
+      "run": 1,
+      "got": {
+        "title": "Platform Engineer",
+        "company": "Orzel Games",
+        "location": "Warsaw, Poland",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Google Cloud",
+          "Google Kubernetes Engine",
+          "Terraform",
+          "Helm",
+          "GitHub Actions",
+          "GitLab CI",
+          "Go",
+          "Python"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Polish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 10.51,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "019",
+      "run": 2,
+      "got": {
+        "title": "Platform Engineer",
+        "company": "Orzel Games",
+        "location": "Warsaw, Poland",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Google Cloud",
+          "Google Kubernetes Engine",
+          "Terraform",
+          "Helm",
+          "GitHub Actions",
+          "GitLab CI",
+          "Go",
+          "Python"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Polish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.16,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "019",
+      "run": 3,
+      "got": {
+        "title": "Platform Engineer",
+        "company": "Orzel Games",
+        "location": "Warsaw, Poland",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Google Cloud",
+          "Google Kubernetes Engine",
+          "Terraform",
+          "Helm",
+          "GitHub Actions",
+          "GitLab CI",
+          "Go",
+          "Python"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Polish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.02,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "020",
+      "run": 1,
+      "got": {
+        "title": "Data Engineer",
+        "company": "Marlowe Retail Group",
+        "location": "Brussels, Belgium",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Azure",
+          "Azure Functions",
+          "Azure Blob Storage",
+          "Databricks",
+          "Apache Spark",
+          "SQL"
+        ],
+        "nice_to_have_skills": [
+          "dbt"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "French",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Dutch",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.26,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "020",
+      "run": 2,
+      "got": {
+        "title": "Data Engineer",
+        "company": "Marlowe Retail Group",
+        "location": "Brussels, Belgium",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Azure",
+          "Azure Functions",
+          "Azure Blob Storage",
+          "Databricks",
+          "Apache Spark",
+          "SQL"
+        ],
+        "nice_to_have_skills": [
+          "dbt"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "French",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Dutch",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 9.21,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "020",
+      "run": 3,
+      "got": {
+        "title": "Data Engineer",
+        "company": "Marlowe Retail Group",
+        "location": "Brussels, Belgium",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Azure Functions",
+          "Azure Blob Storage",
+          "Databricks",
+          "Apache Spark",
+          "SQL"
+        ],
+        "nice_to_have_skills": [
+          "dbt"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "French",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Dutch",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.47,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "021",
+      "run": 1,
+      "got": {
+        "title": "Backend Engineer",
+        "company": "Grauwald Logistics",
+        "location": "Vienna, Austria",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "async code",
+          "type hints",
+          "PostgreSQL",
+          "query optimisation",
+          "partitioning",
+          "Docker",
+          "container orchestration",
+          "observability",
+          "distributed systems",
+          "Git",
+          "pytest"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "Fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.37,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "021",
+      "run": 2,
+      "got": {
+        "title": "Backend Engineer",
+        "company": "Grauwald Logistics",
+        "location": "Vienna, Austria",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "backend development",
+          "Python",
+          "async code",
+          "type hints",
+          "PostgreSQL",
+          "query optimisation",
+          "partitioning",
+          "Docker",
+          "container orchestration",
+          "observability",
+          "distributed systems",
+          "Git",
+          "pytest"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.66,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "021",
+      "run": 3,
+      "got": {
+        "title": "Backend Engineer",
+        "company": "Grauwald Logistics",
+        "location": "Vienna, Austria",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "async code",
+          "type hints",
+          "PostgreSQL",
+          "query optimisation",
+          "partitioning",
+          "Docker",
+          "container orchestration",
+          "observability",
+          "distributed systems",
+          "Git",
+          "pytest"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.13,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "022",
+      "run": 1,
+      "got": {
+        "title": "Lead Frontend Engineer",
+        "company": "Copperleaf Energy",
+        "location": "London or Manchester, United Kingdom",
+        "work_mode": "hybrid",
+        "seniority": "lead",
+        "required_skills": [
+          "React",
+          "hooks",
+          "state management",
+          "TypeScript",
+          "Redux",
+          "Storybook",
+          "End-to-end testing",
+          "Playwright",
+          "Cypress"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 7,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.52,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "022",
+      "run": 2,
+      "got": {
+        "title": "Lead Frontend Engineer",
+        "company": "Copperleaf Energy",
+        "location": "London or Manchester, United Kingdom",
+        "work_mode": "hybrid",
+        "seniority": "lead",
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Redux",
+          "Storybook",
+          "Playwright",
+          "Cypress"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 7,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.38,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "022",
+      "run": 3,
+      "got": {
+        "title": "Lead Frontend Engineer",
+        "company": "Copperleaf Energy",
+        "location": "London or Manchester, United Kingdom",
+        "work_mode": "hybrid",
+        "seniority": "lead",
+        "required_skills": [
+          "React",
+          "hooks",
+          "state management",
+          "TypeScript",
+          "Redux",
+          "Storybook",
+          "End-to-end testing",
+          "Playwright",
+          "Cypress"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 7,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.05,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "023",
+      "run": 1,
+      "got": {
+        "title": "Principal Engineer, Search",
+        "company": "Arandela Marketplace",
+        "location": "Madrid, Spain",
+        "work_mode": "onsite",
+        "seniority": "principal",
+        "required_skills": [
+          "Elasticsearch",
+          "Java",
+          "Kafka",
+          "search",
+          "ranking",
+          "indexing",
+          "query understanding"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 10,
+          "max": null
+        },
+        "education": "PhD in information retrieval or a related field preferred",
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.27,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "023",
+      "run": 2,
+      "got": {
+        "title": "Principal Engineer, Search",
+        "company": "Arandela Marketplace",
+        "location": "Madrid, Spain",
+        "work_mode": "onsite",
+        "seniority": "principal",
+        "required_skills": [
+          "Elasticsearch",
+          "Java",
+          "Kafka",
+          "search",
+          "ranking systems",
+          "indexing"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 10,
+          "max": null
+        },
+        "education": "PhD in information retrieval or a related field preferred",
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 10.67,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "023",
+      "run": 3,
+      "got": {
+        "title": "Principal Engineer, Search",
+        "company": "Arandela Marketplace",
+        "location": "Madrid, Spain",
+        "work_mode": "onsite",
+        "seniority": "principal",
+        "required_skills": [
+          "Elasticsearch",
+          "Java",
+          "Kafka",
+          "search",
+          "indexing",
+          "ranking",
+          "query understanding"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 10,
+          "max": null
+        },
+        "education": "PhD in information retrieval or a related field preferred",
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.76,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "024",
+      "run": 1,
+      "got": {
+        "title": "Staff Software Engineer, Infrastructure",
+        "company": "Halden Robotics",
+        "location": "Remote (Europe)",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "Go",
+          "Kubernetes",
+          "Terraform",
+          "AWS"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 8,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "clear written",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 17.79,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "024",
+      "run": 2,
+      "got": {
+        "title": "Staff Software Engineer, Infrastructure",
+        "company": "Halden Robotics",
+        "location": "Remote (Europe)",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "Go",
+          "Kubernetes",
+          "Terraform",
+          "AWS"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 8,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 11.34,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "024",
+      "run": 3,
+      "got": {
+        "title": "Staff Software Engineer, Infrastructure",
+        "company": "Halden Robotics",
+        "location": "Remote (Europe)",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "Go",
+          "Kubernetes",
+          "Terraform",
+          "AWS"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 8,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.04,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "025",
+      "run": 1,
+      "got": {
+        "title": "Software Engineering Intern",
+        "company": "Feldmark Insurance AG",
+        "location": "Zurich, Switzerland",
+        "work_mode": "onsite",
+        "seniority": "intern",
+        "required_skills": [
+          "Python",
+          "Java",
+          "Git"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": "Currently enrolled in a Bachelor's or Master's programme in computer science",
+        "languages": [
+          {
+            "language": "English",
+            "level": "good",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": "2027-02-28"
+      },
+      "error": null,
+      "seconds": 8.1,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "025",
+      "run": 2,
+      "got": {
+        "title": "Software Engineering Intern",
+        "company": "Feldmark Insurance AG",
+        "location": "Zurich, Switzerland",
+        "work_mode": "onsite",
+        "seniority": "intern",
+        "required_skills": [
+          "Python",
+          "Java",
+          "Git"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": "Currently enrolled in a Bachelor's or Master's programme in computer science",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": "2027-02-28"
+      },
+      "error": null,
+      "seconds": 8.09,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "025",
+      "run": 3,
+      "got": {
+        "title": "Software Engineering Intern",
+        "company": "Feldmark Insurance AG",
+        "location": "Zurich, Switzerland",
+        "work_mode": "onsite",
+        "seniority": "intern",
+        "required_skills": [
+          "Python",
+          "Java",
+          "Git"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": "Currently enrolled in a Bachelor's or Master's programme in computer science",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": "2027-02-28"
+      },
+      "error": null,
+      "seconds": 6.85,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "026",
+      "run": 1,
+      "got": {
+        "title": "Junior Web Developer",
+        "company": "Studio Ondergrond",
+        "location": "Ghent, Belgium",
+        "work_mode": "hybrid",
+        "seniority": "junior",
+        "required_skills": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "Vue.js"
+        ],
+        "nice_to_have_skills": [
+          "Tailwind CSS"
+        ],
+        "years_of_experience": {
+          "min": 0,
+          "max": 2
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.73,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "026",
+      "run": 2,
+      "got": {
+        "title": "Junior Web Developer",
+        "company": "Studio Ondergrond",
+        "location": "Ghent, Belgium",
+        "work_mode": "hybrid",
+        "seniority": "junior",
+        "required_skills": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "Vue.js"
+        ],
+        "nice_to_have_skills": [
+          "Tailwind CSS"
+        ],
+        "years_of_experience": {
+          "min": 0,
+          "max": 2
+        },
+        "education": "No degree required; portfolio or examples of work requested",
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 4.7,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "026",
+      "run": 3,
+      "got": {
+        "title": "Junior Web Developer",
+        "company": "Studio Ondergrond",
+        "location": "Ghent, Belgium",
+        "work_mode": "hybrid",
+        "seniority": "junior",
+        "required_skills": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "Vue.js"
+        ],
+        "nice_to_have_skills": [
+          "Tailwind CSS"
+        ],
+        "years_of_experience": {
+          "min": 0,
+          "max": 2
+        },
+        "education": "No degree required; show portfolio/examples of work",
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.45,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "027",
+      "run": 1,
+      "got": {
+        "title": "Data Analyst",
+        "company": "Fjordline Ferries",
+        "location": "Oslo, Norway",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "Python",
+          "Looker"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Norwegian",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": "2027-03-12"
+      },
+      "error": null,
+      "seconds": 8.89,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "027",
+      "run": 2,
+      "got": {
+        "title": "Data Analyst",
+        "company": "Fjordline Ferries",
+        "location": "Oslo, Norway",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "Python",
+          "Looker"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Norwegian",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": "2027-03-12"
+      },
+      "error": null,
+      "seconds": 6.53,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "027",
+      "run": 3,
+      "got": {
+        "title": "Data Analyst",
+        "company": "Fjordline Ferries",
+        "location": "Oslo, Norway",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "Python",
+          "Looker"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "Norwegian",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.91,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "028",
+      "run": 1,
+      "got": {
+        "title": "Backend Developer",
+        "company": "Kuura Telecom Oy",
+        "location": "Helsinki, Finland",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [
+          "Elixir",
+          "Phoenix",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Rust"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": "a degree in computer science or similar, or equivalent experience",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.98,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "028",
+      "run": 2,
+      "got": {
+        "title": "Backend Developer",
+        "company": "Kuura Telecom Oy",
+        "location": "Helsinki, Finland",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [
+          "Elixir",
+          "Phoenix",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Rust"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": "Degree in computer science or similar, or equivalent experience",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "Finnish",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.76,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "028",
+      "run": 3,
+      "got": {
+        "title": "Backend Developer",
+        "company": "Kuura Telecom Oy",
+        "location": "Helsinki, Finland",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [
+          "Elixir",
+          "Phoenix",
+          "PostgreSQL"
+        ],
+        "nice_to_have_skills": [
+          "Rust"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": "Degree in computer science or similar, or equivalent experience",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 9.23,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "029",
+      "run": 1,
+      "got": {
+        "title": "DevOps Engineer",
+        "company": "Wisła Systems",
+        "location": "Kraków, Poland",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Jenkins",
+          "Ansible",
+          "Linux",
+          "Bash",
+          "AWS",
+          "Azure"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 3,
+          "max": 5
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Polish",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.71,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "029",
+      "run": 2,
+      "got": {
+        "title": "DevOps Engineer",
+        "company": "Wisła Systems",
+        "location": "Kraków, Poland",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Jenkins",
+          "Ansible",
+          "Linux",
+          "Bash",
+          "AWS",
+          "Azure"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 3,
+          "max": 5
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Polish",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.79,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "029",
+      "run": 3,
+      "got": {
+        "title": "DevOps Engineer",
+        "company": "Wisła Systems",
+        "location": "Kraków, Poland",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Jenkins",
+          "Ansible",
+          "Linux administration",
+          "Bash",
+          "AWS",
+          "Azure"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 3,
+          "max": 5
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Polish",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 13.76,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "030",
+      "run": 1,
+      "got": {
+        "title": "Senior Machine Learning Engineer",
+        "company": "Lindenhof Legal Tech",
+        "location": "Utrecht, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": "senior",
+        "required_skills": [
+          "Python",
+          "PyTorch",
+          "LLMs",
+          "prompting",
+          "evaluation",
+          "fine-tuning",
+          "FastAPI",
+          "pgvector",
+          "document embeddings",
+          "data pipelines",
+          "cloud",
+          "model serving"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": "MSc in machine learning, statistics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.76,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "030",
+      "run": 2,
+      "got": {
+        "title": "Senior Machine Learning Engineer",
+        "company": "Lindenhof Legal Tech",
+        "location": "Utrecht, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": "senior",
+        "required_skills": [
+          "Python",
+          "PyTorch",
+          "LLMs",
+          "prompting",
+          "evaluation",
+          "fine-tuning",
+          "FastAPI",
+          "pgvector",
+          "document embeddings",
+          "data pipelines",
+          "model evaluation",
+          "cloud"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": "MSc in machine learning, statistics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.92,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "030",
+      "run": 3,
+      "got": {
+        "title": "Senior Machine Learning Engineer",
+        "company": "Lindenhof Legal Tech",
+        "location": "Utrecht, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": "senior",
+        "required_skills": [
+          "Python",
+          "PyTorch",
+          "LLMs",
+          "FastAPI",
+          "pgvector",
+          "data pipelines",
+          "model evaluation",
+          "cloud"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": "MSc in machine learning, statistics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.11,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "031",
+      "run": 1,
+      "got": {
+        "title": "QA Automation Engineer",
+        "company": "Ribeira Travel",
+        "location": "Porto, Portugal",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Cypress",
+          "Postman",
+          "JavaScript",
+          "Test automation",
+          "API testing"
+        ],
+        "nice_to_have_skills": [
+          "Cypress component tests",
+          "Jenkins"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.82,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "031",
+      "run": 2,
+      "got": {
+        "title": "QA Automation Engineer",
+        "company": "Ribeira Travel",
+        "location": "Porto, Portugal",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Cypress",
+          "Postman",
+          "JavaScript",
+          "Test automation",
+          "API testing"
+        ],
+        "nice_to_have_skills": [
+          "Cypress component tests",
+          "Jenkins"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.05,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "031",
+      "run": 3,
+      "got": {
+        "title": "QA Automation Engineer",
+        "company": "Ribeira Travel",
+        "location": "Porto, Portugal",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Test automation",
+          "Cypress",
+          "API testing",
+          "Postman",
+          "JavaScript"
+        ],
+        "nice_to_have_skills": [
+          "Cypress component tests",
+          "Jenkins"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.66,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "032",
+      "run": 1,
+      "got": {
+        "title": "Mid-level Android Developer",
+        "company": "Cardumen Apps",
+        "location": "Spain (remote)",
+        "work_mode": "remote",
+        "seniority": "mid",
+        "required_skills": [
+          "Android",
+          "Kotlin",
+          "Jetpack Compose",
+          "Room"
+        ],
+        "nice_to_have_skills": [
+          "Java"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Spanish",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 5.36,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "032",
+      "run": 2,
+      "got": {
+        "title": "Mid-level Android Developer",
+        "company": "Cardumen Apps",
+        "location": "Remote (Spain)",
+        "work_mode": "remote",
+        "seniority": "mid",
+        "required_skills": [
+          "Android development",
+          "Kotlin",
+          "Jetpack Compose",
+          "Room"
+        ],
+        "nice_to_have_skills": [
+          "Java"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Spanish",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.34,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "032",
+      "run": 3,
+      "got": {
+        "title": "Mid-level Android Developer",
+        "company": "Cardumen Apps",
+        "location": "Spain",
+        "work_mode": "remote",
+        "seniority": "mid",
+        "required_skills": [
+          "Android",
+          "Kotlin",
+          "Jetpack Compose",
+          "Room"
+        ],
+        "nice_to_have_skills": [
+          "Java"
+        ],
+        "years_of_experience": {
+          "min": 3,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "Spanish",
+            "level": null,
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 32.02,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "033",
+      "run": 1,
+      "got": {
+        "title": "Data Scientist",
+        "company": "Rheinknie Pharma AG",
+        "location": "Basel, Switzerland",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Pandas",
+          "scikit-learn",
+          "SQL",
+          "statistics",
+          "experiment design",
+          "Tableau",
+          "Power BI"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": 5
+        },
+        "education": "Master's or PhD in statistics, mathematics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "French",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Italian",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.83,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "033",
+      "run": 2,
+      "got": {
+        "title": "Data Scientist",
+        "company": "Rheinknie Pharma AG",
+        "location": "Basel, Switzerland",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Pandas",
+          "scikit-learn",
+          "SQL",
+          "statistics",
+          "experiment design",
+          "Tableau",
+          "Power BI"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": 5
+        },
+        "education": "Master's or PhD in statistics, mathematics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "French",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Italian",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.4,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "033",
+      "run": 3,
+      "got": {
+        "title": "Data Scientist",
+        "company": "Rheinknie Pharma AG",
+        "location": "Basel, Switzerland",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Python",
+          "Pandas",
+          "scikit-learn",
+          "SQL",
+          "statistics",
+          "experiment design",
+          "Tableau",
+          "Power BI"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 2,
+          "max": 5
+        },
+        "education": "Master's or PhD in statistics, mathematics or a related field",
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "French",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Italian",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.62,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "034",
+      "run": 1,
+      "got": {
+        "title": "Application Security Engineer",
+        "company": "Talentbridge Recruitment",
+        "location": "Rotterdam, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Burp Suite",
+          "Semgrep",
+          "Python",
+          "AWS",
+          "secure code review",
+          "threat modelling",
+          "security tooling",
+          "application security"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 10.49,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "034",
+      "run": 2,
+      "got": {
+        "title": "Application Security Engineer",
+        "company": "Talentbridge Recruitment",
+        "location": "Rotterdam, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Application Security",
+          "Burp Suite",
+          "Semgrep",
+          "Python",
+          "AWS",
+          "Threat modelling",
+          "Secure code review"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "Fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 9.94,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "034",
+      "run": 3,
+      "got": {
+        "title": "Application Security Engineer",
+        "company": "Talentbridge Recruitment",
+        "location": "Rotterdam, Netherlands",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "Burp Suite",
+          "Semgrep",
+          "Python",
+          "AWS",
+          "secure code review",
+          "threat modelling",
+          "application security"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.93,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "035",
+      "run": 1,
+      "got": {
+        "title": "Embedded Software Engineer (C/C++)",
+        "company": "Neckarwerk Sensorik GmbH",
+        "location": "Stuttgart, Germany",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "C",
+          "C++",
+          "FreeRTOS",
+          "Embedded Linux",
+          "Yocto Project",
+          "Git",
+          "32-bit microcontrollers"
+        ],
+        "nice_to_have_skills": [
+          "Rust",
+          "Python"
+        ],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": "A degree in electrical engineering, computer engineering or similar",
+        "languages": [
+          {
+            "language": "English",
+            "level": null,
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.69,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "035",
+      "run": 2,
+      "got": {
+        "title": "Embedded Software Engineer (C/C++)",
+        "company": "Neckarwerk Sensorik GmbH",
+        "location": "Stuttgart, Germany",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "C",
+          "C++",
+          "32-bit microcontrollers",
+          "FreeRTOS",
+          "Embedded Linux",
+          "Yocto Project",
+          "Git"
+        ],
+        "nice_to_have_skills": [
+          "Rust",
+          "Python"
+        ],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": "A degree in electrical engineering, computer engineering or similar",
+        "languages": [
+          {
+            "language": "English",
+            "level": "good",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.65,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "035",
+      "run": 3,
+      "got": {
+        "title": "Embedded Software Engineer (C/C++)",
+        "company": "Neckarwerk Sensorik GmbH",
+        "location": "Stuttgart, Germany",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "C",
+          "C++",
+          "32-bit microcontrollers",
+          "FreeRTOS",
+          "Embedded Linux",
+          "Yocto Project",
+          "Git",
+          "embedded software development"
+        ],
+        "nice_to_have_skills": [
+          "Rust",
+          "Python"
+        ],
+        "years_of_experience": {
+          "min": 4,
+          "max": null
+        },
+        "education": "A degree in electrical engineering, computer engineering or similar",
+        "languages": [
+          {
+            "language": "English",
+            "level": "Good",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 15.29,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "036",
+      "run": 1,
+      "got": {
+        "title": "Werkstudent (m/w/d) Softwareentwicklung",
+        "company": "Auenhain Energie GmbH",
+        "location": "Leipzig",
+        "work_mode": "hybrid",
+        "seniority": "intern",
+        "required_skills": [
+          "Python",
+          "SQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": "Enrolled in a degree program in computer science or a comparable field",
+        "languages": [
+          {
+            "language": "German",
+            "level": "Sehr gute Deutschkenntnisse",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "gute Englischkenntnisse",
+            "required": true
+          }
+        ],
+        "deadline": "2027-02-15"
+      },
+      "error": null,
+      "seconds": 7.14,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "036",
+      "run": 2,
+      "got": {
+        "title": "Werkstudent (m/w/d) Softwareentwicklung",
+        "company": "Auenhain Energie GmbH",
+        "location": "Leipzig",
+        "work_mode": "hybrid",
+        "seniority": "intern",
+        "required_skills": [
+          "Python",
+          "SQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": "Enrolled in a computer science degree or a related field",
+        "languages": [
+          {
+            "language": "German",
+            "level": "very good",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "good",
+            "required": true
+          }
+        ],
+        "deadline": "2027-02-15"
+      },
+      "error": null,
+      "seconds": 9.38,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "036",
+      "run": 3,
+      "got": {
+        "title": "Werkstudent (m/w/d) Softwareentwicklung",
+        "company": "Auenhain Energie GmbH",
+        "location": "Leipzig",
+        "work_mode": "hybrid",
+        "seniority": "intern",
+        "required_skills": [
+          "Python",
+          "SQL"
+        ],
+        "nice_to_have_skills": [
+          "Docker"
+        ],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": "Eingeschriebenes Studium der Informatik oder eines vergleichbaren Fachs",
+        "languages": [
+          {
+            "language": "German",
+            "level": "Sehr gute",
+            "required": true
+          },
+          {
+            "language": "English",
+            "level": "Gute",
+            "required": true
+          }
+        ],
+        "deadline": "2027-02-15"
+      },
+      "error": null,
+      "seconds": 5.22,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "037",
+      "run": 1,
+      "got": {
+        "title": "Senior Mobile Engineer (React Native)",
+        "company": "Brightwater Pensions",
+        "location": "Remote (UK or Ireland)",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "React Native",
+          "TypeScript",
+          "Swift",
+          "Kotlin",
+          "publishing apps to the app stores"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.69,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "037",
+      "run": 2,
+      "got": {
+        "title": "Senior Mobile Engineer (React Native)",
+        "company": "Brightwater Pensions",
+        "location": "Remote (UK or Ireland)",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "React Native",
+          "TypeScript",
+          "Swift",
+          "Kotlin",
+          "mobile development",
+          "app stores"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.92,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "037",
+      "run": 3,
+      "got": {
+        "title": "Senior Mobile Engineer (React Native)",
+        "company": "Brightwater Pensions",
+        "location": "Remote (UK or Ireland)",
+        "work_mode": "remote",
+        "seniority": "senior",
+        "required_skills": [
+          "React Native",
+          "TypeScript",
+          "Swift",
+          "Kotlin",
+          "mobile development",
+          "app store publishing"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 5,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.26,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "038",
+      "run": 1,
+      "got": {
+        "title": "Solutions Engineer",
+        "company": "Moselle Payments S.A.",
+        "location": "Luxembourg City, Luxembourg",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "REST APIs",
+          "Python"
+        ],
+        "nice_to_have_skills": [
+          "Python scripting"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "French",
+            "level": "B2 or above",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Luxembourgish",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Portuguese",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 10.55,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "038",
+      "run": 2,
+      "got": {
+        "title": "Solutions Engineer",
+        "company": "Moselle Payments S.A. - Luxembourg",
+        "location": "Luxembourg City, Luxembourg",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "REST APIs",
+          "Python"
+        ],
+        "nice_to_have_skills": [
+          "Python scripting for small integrations"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "French",
+            "level": "B2 or above",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Luxembourgish",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Portuguese",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 10.95,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "038",
+      "run": 3,
+      "got": {
+        "title": "Solutions Engineer",
+        "company": "Moselle Payments S.A.",
+        "location": "Luxembourg City, Luxembourg",
+        "work_mode": "hybrid",
+        "seniority": null,
+        "required_skills": [
+          "SQL",
+          "REST APIs",
+          "Python"
+        ],
+        "nice_to_have_skills": [
+          "Python scripting for small integrations"
+        ],
+        "years_of_experience": {
+          "min": 2,
+          "max": null
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "fluent",
+            "required": true
+          },
+          {
+            "language": "French",
+            "level": "B2 or above",
+            "required": true
+          },
+          {
+            "language": "German",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Luxembourgish",
+            "level": null,
+            "required": false
+          },
+          {
+            "language": "Portuguese",
+            "level": null,
+            "required": false
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.85,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "039",
+      "run": 1,
+      "got": {
+        "title": "Test Engineer",
+        "company": "Valkenburg Medical B.V.",
+        "location": "Leuven, Belgium",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Robot Framework",
+          "pytest",
+          "Python",
+          "Jenkins",
+          "IEC 62304",
+          "software testing"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 0,
+          "max": 3
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 38.56,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "039",
+      "run": 2,
+      "got": {
+        "title": "Test Engineer",
+        "company": "Valkenburg Medical B.V.",
+        "location": "Leuven, Belgium",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "Software testing",
+          "Robot Framework",
+          "pytest",
+          "Python",
+          "Jenkins",
+          "IEC 62304"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 0,
+          "max": 3
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 8.98,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "039",
+      "run": 3,
+      "got": {
+        "title": "Test Engineer",
+        "company": "Valkenburg Medical B.V.",
+        "location": "Leuven, Belgium",
+        "work_mode": "onsite",
+        "seniority": null,
+        "required_skills": [
+          "software testing",
+          "Test automation",
+          "Robot Framework",
+          "pytest",
+          "Python",
+          "Jenkins",
+          "IEC 62304"
+        ],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": 0,
+          "max": 3
+        },
+        "education": null,
+        "languages": [
+          {
+            "language": "English",
+            "level": "B2",
+            "required": true
+          }
+        ],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 7.1,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 2,
+      "tool_calls": 1
+    },
+    {
+      "case_id": "040",
+      "run": 1,
+      "got": {
+        "title": "Frontend Developer",
+        "company": null,
+        "location": "Dublin",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 3.81,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 1,
+      "tool_calls": 0
+    },
+    {
+      "case_id": "040",
+      "run": 2,
+      "got": {
+        "title": "Frontend Developer",
+        "company": null,
+        "location": "Dublin",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 6.74,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 1,
+      "tool_calls": 0
+    },
+    {
+      "case_id": "040",
+      "run": 3,
+      "got": {
+        "title": "Frontend Developer",
+        "company": null,
+        "location": "Dublin",
+        "work_mode": null,
+        "seniority": null,
+        "required_skills": [],
+        "nice_to_have_skills": [],
+        "years_of_experience": {
+          "min": null,
+          "max": null
+        },
+        "education": null,
+        "languages": [],
+        "deadline": null
+      },
+      "error": null,
+      "seconds": 3.63,
+      "model": "gpt-5-mini-2025-08-07",
+      "repaired": false,
+      "model_calls": 1,
+      "tool_calls": 0
+    }
+  ]
+}
