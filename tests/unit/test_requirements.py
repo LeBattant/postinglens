@@ -91,11 +91,8 @@ def test_default_prompt_explains_required_languages() -> None:
     from app.llm.prompts import load_prompt
     from app.services.extraction import DEFAULT_PROMPT
 
-    assert DEFAULT_PROMPT == "extract_v2"
-    assert (
-        "required is false when the language is described as a plus"
-        in load_prompt(DEFAULT_PROMPT).text
-    )
+    assert DEFAULT_PROMPT == "extract_v3"
+    assert "required is false when the language is a plus" in load_prompt(DEFAULT_PROMPT).text
     assert (
         "required is false" not in load_prompt("extract_v1").text
     )  # released versions never change
