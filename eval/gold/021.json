@@ -1,0 +1,45 @@
+{
+  "id": "021",
+  "name": "Qualifiers and generic concepts next to named tools",
+  "tags": [
+    "qualifiers",
+    "hybrid",
+    "location-format"
+  ],
+  "checks": [
+    "Qualifiers are not skills (rule 5): 'async code and type hints', 'query optimisation and partitioning' add nothing.",
+    "Generic concepts are not skills (rule 6): container orchestration, observability, distributed systems, version control.",
+    "Named forms are skills: Git, pytest.",
+    "Location 'Vienna, Austria', without '· Hybrid' (F2)."
+  ],
+  "reviewed": true,
+  "text": "Backend Engineer\nGrauwald Logistics · Vienna, Austria · Hybrid\n\nGrauwald plans delivery routes for 1,500 trucks across Central Europe. Our routing engine\nanswers 40 million requests a day.\n\nWhat you bring\n- 3+ years of backend development\n- Python, including async code and type hints\n- PostgreSQL, especially query optimisation and partitioning\n- Docker and container orchestration\n- A feel for observability and distributed systems\n- Version control with Git, and tests with pytest\n- Fluent English\n\nTwo office days a week, the rest from wherever you like.",
+  "expected": {
+    "title": "Backend Engineer",
+    "company": "Grauwald Logistics",
+    "location": "Vienna, Austria",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Python",
+      "PostgreSQL",
+      "Docker",
+      "Git",
+      "pytest"
+    ],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": 3,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

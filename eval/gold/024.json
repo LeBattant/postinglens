@@ -1,0 +1,44 @@
+{
+  "id": "024",
+  "name": "'Staff' in the title, remote in Europe, deadline without a year",
+  "tags": [
+    "seniority-word",
+    "remote",
+    "location-format",
+    "deadline"
+  ],
+  "checks": [
+    "'Staff' is seniority lead (labelling guide).",
+    "Location 'Europe', not 'Remote (Europe)' (F2).",
+    "'Apply by 15 January' has no year: deadline null."
+  ],
+  "reviewed": true,
+  "text": "Staff Software Engineer, Infrastructure\nHalden Robotics - Remote (Europe)\n\nHalden Robotics builds the control software for autonomous lawn mowers sold in 22 countries. The\ninfrastructure team runs the fleet backend that 400,000 mowers report to every minute.\n\nYou have\n- 8+ years of software engineering, the last few on infrastructure\n- Go\n- Kubernetes and Terraform in production\n- AWS\n- Clear written English\n\nYou can work from anywhere in Europe. Apply by 15 January; we reply to every application.",
+  "expected": {
+    "title": "Staff Software Engineer, Infrastructure",
+    "company": "Halden Robotics",
+    "location": "Europe",
+    "work_mode": "remote",
+    "seniority": "lead",
+    "required_skills": [
+      "Go",
+      "Kubernetes",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": 8,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "clear",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

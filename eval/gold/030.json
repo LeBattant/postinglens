@@ -1,0 +1,46 @@
+{
+  "id": "030",
+  "name": "Machine learning role with qualifiers on LLMs and generic data terms",
+  "tags": [
+    "qualifiers",
+    "education",
+    "hybrid"
+  ],
+  "checks": [
+    "'LLMs (prompting, evaluation and fine-tuning)' is LLMs only (rule 5).",
+    "'Data pipelines', 'model evaluation' and 'the cloud' are generic (rule 6); 'machine learning' is the named form Machine learning.",
+    "'At least five years' is min 5; 'Senior' in the title.",
+    "Education 'MSc ...' is master level."
+  ],
+  "reviewed": true,
+  "text": "Senior Machine Learning Engineer\nLindenhof Legal Tech - Utrecht, Netherlands\n\nLindenhof reads contracts so lawyers do not have to read every page. Our models review 200,000\ndocuments a month for law firms in the Benelux.\n\nYou have\n- At least five years of experience in machine learning, two of them with language models\n- Python and PyTorch\n- LLMs (prompting, evaluation and fine-tuning)\n- FastAPI for serving models\n- pgvector, which holds our document embeddings\n- Experience building data pipelines and running model evaluation in the cloud\n- An MSc in machine learning, statistics or a related field\n- Fluent English\n\nWe are in our Utrecht office on Tuesdays and Thursdays.",
+  "expected": {
+    "title": "Senior Machine Learning Engineer",
+    "company": "Lindenhof Legal Tech",
+    "location": "Utrecht, Netherlands",
+    "work_mode": "hybrid",
+    "seniority": "senior",
+    "required_skills": [
+      "Machine learning",
+      "Python",
+      "PyTorch",
+      "LLMs",
+      "FastAPI",
+      "pgvector"
+    ],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": 5,
+      "max": null
+    },
+    "education": "MSc in machine learning, statistics or a related field",
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

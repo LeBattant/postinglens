@@ -1,0 +1,38 @@
+{
+  "id": "023",
+  "name": "'Principal' with a preferred PhD, inside long boilerplate",
+  "tags": [
+    "seniority-word",
+    "education",
+    "onsite",
+    "boilerplate"
+  ],
+  "checks": [
+    "'Principal' in the title is seniority principal.",
+    "Education is preferred, and keeps that word: 'PhD ... (preferred)'.",
+    "'Five days a week in our Madrid office' is onsite.",
+    "Requirements are between long company text and benefits."
+  ],
+  "reviewed": true,
+  "text": "Principal Engineer, Search\nArandela Marketplace - Madrid, Spain\n\nAbout Arandela\nArandela is Spain's largest second-hand marketplace. Every month 14 million people buy and sell\nfurniture, clothes, bikes and everything in between. We started in 2012 in a garage in Malasaña\nand today we are 600 people, 180 of them in engineering. We believe that every item that finds a\nsecond home is one less item in a landfill, and we measure ourselves by that.\n\nThe team\nSearch is how buyers find what they want among 90 million listings. The search team of twelve\nowns indexing, ranking and query understanding.\n\nWhat you will need\n- 10+ years of software engineering, much of it on search or ranking systems\n- Deep expertise in Elasticsearch\n- Java for our indexing services\n- Kafka, which feeds every listing change into the index\n- A PhD in information retrieval or a related field is preferred\n\nWhat we offer\n- A competitive salary and yearly bonus\n- Private health insurance for you and your family\n- 25 days of holiday plus your birthday off\n- Lunch every day in our office canteen\n\nThis role is based in our Madrid office, five days a week.\n\nArandela is an equal opportunity employer. We welcome applicants of every background.",
+  "expected": {
+    "title": "Principal Engineer, Search",
+    "company": "Arandela Marketplace",
+    "location": "Madrid, Spain",
+    "work_mode": "onsite",
+    "seniority": "principal",
+    "required_skills": [
+      "Elasticsearch",
+      "Java",
+      "Kafka"
+    ],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": 10,
+      "max": null
+    },
+    "education": "PhD in information retrieval or a related field (preferred)",
+    "languages": [],
+    "deadline": null
+  }
+}

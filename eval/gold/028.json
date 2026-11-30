@@ -1,0 +1,51 @@
+{
+  "id": "028",
+  "name": "Boilerplate with technology from the company's history, no work mode",
+  "tags": [
+    "boilerplate",
+    "prose",
+    "education",
+    "optional-language"
+  ],
+  "checks": [
+    "Erlang and PHP are company history, not skills of the role (rule 8).",
+    "work_mode is null: the posting does not say.",
+    "Education 'degree ... or equivalent experience' has no degree level.",
+    "'Finnish is not required' is listed as optional, with no level (F16)."
+  ],
+  "reviewed": true,
+  "text": "Backend Developer\nKuura Telecom Oy - Helsinki, Finland\n\nOur story\nKuura was founded in 2009 by four engineers who had spent ten years building telephone switches\nin Erlang. Our first product, a billing system for small mobile operators, was written in PHP and\nran on a single server under a desk. Fifteen years later we bill 9 million subscribers in five\ncountries, and the desk is a museum piece in our lobby. We still answer support calls ourselves,\nwe still celebrate every new customer with cake, and we still believe that telecom software can\nbe friendly.\n\nWhat you will do\nOur billing platform is written in Elixir with Phoenix, on PostgreSQL. You will build new\nfeatures on it with a team of six, from the first design discussion to running it in\nproduction. Experience with Rust would be welcome, as we are moving a few performance-critical\nparts to it.\n\nWhat you bring\nYou have at least three years of backend development behind you, and a degree in computer\nscience or similar, or equivalent experience. You work in English every day; Finnish is not\nrequired.\n\nWhat we offer\nSix weeks of holiday, a sports and culture allowance, a sauna on the roof, and a team that\nstays: our average engineer has been with us for seven years.",
+  "expected": {
+    "title": "Backend Developer",
+    "company": "Kuura Telecom Oy",
+    "location": "Helsinki, Finland",
+    "work_mode": null,
+    "seniority": null,
+    "required_skills": [
+      "Elixir",
+      "Phoenix",
+      "PostgreSQL"
+    ],
+    "nice_to_have_skills": [
+      "Rust"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": null
+    },
+    "education": "Degree in computer science or similar, or equivalent experience",
+    "languages": [
+      {
+        "language": "English",
+        "level": null,
+        "required": true
+      },
+      {
+        "language": "Finnish",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "029",
+  "name": "Location in an emoji header, 'AWS or Azure'",
+  "tags": [
+    "location-format",
+    "hybrid",
+    "x-or-y"
+  ],
+  "checks": [
+    "Location 'Kraków, Poland' from the emoji header, without the other header fields.",
+    "'AWS or Azure' are both nice-to-have (rule 2).",
+    "Years '3-5' is min 3, max 5.",
+    "Polish fluent and English B2 are both required."
+  ],
+  "reviewed": true,
+  "text": "DevOps Engineer\nWisła Systems\n\n📍 Kraków, Poland | 🏢 Hybrid | 💼 Full-time\n\nWisła Systems builds point-of-sale software for 9,000 shops in Poland and Czechia.\n\nYour toolbox\n- Jenkins for our build pipelines\n- Ansible for configuration management\n- Linux administration and Bash scripting\n- Some experience with AWS or Azure\n\nAbout you\n- 3-5 years in a DevOps or system administration role\n- Fluent Polish and English at B2 level",
+  "expected": {
+    "title": "DevOps Engineer",
+    "company": "Wisła Systems",
+    "location": "Kraków, Poland",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Jenkins",
+      "Ansible",
+      "Linux",
+      "Bash"
+    ],
+    "nice_to_have_skills": [
+      "AWS",
+      "Azure"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": 5
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "Polish",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "English",
+        "level": "B2",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}
