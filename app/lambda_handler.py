@@ -9,7 +9,17 @@ import logging
 from mangum import Mangum
 from mangum.adapter import DEFAULT_TEXT_MIME_TYPES
 
-from app.main import app
+from app.core.aws_secrets import load_secret_into_environ
+
+# Before app.main is imported: importing it reads the settings, and on AWS the database URL and
+# the OpenAI key come from Secrets Manager (APP_SECRET_ID), not from the environment.
+_loaded_from_secret = load_secret_into_environ()
+
+from app.main import app  # noqa: E402
+
+logging.getLogger(__name__).info(
+    "settings loaded from secret", extra={"names": _loaded_from_secret}
+)
 
 # Mangum logs its own line per request; app.request (ADR-005) already logs each one with more.
 logging.getLogger("mangum").setLevel(logging.WARNING)

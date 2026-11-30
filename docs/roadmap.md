@@ -413,6 +413,11 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     verified TLS and a random password for a non-superuser app role. Demo data only: real users'
     CVs mean private subnets first (NAT instance or IPv6 egress)
 - [ ] **3.3 AWS resources**, every step and the teardown written in `infra/README.md`
+  - [x] Steps and teardown written (`infra/README.md`, PowerShell + AWS CLI), with the policy,
+    CORS and bootstrap SQL files next to it. The bootstrap was checked locally: a master that is
+    not a superuser, then every migration and the seed as `postinglens_app`
+  - [x] Code for AWS: settings from the `postinglens/app` secret at cold start (`APP_SECRET_ID`,
+    `app/core/aws_secrets.py`); the RDS CA bundle in the Lambda image (`certs/`)
   - [ ] ECR repository
   - [ ] RDS Postgres `db.t4g.micro` with the `vector` extension; public, TLS required, deletion
     protection, minor version upgrades, Postgres log to CloudWatch (ADR-023)

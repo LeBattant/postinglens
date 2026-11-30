@@ -34,6 +34,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM public.ecr.aws/lambda/python:${PYTHON_VERSION} AS lambda
 COPY --from=lambda-builder /opt/deps ${LAMBDA_TASK_ROOT}
 COPY alembic.ini ${LAMBDA_TASK_ROOT}/
+# The RDS CA bundle, for sslmode=verify-full in the AWS DATABASE_URL (ADR-023):
+# sslrootcert=/var/task/certs/rds-global-bundle.pem
+COPY certs/rds-global-bundle.pem ${LAMBDA_TASK_ROOT}/certs/
 COPY prompts/ ${LAMBDA_TASK_ROOT}/prompts/
 COPY app/ ${LAMBDA_TASK_ROOT}/app/
 # The Lambda filesystem is read-only apart from /tmp, and bytecode cannot be written next to

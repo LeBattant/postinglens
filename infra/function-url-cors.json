@@ -1,0 +1,7 @@
+{
+  "AllowOrigins": ["http://localhost:5173"],
+  "AllowMethods": ["GET", "POST"],
+  "AllowHeaders": ["content-type", "x-api-key"],
+  "ExposeHeaders": ["x-request-id", "retry-after"],
+  "MaxAge": 3600
+}

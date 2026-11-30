@@ -4,6 +4,7 @@
 !pyproject.toml
 !uv.lock
 !alembic.ini
+!certs/rds-global-bundle.pem
 !app/
 !prompts/
 
