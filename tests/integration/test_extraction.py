@@ -25,7 +25,7 @@ from app.llm.prompts import load_prompt
 from app.services.api_keys import create_user_with_key
 from app.services.extraction import DEFAULT_PROMPT
 from app.services.postings import create_text_posting
-from tests.fakes import FakeLLMClient, answer, tool_calls
+from tests.fakes import FakeLLMClient, answer, tool_calls, untrusted_block
 
 POSTING = """Senior Backend Engineer at Acme (Berlin, hybrid)
 5+ years with Python and Postgres. FastAPI required. Kubernetes is a plus.
@@ -150,7 +150,7 @@ def test_the_request_to_the_model(
     (request,) = llm.chat_requests
     system, user = request.messages
     assert system.content == load_prompt(DEFAULT_PROMPT).text
-    assert user.content is not None and user.content.endswith(f"<posting>\n{POSTING}\n</posting>")
+    assert untrusted_block(user.content, "posting") == POSTING
     assert [t.name for t in request.tools] == ["lookup_skill_aliases", "search_similar_postings"]
     assert request.output is not None and request.output.name == "posting_requirements"
     assert request.meta.purpose == LLMCallPurpose.EXTRACT
@@ -299,9 +299,8 @@ def test_prompt_injection_in_the_posting_stays_inside_the_data_block(
     _extract(client, attack, ada[1])
 
     user_message = llm.chat_requests[0].messages[1].content or ""
-    assert user_message.count("</posting>") == 1  # only our own closing tag
-    assert user_message.rstrip().endswith("</posting>")
-    assert "[/posting]" in user_message  # the posting's fake tag, defanged
+    data = untrusted_block(user_message, "posting")  # exactly one real block, then the reminder
+    assert "</posting>" not in data and "[/posting]" in data  # the posting's fake tag, defanged
 
 
 # --- embedding after extraction (ADR-011) --------------------------------------------------

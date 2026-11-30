@@ -42,7 +42,11 @@ def verdict(a: Spread, b: Spread) -> str:
 
 
 def label(run: EvalRun) -> str:
-    return f"`{run.prompt_version}` on `{run.model}` ({run.started_at:%Y-%m-%d}, {run.runs} runs)"
+    # The commit tells two runs of one prompt apart when the code around it changed (ADR-018).
+    return (
+        f"`{run.prompt_version}` on `{run.model}` ({run.started_at:%Y-%m-%d}, {run.runs} runs, "
+        f"commit `{run.commit or 'unknown'}`{' with uncommitted changes' if run.dirty else ''})"
+    )
 
 
 def compare_markdown(a: EvalRun, b: EvalRun) -> str:
