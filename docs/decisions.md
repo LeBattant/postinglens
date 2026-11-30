@@ -636,3 +636,60 @@ Template:
 - **Consequences:** free, deterministic and fast (seconds). It does not notice a prompt or model
   change, only changes in our own code; the paid `make eval` remains the measurement. A schema
   change makes the recording fail to load, which forces a deliberate re-record.
+
+## ADR-022: Lambda behind a Function URL, not API Gateway
+- **Status:** Accepted
+- **Date:** 2026-11-30
+- **Context:** Phase 3 deploys the API. The plan was Lambda + Mangum behind an API Gateway HTTP
+  API, which stops waiting for the backend after 30 s. ADR-008 said extraction moves to a
+  background job if its real latency comes too close to that. It does (F17, `extract_v3`, 40 cases
+  x 3 runs): mean 14.6 s, 90th percentile 20.0 s, slowest 31.8 s, and 4 of 120 extractions over
+  25 s. Behind API Gateway about 1 extraction in 30 would fail, more on a slow day, and a single
+  retried call (25 s timeout, ADR-008) is enough to go over. The app is a portfolio project with
+  little traffic, so idle cost matters more than throughput.
+- **Decision:**
+  - **One Lambda function from the container image, called through its Function URL** (auth type
+    `NONE`). No API Gateway. The Function URL waits as long as the function runs, so extraction
+    stays one synchronous request.
+  - **Mangum as the adapter.** A Function URL sends the same event format (payload 2.0) as an
+    HTTP API, so the FastAPI app does not change.
+  - **Function timeout 120 s.** Room for a slow extraction with one or two retried calls. The
+    theoretical worst case (4 model calls x 4 attempts x 25 s, plus waits) is still longer; a
+    request that hits the timeout gets a plain 502 from AWS, not our problem+json.
+  - **Our own API keys and rate limiting (ADR-006, ADR-015) are the access control**, as they
+    would have been behind API Gateway. On top, **reserved concurrency of 10** caps how many
+    copies run at once, which caps both the OpenAI spend of a flood and the number of database
+    connections (a `db.t4g.micro` has few). If the account's total quota is still the new-account
+    10, that quota is the cap and nothing is reserved.
+  - **CORS in the Function URL configuration**, allowing only the CloudFront domain of the
+    frontend (3.7) and `http://localhost:5173` for development. Not also in FastAPI: two layers
+    would send duplicate headers.
+  - **Metrics from the Function URL** (`UrlRequestCount`, `Url4xxCount`, `Url5xxCount`,
+    `UrlRequestLatency`) for the 3.5 dashboard and the 5xx alarm.
+- **Alternatives considered:**
+  - *API Gateway with extraction as a background job* (202 + job id + polling, S.4): the usual
+    answer to the 30 s limit and safe at any latency, but it brings a queue, a job table, a
+    worker and polling in the frontend into v1, for an endpoint whose typical request takes
+    15 s.
+  - *API Gateway and a faster extraction* (fewer tool rounds, `extract_v2`): v3 is what the eval
+    chose (ADR-017); trading accuracy for a gateway limit is the wrong way round. Even v2's
+    slowest runs were over 30 s (F17).
+  - *App Runner:* a container service with a 120 s request timeout, so extraction also stays
+    synchronous. But it bills provisioned memory while idle, and its VPC connector and
+    autoscaling are more to set up than one function. A good choice if the API ever needs
+    steady traffic or long-lived connections.
+  - *AWS Lambda Web Adapter instead of Mangum:* runs uvicorn unchanged inside Lambda and supports
+    response streaming. Worth it for S.2 (streaming); Mangum is enough for request/response.
+- **Consequences:**
+  - Free while idle and no gateway to configure; one fewer service in `infra/README.md`.
+  - No gateway throttling, request validation, custom domain or WAF in front of the function.
+    Throttling is ours (ADR-015) plus reserved concurrency. A custom domain or WAF would mean
+    putting CloudFront in front of the Function URL, whose origin timeout (30 s by default, 60 s
+    at most without a quota request) would then be the limit to check.
+  - Every request still pays a cold start after idle time (a container image, a few seconds).
+  - The request body limit is Lambda's 6 MB *event*, and an uploaded file arrives base64-encoded
+    (a third larger). The current 5 MB upload limit (ADR-007) could produce a 6.7 MB event, so it
+    goes down to 4 MB on AWS in 3.1 (the same was true behind API Gateway).
+  - The 30 s problem is solved by removing the limit, not the latency: a user still waits about
+    15 s for an extraction, so the frontend (3.6) needs a clear loading state. Streaming (S.2)
+    or a background job (S.4) remain the next steps if that is not good enough.
