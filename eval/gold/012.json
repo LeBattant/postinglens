@@ -1,0 +1,55 @@
+{
+  "id": "012",
+  "name": "Azure services with a gender marker in the title",
+  "tags": [
+    "granularity",
+    "x-or-y",
+    "onsite"
+  ],
+  "checks": [
+    "Title without '(m/w/d)' (F15).",
+    "'Azure: Functions, AKS and Azure SQL' is four skills with canonical names (rule 4).",
+    "'Azure DevOps or GitHub Actions' are both nice-to-have (rule 2).",
+    "'Office-based' is onsite."
+  ],
+  "reviewed": true,
+  "text": "Senior .NET Developer (m/w/d)\nKestrel Mobility GmbH, Munich\n\nKestrel Mobility runs the booking platform behind 4,000 shared e-scooters in Munich, Vienna and\nZurich. You will join the team that owns pricing and payments.\n\nYour profile\n- 5+ years of professional software development\n- C# and .NET\n- Azure: Functions, AKS and Azure SQL\n- Building REST APIs\n- Azure DevOps or GitHub Actions for our pipelines\n- German at B2 level or better, and good English\n\nThis position is office-based in Munich. We offer a public transport pass, 30 days of holiday and\na yearly training budget.",
+  "expected": {
+    "title": "Senior .NET Developer",
+    "company": "Kestrel Mobility GmbH",
+    "location": "Munich",
+    "work_mode": "onsite",
+    "seniority": "senior",
+    "required_skills": [
+      "C#",
+      ".NET",
+      "Azure",
+      "Azure Functions",
+      "Azure Kubernetes Service",
+      "Azure SQL Database",
+      "REST APIs"
+    ],
+    "nice_to_have_skills": [
+      "Azure DevOps",
+      "GitHub Actions"
+    ],
+    "years_of_experience": {
+      "min": 5,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "German",
+        "level": "B2",
+        "required": true
+      },
+      {
+        "language": "English",
+        "level": "good",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

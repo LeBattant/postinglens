@@ -1,0 +1,58 @@
+{
+  "id": "020",
+  "name": "Azure data role described in prose, with two optional languages",
+  "tags": [
+    "prose",
+    "granularity",
+    "hybrid",
+    "optional-language"
+  ],
+  "checks": [
+    "Every technology in the prose counts as required (rule 8): Azure, Azure Functions, Azure Blob Storage, Databricks, Apache Spark (PySpark), SQL.",
+    "'Three or more years' is min 3.",
+    "French and Dutch are both optional ('a plus'), English required."
+  ],
+  "reviewed": true,
+  "text": "Data Engineer\nMarlowe Retail Group - Brussels, Belgium\n\nMarlowe runs 140 supermarkets in Belgium and Luxembourg. Our data team of eight turns till\nreceipts into the forecasts that decide what is on the shelves tomorrow morning.\n\nIn this role you will build our pipelines on Azure: ingestion jobs run on Azure Functions, raw\nfiles land in Blob Storage, and the transformations run in Databricks with PySpark. You have\nthree or more years of experience as a data engineer and you are comfortable writing SQL.\nExperience with dbt would be a bonus.\n\nWe expect you in our Brussels office two days a week. You speak English fluently; French or\nDutch is a plus.",
+  "expected": {
+    "title": "Data Engineer",
+    "company": "Marlowe Retail Group",
+    "location": "Brussels, Belgium",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Azure",
+      "Azure Functions",
+      "Azure Blob Storage",
+      "Databricks",
+      "Apache Spark",
+      "SQL"
+    ],
+    "nice_to_have_skills": [
+      "dbt"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "French",
+        "level": null,
+        "required": false
+      },
+      {
+        "language": "Dutch",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

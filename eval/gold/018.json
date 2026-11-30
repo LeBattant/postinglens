@@ -1,0 +1,55 @@
+{
+  "id": "018",
+  "name": "'One of Java, Kotlin or Scala' and 'such as Kafka or RabbitMQ'",
+  "tags": [
+    "x-or-y",
+    "hybrid",
+    "optional-language"
+  ],
+  "checks": [
+    "'One of A, B or C' and 'such as A or B': all five are nice-to-have (rule 2).",
+    "'Message brokers' alone is a generic concept, not a skill (rule 6).",
+    "'REST API design' is REST APIs; 'design' is a qualifier (rule 5).",
+    "Danish is optional, English required with no level."
+  ],
+  "reviewed": true,
+  "text": "Backend Engineer\nLindqvist Freight - Copenhagen, Denmark\n\nLindqvist moves 20,000 containers a month between Scandinavia and the Baltics. Our booking\nsystem tells customers where their freight is, to the minute.\n\nRequirements\n- Production experience in one of Java, Kotlin or Scala\n- PostgreSQL\n- Docker\n- Message brokers such as Kafka or RabbitMQ\n- REST API design\n- 3-6 years of experience\n\nNice to have: gRPC.\n\nWe work hybrid: Monday, Wednesday and Thursday in the office. English is our working language;\nDanish is a plus.",
+  "expected": {
+    "title": "Backend Engineer",
+    "company": "Lindqvist Freight",
+    "location": "Copenhagen, Denmark",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "PostgreSQL",
+      "Docker",
+      "REST APIs"
+    ],
+    "nice_to_have_skills": [
+      "Java",
+      "Kotlin",
+      "Scala",
+      "Kafka",
+      "RabbitMQ",
+      "gRPC"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": 6
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": null,
+        "required": true
+      },
+      {
+        "language": "Danish",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

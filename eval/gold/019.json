@@ -1,0 +1,54 @@
+{
+  "id": "019",
+  "name": "Slash alternatives, GKE, and a language that is not required",
+  "tags": [
+    "x-or-y",
+    "granularity",
+    "onsite"
+  ],
+  "checks": [
+    "'GitHub Actions/GitLab CI' and 'Go or Python' are all nice-to-have (rule 2).",
+    "'Google Cloud, mostly GKE' is two skills; GKE as Google Kubernetes Engine (rule 4).",
+    "'Polish is not required' is listed as optional, with no level (F16).",
+    "'Office-based' is onsite."
+  ],
+  "reviewed": true,
+  "text": "Platform Engineer\nOrzel Games - Warsaw, Poland\n\nOrzel Games runs the online multiplayer for three mobile titles with 5 million monthly players.\nThe platform team keeps matches starting in under two seconds.\n\nWhat you'll work with\n- Google Cloud, mostly GKE\n- Terraform and Helm\n- CI pipelines in GitHub Actions/GitLab CI\n- Go or Python for internal tooling\n\nAbout you\n- 5+ years in infrastructure, platform or SRE roles\n- Fluent English. Polish is not required.\n\nThis role is office-based in Warsaw, with relocation support.",
+  "expected": {
+    "title": "Platform Engineer",
+    "company": "Orzel Games",
+    "location": "Warsaw, Poland",
+    "work_mode": "onsite",
+    "seniority": null,
+    "required_skills": [
+      "Google Cloud",
+      "Google Kubernetes Engine",
+      "Terraform",
+      "Helm"
+    ],
+    "nice_to_have_skills": [
+      "GitHub Actions",
+      "GitLab CI",
+      "Go",
+      "Python"
+    ],
+    "years_of_experience": {
+      "min": 5,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "Polish",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

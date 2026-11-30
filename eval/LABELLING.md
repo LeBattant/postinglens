@@ -48,6 +48,8 @@ service or practice ("Python", "PostgreSQL", "AWS Lambda", "CI/CD", "Microservic
    The matcher handles implications (`SKILL_IMPLIES`); the labels record the posting.
 4. **Platform and services are separate skills** (finding F5). "AWS (Lambda, ECS, S3)" is four
    skills: AWS, AWS Lambda, Amazon ECS, Amazon S3. "Experience with AWS" alone is just AWS.
+   Google Cloud and Azure work the same way: "Google Cloud, mostly GKE" is Google Cloud and
+   Google Kubernetes Engine.
 5. **Qualifiers are not skills** (finding F6). "PostgreSQL, including query tuning and indexing"
    is PostgreSQL only.
 6. **Generic concepts are not skills** (finding F11): "APIs", "data pipelines", "backend
