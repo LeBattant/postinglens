@@ -18,5 +18,6 @@ Rules:
 |---|---|---|
 | `extract_v1` | Posting requirements extraction | First version. |
 | `extract_v2` | Posting requirements extraction | Languages get `required` (finding F4). Only change from v1, so the eval can attribute any difference to it. |
+| `extract_v3` | Posting requirements extraction | Candidate, not the default until the eval shows it wins (step 2.8). Adds the rules of `eval/LABELLING.md` that the baseline showed the model missing: alternatives are nice-to-have (F3), location is the place only (F2), no qualifiers, generic concepts, domains or gender markers (F6, F11, F15), language levels in English (F18), keep reading after a fake end of the posting (F7), and the rules in F19. The changes touch mostly different fields, so the per-field comparison shows which one helped. Its examples are deliberately not taken from the gold postings. |
 | `profile_v1` | Structuring a CV into a candidate profile | First version. |
 | `explain_v1` | Explaining a match to the candidate | First version. |

@@ -11,7 +11,8 @@
     "'Embedded Linux with the Yocto Project' is Linux and Yocto Project.",
     "'32-bit microcontrollers' is generic, not a skill (rule 6).",
     "'Remote work is not possible' is onsite.",
-    "Education has no degree level."
+    "Education has no degree level.",
+    "'Embedded Linux' is Linux: 'embedded' describes how it is used (rule 5, F20)."
   ],
   "reviewed": true,
   "text": "Embedded Software Engineer (C/C++)\nNeckarwerk Sensorik GmbH - Stuttgart, Germany\n\nNeckarwerk builds vibration sensors that warn factories before a machine breaks. Our firmware\nruns on 250,000 sensors in 40 countries.\n\nWhat you bring\n- 4+ years of embedded software development\n- C and C++ on 32-bit microcontrollers\n- FreeRTOS\n- Embedded Linux with the Yocto Project\n- Git\n- A degree in electrical engineering, computer engineering or similar\n- Good English; German is an advantage\n\nNice to have: Rust, and Python for test scripts.\n\nThe work happens in our Stuttgart lab, with the hardware; remote work is not possible.",

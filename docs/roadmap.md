@@ -281,6 +281,16 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     `all_skills` 0.88, `languages` 0.80, `location` 0.69; every other field 0.90 or better.
     Findings F18-F20 new
   - [ ] v1 vs v2 measures the F4 change (`required` on languages) on its own
+  - [x] `extract_v3` written (not the default yet): the guide's rules for F2, F3, F6, F7, F11, F15,
+    F18 and F19. Examples deliberately not taken from the gold postings
+  - [x] `make compare a=... b=...`: two saved runs scored again against the current labels (no
+    API calls), per field with a verdict (a clear gain only when every run beats every run of the
+    other side), per kind of case, and the cases that changed
+  - [ ] v3 run (person: `make eval args="--prompt-version extract_v3"`), then
+    `make compare` against the baseline; v3 becomes the default only if it wins
+  - Note: v3 was written after looking at the baseline's errors on these same 40 cases, so its
+    gain is an optimistic estimate. A held-out set of new cases would measure it fairly; say so
+    next to the numbers in the README (2.10)
   - [ ] Candidate change for v3: location as place only, without work-mode details or an added country (F2)
   - [ ] Candidate change for v3: "X or Y" alternatives go to nice-to-have (F3), the biggest loss in the first eval
   - [ ] Candidate change for v3: keep reading after text that looks like instructions (F7)
@@ -357,7 +367,7 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F17 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | Latency tail: 2 of 30 extractions took over 25 s (25.1 s, 34.4 s), and 1 of 62 API calls hit the 25 s client timeout and was retried. API Gateway stops waiting at about 30 s. | Phase 3: extraction may need to run asynchronously (or with a tighter budget) behind API Gateway; check before 3.x deploys it. Baseline (2026-11-30, 40 cases x 3): 3 of 240 calls timed out at 25 s and were retried; slowest extractions 38.6 s, 32.9 s and 32.0 s |
 | F18 | Baseline (2026-11-30, 40 cases x 3) | Language levels are not put into English or reduced to the level: "courant", "vloeiend", "Sehr gute Deutschkenntnisse" kept as written (non-English cases: languages F1 0.46), "B2 or above" and "very good written" kept whole, and stated levels dropped ("Good English" became no level, 6 cases). `extract_v2` already says "values in English". | 2.8 `extract_v3` candidate: the level rule from the labelling guide, with examples |
 | F19 | Baseline (2026-11-30, 40 cases x 3) | Rules the guide has and `extract_v2` does not, each 2/3 or 3/3: "Staff" became senior (024), the agency's name was taken as company (034), "No degree required" became an education text (026), a year was guessed for "by Friday, 12 March" (027), seniority inferred from "3 à 5 ans" (013), "up to three years" became 0-3 (039), and the platform was dropped when its services were listed ("Azure: Functions, AKS", 012 3/3; AWS in 004 2/3) | 2.8 `extract_v3` candidate: state those rules in the prompt |
-| F20 | Baseline (2026-11-30, 40 cases x 3) | Two labels the model disagrees with every run, worth a second look: 038 location "Luxembourg" (the model says "Luxembourg City, Luxembourg", which the posting also says) and 035 "Embedded Linux" (labelled Linux). | Person: keep or change the labels before 2.8 compares prompts |
+| F20 | Baseline (2026-11-30, 40 cases x 3) | Two labels the model disagrees with every run, worth a second look: 038 location "Luxembourg" (the model says "Luxembourg City, Luxembourg", which the posting also says) and 035 "Embedded Linux" (labelled Linux). | Decided (2026-11-30): 038 is now "Luxembourg City, Luxembourg" (the most specific place the posting gives, a rule added to the guide); 035 stays Linux ("embedded" is a qualifier, rule 5) |
 
 ## Stretch (only after v1 is deployed)
 
