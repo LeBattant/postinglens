@@ -481,3 +481,32 @@ Template:
 - **Consequences:** a full run (40 cases x 3) costs about $0.30 and a few minutes. Exact match is
   strict: a title written slightly differently counts as wrong, and the errors list shows these
   so a person can tell a wording difference from a real mistake.
+
+## ADR-017: `extract_v3` as the default extraction prompt
+- **Status:** Accepted
+- **Date:** 2026-11-30
+- **Context:** The baseline (`extract_v2`, 40 gold cases x 3 runs) lost most of its points to
+  rules the labelling guide has and the prompt did not: "X or Y" alternatives, place-only
+  locations, generic concepts and qualifiers as skills, language levels, gender markers
+  (findings F2, F3, F6, F11, F15, F18, F19). `extract_v3` adds those rules.
+- **Decision:** `extract_v3` becomes the default. Compared on the same cases and labels
+  (`make compare`), it is better on 9 of 12 fields in every run, with no field clearly worse:
+  `nice_to_have_skills` F1 0.52 → 0.86, `location` 0.72 → 0.97, `required_skills` F1
+  0.77 → 0.90, `languages` F1 0.80 → 0.95, `title` 0.90 → 1.00. 34 cases better, 1 worse.
+- **Alternatives considered:**
+  - *Keep v2, fix in code:* some rules could be post-processing (strip "(m/w/d)", drop
+    "Remote (...)"), but the largest losses (alternatives, generic concepts) need the model to
+    read the sentence; code would only patch the surface.
+  - *One change per prompt version:* attributes each gain exactly, but needs about eight paid
+    runs. The changes touch mostly different fields, so the per-field comparison attributes them
+    well enough.
+- **Consequences:**
+  - About 23% more cost per extraction (the prompt is twice as long; output tokens per call
+    318 → 441) and slower: 14.6 s mean per extraction instead of 8.6 s. That makes the latency
+    limit behind API Gateway (F17) more pressing for Phase 3.
+  - The gain is optimistic: v3 was written after reading v2's errors on these same 40 cases.
+    Its examples are not taken from the gold postings, but a set of new, unseen cases is the
+    fair test, and the README says so next to the numbers.
+  - Not fixed: the fake end of the posting (F7, now 3/3 runs instead of 2/3), which needs a code
+    change rather than a prompt rule; and a new error, human languages listed as skills when
+    the posting offers them as alternatives (F21).
