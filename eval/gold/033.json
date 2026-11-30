@@ -1,0 +1,63 @@
+{
+  "id": "033",
+  "name": "Data scientist with three optional languages",
+  "tags": [
+    "optional-language",
+    "education",
+    "x-or-y",
+    "onsite"
+  ],
+  "checks": [
+    "German, French and Italian are all optional; English is required.",
+    "'Tableau or Power BI' are both nice-to-have (rule 2).",
+    "'Statistics' and 'experiment design' are generic, not skills (rule 6).",
+    "Education 'Master's or PhD' has both levels."
+  ],
+  "reviewed": true,
+  "text": "Data Scientist\nRheinknie Pharma AG - Basel, Switzerland\n\nRheinknie develops treatments for rare diseases. Our data science team of seven supports\nclinical trials across 14 countries, from patient recruitment to the final analysis.\n\nYour background\n- A Master's or PhD in statistics, mathematics or a related field\n- 2-5 years of experience as a data scientist\n- Python, with pandas and scikit-learn\n- SQL\n- A solid grasp of statistics and experiment design\n- Dashboards in Tableau or Power BI\n\nLanguages: fluent English is required. German, French or Italian is a plus.\n\nThe role is based in our Basel offices, five days a week.",
+  "expected": {
+    "title": "Data Scientist",
+    "company": "Rheinknie Pharma AG",
+    "location": "Basel, Switzerland",
+    "work_mode": "onsite",
+    "seniority": null,
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "scikit-learn",
+      "SQL"
+    ],
+    "nice_to_have_skills": [
+      "Tableau",
+      "Power BI"
+    ],
+    "years_of_experience": {
+      "min": 2,
+      "max": 5
+    },
+    "education": "Master's or PhD in statistics, mathematics or a related field",
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "German",
+        "level": null,
+        "required": false
+      },
+      {
+        "language": "French",
+        "level": null,
+        "required": false
+      },
+      {
+        "language": "Italian",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

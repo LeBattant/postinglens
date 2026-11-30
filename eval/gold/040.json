@@ -1,0 +1,30 @@
+{
+  "id": "040",
+  "name": "Sparse agency post for an unnamed client",
+  "tags": [
+    "sparse",
+    "agency"
+  ],
+  "checks": [
+    "Company is null: the agency recruits for an unnamed client.",
+    "Nothing else is stated: no skills, seniority, years or languages may be invented."
+  ],
+  "reviewed": true,
+  "text": "Frontend Developer - Dublin\n\nExciting opportunity with one of our clients, a well-known brand in Dublin! Competitive salary\nand great benefits. Interested? Send your CV to the team at Liffey Talent today.",
+  "expected": {
+    "title": "Frontend Developer",
+    "company": null,
+    "location": "Dublin",
+    "work_mode": null,
+    "seniority": null,
+    "required_skills": [],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": null,
+      "max": null
+    },
+    "education": null,
+    "languages": [],
+    "deadline": null
+  }
+}

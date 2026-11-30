@@ -232,8 +232,12 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     "(preferred)"; only the last day to apply is a deadline; technology from company history is
     not a skill
   - [x] Review batch 3 (person): set `reviewed: true` per case
-  - [ ] Batch 4 (031-040): other roles (QA, mobile, data science, security, embedded), several
-    optional languages, a skill named both required and as a plus (rule 9)
+  - [x] Batch 4 (031-040): other roles (QA, Android, React Native, data science, security,
+    embedded, test, solutions engineering), several optional languages, a skill named both
+    required and as a plus (rule 9, tag `both-lists`), agency postings with no company (tag
+    `agency`), a German working-student posting, "up to three years" (min null), a second sparse
+    case
+  - [ ] Review batch 4 (person): set `reviewed: true` per case
   - [ ] All 40 reviewed
 - [ ] 🔄 **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
   exact match for scalars, precision / recall / F1 for skill lists; writes
