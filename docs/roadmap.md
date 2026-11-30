@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 1 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -393,11 +393,12 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
 
 ## Phase 3: Ship on AWS and frontend (week 3)
 
-- [ ] **3.1 Runtime and Dockerfile**
+- [x] **3.1 Runtime and Dockerfile**
   - [x] ADR-022: Lambda + Mangum behind a Function URL, no API Gateway. Extraction latency
     (F17: slowest 31.8 s, 4 of 120 over 25 s) is too close to API Gateway's 30 s limit; a
     Function URL has none, so extraction stays synchronous and S.4 stays a stretch goal
-  - [ ] Upload limit 4 MB on AWS: a file arrives base64-encoded inside Lambda's 6 MB event
+  - [x] Upload limit 4 MB, locally and on AWS: a file arrives base64-encoded inside Lambda's 6 MB
+    event (about 5.6 MB for 4 MB). The setting cannot be raised past it; a test checks the sum
   - [x] Multi-stage Dockerfile (uv builder → Lambda Python 3.12 base); slim non-root image for
     local use; API added to `docker-compose.yml`
     - `--target lambda` (Mangum handler `app.lambda_handler.handler`) and `--target local`

@@ -5,6 +5,9 @@ from typing import Literal, Self
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# The largest upload that still fits in a Lambda request event once base64-encoded (ADR-022).
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024
+
 
 class Settings(BaseSettings):
     """Application settings, read from environment variables (and `.env` locally)."""
@@ -24,9 +27,11 @@ class Settings(BaseSettings):
     storage_local_dir: Path = Path("var/uploads")
     s3_bucket: str | None = None
 
-    # Uploads larger than this are rejected with 413. API Gateway + Lambda cap request bodies at
-    # about 6 MB anyway, so a larger value would never be reached on AWS.
-    max_upload_bytes: int = 5 * 1024 * 1024
+    # Uploads larger than this are rejected with 413. On AWS a request reaches Lambda as one
+    # event of at most 6 MB, with the file base64-encoded (a third larger): a 4 MB file is about
+    # 5.6 MB, so 4 MB is the most that fits with room for the rest of the request (ADR-022).
+    # The same limit applies locally, so a file accepted in development is accepted on AWS.
+    max_upload_bytes: int = Field(default=MAX_UPLOAD_BYTES, ge=1, le=MAX_UPLOAD_BYTES)
 
     # OpenAI. The key is optional so the API starts (and tests run) without one; endpoints that
     # need the LLM fail with 502 until it is set. SecretStr keeps it out of reprs and logs.
@@ -34,7 +39,7 @@ class Settings(BaseSettings):
     openai_chat_model: str = "gpt-5-mini"
     openai_embedding_model: str = "text-embedding-3-small"
     # Reasoning effort for GPT-5-family models; None sends nothing (for models without it).
-    # "low" keeps latency down: API Gateway cuts requests off at 30 s (see ADR-008).
+    # "low" keeps latency down: an extraction is one synchronous request (ADR-022).
     openai_reasoning_effort: Literal["minimal", "low", "medium", "high"] | None = "low"
     # Per attempt. Attempts include the first try, so 4 = up to 3 retries.
     openai_timeout_seconds: float = 25.0
