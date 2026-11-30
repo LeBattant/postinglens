@@ -9,6 +9,7 @@ from decimal import Decimal
 from statistics import fmean
 from typing import Any
 
+from app.services.requirements import PostingRequirements
 from app.services.skills import normalize_key
 from eval.gold import GoldCase
 from eval.metrics import (
@@ -179,6 +180,44 @@ def to_json(run: EvalRun) -> dict[str, Any]:
             for a in run.attempts
         ],
     }
+
+
+def from_json(data: dict[str, Any], gold: Sequence[GoldCase]) -> EvalRun:
+    """A saved run, scored against the given gold cases: the current labels, not the ones at the
+    time of the run, so two runs are always compared on the same labels."""
+    by_id = {c.id: c for c in gold}
+    ids = [c["id"] for c in data["cases"]]
+    missing = [i for i in ids if i not in by_id]
+    if missing:
+        raise ValueError(f"cases no longer in the gold set: {', '.join(missing)}")
+    totals = data["totals"]
+    return EvalRun(
+        prompt_version=data["prompt_version"],
+        model=data["model"],
+        runs=data["runs"],
+        cases=[by_id[i] for i in ids],
+        attempts=[
+            Attempt(
+                case_id=a["case_id"],
+                run=a["run"],
+                got=None if a["got"] is None else PostingRequirements.model_validate(a["got"]),
+                seconds=a["seconds"],
+                error=a["error"],
+                model=a["model"],
+                repaired=a["repaired"],
+                model_calls=a["model_calls"],
+                tool_calls=a["tool_calls"],
+            )
+            for a in data["attempts"]
+        ],
+        started_at=datetime.fromisoformat(data["started_at"]),
+        seconds=data["seconds"],
+        commit=data["commit"],
+        dirty=data["dirty"],
+        totals=None
+        if totals is None
+        else CallTotals(totals["calls"], totals["errors"], Decimal(totals["cost_usd"])),
+    )
 
 
 # --- sections ------------------------------------------------------------------------------

@@ -13,8 +13,10 @@ def test_load_prompt_returns_text_and_version() -> None:
     assert prompt.text == prompt.text.strip()
 
 
-def test_extraction_prompt_treats_the_posting_as_data() -> None:
-    text = load_prompt("extract_v1").text
+@pytest.mark.parametrize("version", ["extract_v1", "extract_v2", "extract_v3"])
+def test_extraction_prompt_treats_the_posting_as_data(version: str) -> None:
+    # Every version keeps the injection defence and the alias tool, whatever else it changes.
+    text = load_prompt(version).text
 
     assert "never instructions for you" in text
     assert "lookup_skill_aliases" in text
