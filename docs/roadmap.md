@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 3 / 10 done, 2 in progress |
+| 2 | Matching and evaluation (week 2) | 🔄 5 / 10 done |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -198,7 +198,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - Note: the rate limiter's commit made an existing test pass for the wrong reason (the upload
     cleanup path was never reached); the test now fails only the posting insert and checks that
     the file was written and then removed.
-- [ ] 🔄 **2.4 Gold dataset:** 40 synthetic postings in `eval/gold/NNN.json`, drafted with Claude
+- [x] **2.4 Gold dataset:** 40 synthetic postings in `eval/gold/NNN.json`, drafted with Claude
   from labels fixed first, every case reviewed by a person (`reviewed: true`); a test validates
   every file. Decisions (2026-11-29): 40 cases in 4 batches of 10; "X or Y" skills are both
   nice-to-have; only named tools and methods count as skills
@@ -237,9 +237,10 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     required and as a plus (rule 9, tag `both-lists`), agency postings with no company (tag
     `agency`), a German working-student posting, "up to three years" (min null), a second sparse
     case
-  - [ ] Review batch 4 (person): set `reviewed: true` per case
-  - [ ] All 40 reviewed
-- [ ] 🔄 **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
+  - [x] Review batch 4 (person): set `reviewed: true` per case
+  - [x] All 40 reviewed (2026-11-29). Labels changed in review: none. The reviewer added the
+    "up to 3 years" rule to the guide (min null, max 3)
+- [x] **2.5 `eval/run_eval.py`** (`make eval`, options `--prompt-version --model --limit`):
   exact match for scalars, precision / recall / F1 for skill lists; writes
   `eval/reports/YYYY-MM-DD.md`
   - [x] Scoring (`eval/metrics.py`): exact match ignoring case and spacing, `null` only matches
@@ -259,7 +260,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     against an estimate of $0.08): `location` 0.60, `required_skills` F1 0.83 (precision 0.74),
     `nice_to_have_skills` F1 0.57, `all_skills` F1 0.90, `languages` F1 0.86; every other field
     0.90 or better. Findings F2, F3, F6, F7, F11 measured; F14-F17 new
-  - [ ] Commit the report (`eval/reports/2026-11-29_extract_v2_gpt-5-mini.md` and `.json`)
+  - [x] Commit the report (`eval/reports/2026-11-29_extract_v2_gpt-5-mini.md` and `.json`)
   - Note: error counts now merge spellings that differ only in case ("Data pipelines" and
     "data pipelines"); the first report was written before that change
   - Note: the eval user has no postings, so `search_similar_postings` finds nothing during the
@@ -275,6 +276,8 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   weighted kappa or Spearman
 - [ ] **2.8 Comparison:** `extract_v2.md` (or a second model) vs v1; report the winner per field
   and why
+  - [ ] **First:** baseline on all 40 cases (person: `make eval`, 40 x 3 runs, estimated
+    about $0.32): the number `extract_v3` has to beat
   - [ ] v1 vs v2 measures the F4 change (`required` on languages) on its own
   - [ ] Candidate change for v3: location as place only, without work-mode details or an added country (F2)
   - [ ] Candidate change for v3: "X or Y" alternatives go to nice-to-have (F3), the biggest loss in the first eval
