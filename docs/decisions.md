@@ -613,3 +613,26 @@ Template:
   first judge run, the checks alone raised usefulness agreement with Claude from 5% to 20%
   exact (Spearman from undefined to 0.55). The judgement calls (priorities, small unsupported
   claims) still rest on the judge, unchecked by a person.
+
+## ADR-021: The CI eval smoke test replays recorded answers
+- **Status:** Accepted
+- **Date:** 2026-11-30
+- **Context:** The eval should run in CI on every pull request (step 2.9), so that a change to
+  the scoring, the schema, normalization or the runner cannot change the eval's numbers
+  unnoticed. CI has no OpenAI key, and should not need one.
+- **Decision:** a recording (`eval/fixtures/smoke_extract_v3.json`) holds the real answers of a
+  paid run for three gold cases (baseline, prompt injection, French), three runs each, and the
+  scores they got. `make eval-smoke` runs the real eval command with a client that plays those
+  answers back: validation, skill normalization in Postgres, the runner, scoring and the report
+  all run for real. It fails when the replayed scores differ from the recorded ones. A CI job
+  does the same against a Postgres service, and an integration test does it inside the suite.
+  `make eval-smoke-record run=...` re-records from any saved run, for free.
+- **Alternatives considered:**
+  - *A cheap live model in CI* (`gpt-5-nano`): tests the prompt against a real model, but needs a
+    secret in CI, costs money on every push, and its answers vary (F8), so it could not compare
+    exact scores. Could run nightly later.
+  - *Replaying raw API responses* (tool calls included): closer to the wire, but nothing was
+    recorded at that level, and the tool loop is covered by its own unit tests.
+- **Consequences:** free, deterministic and fast (seconds). It does not notice a prompt or model
+  change, only changes in our own code; the paid `make eval` remains the measurement. A schema
+  change makes the recording fail to load, which forces a deliberate re-record.

@@ -3,7 +3,7 @@
 
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from decimal import Decimal
 from statistics import fmean
@@ -48,6 +48,7 @@ class EvalRun:
     commit: str | None = None
     dirty: bool = False
     totals: CallTotals | None = None
+    replayed_from: str | None = None  # a recording (eval/fixtures): no model was called
 
     @property
     def unreviewed(self) -> int:
@@ -116,6 +117,12 @@ def render_markdown(run: EvalRun) -> str:
         + (" with uncommitted changes" if run.dirty else ""),
         "",
     ]
+    if run.replayed_from:
+        lines += [
+            f"> **Replayed from `{run.replayed_from}`:** recorded answers, no model was called. "
+            "A check of the eval pipeline, not a measurement of the model.",
+            "",
+        ]
     if run.unreviewed:
         lines += [
             f"> **Includes {run.unreviewed} unreviewed case(s).** Not for publishing: the labels "
@@ -157,6 +164,7 @@ def to_json(run: EvalRun) -> dict[str, Any]:
         "seconds": round(run.seconds, 1),
         "commit": run.commit,
         "dirty": run.dirty,
+        "replayed_from": run.replayed_from,
         "cases": [{"id": c.id, "reviewed": c.reviewed} for c in run.cases],
         "totals": None
         if run.totals is None
@@ -180,6 +188,15 @@ def to_json(run: EvalRun) -> dict[str, Any]:
             for a in run.attempts
         ],
     }
+
+
+def restrict_run(run: EvalRun, ids: set[str]) -> EvalRun:
+    """The same run with only the given cases."""
+    return replace(
+        run,
+        cases=[c for c in run.cases if c.id in ids],
+        attempts=[a for a in run.attempts if a.case_id in ids],
+    )
 
 
 def from_json(data: dict[str, Any], gold: Sequence[GoldCase]) -> EvalRun:
@@ -217,6 +234,7 @@ def from_json(data: dict[str, Any], gold: Sequence[GoldCase]) -> EvalRun:
         totals=None
         if totals is None
         else CallTotals(totals["calls"], totals["errors"], Decimal(totals["cost_usd"])),
+        replayed_from=data.get("replayed_from"),  # absent in reports from before 2.9
     )
 
 

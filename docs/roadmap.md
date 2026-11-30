@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 8 / 10 done |
+| 2 | Matching and evaluation (week 2) | 🔄 8 / 10 done, 2.9 in review |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -370,8 +370,16 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
       (F18), alternatives in the task description (037), and the X-or-Y side effect of ADR-018
     - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure: "strong
       fit" below 80 (4 of 20), field names (3 of 20), unranked lists of gaps
-- [ ] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
+- [ ] 🔄 **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
+  - [x] Recording `eval/fixtures/smoke_extract_v3.json`: real `extract_v3` answers for 001
+    (baseline), 008 (injection) and 013 (French), 3 runs each, from the run after the F7 fix,
+    with the scores they got (not all 1.0, so scoring is exercised)
+  - [x] `make eval-smoke`: the real eval command with `--replay`; fails, naming each field, when
+    the replayed scores differ (checked by breaking the F1 formula on purpose: exit 1)
+  - [x] CI job `eval-smoke` (Postgres service, migrate, seed, replay) and an integration test
+  - [x] `make eval-smoke-record run=...` re-records from a saved run, no API calls
+  - [x] ADR-021: replay instead of a live model in CI
 - [ ] **2.10 First results table** in the README
   - Must say: `extract_v3` was tuned on the same 40 cases it is scored on (2.8), and the judge
     is checked against a second model and by code, not by a person (ADR-020)

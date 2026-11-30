@@ -18,6 +18,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from collections.abc import Callable, Sequence
@@ -40,7 +41,8 @@ from app.llm.tools import ToolContext
 from app.llm.types import Usage
 from app.services.extraction import DEFAULT_PROMPT, ExtractionResult, extract_requirements
 from eval.gold import GoldCase, load_gold
-from eval.report import CallTotals, EvalRun, render_markdown, summary, to_json
+from eval.replay import Recording, ReplayLLMClient, differences, field_means
+from eval.report import CallTotals, EvalRun, Scores, render_markdown, summary, to_json
 from eval.runner import Attempt, Extract, run_attempts
 from scripts._checks import require_database, require_skill_aliases
 
@@ -76,7 +78,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--workers", type=_positive, default=4, help="extractions in parallel")
     parser.add_argument("--yes", action="store_true", help="do not ask before spending")
-    parser.add_argument("--out", type=Path, default=REPORTS_DIR, help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--replay",
+        type=Path,
+        help="replay a recording (eval/fixtures) instead of calling the model; fails if the "
+        "scores differ from the recorded ones",
+    )
+    parser.add_argument("--out", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.workers > MAX_WORKERS:
         parser.error(f"--workers: at most {MAX_WORKERS}")
@@ -217,9 +225,20 @@ def main(argv: Sequence[str] | None = None) -> None:
         sys.exit(str(exc))
     if not cases:
         sys.exit("No cases selected. Unreviewed cases need --include-unreviewed.")
+    recording = None
+    if args.replay:
+        recording = Recording.model_validate_json(args.replay.read_text(encoding="utf-8"))
+        gold = {c.id: c for c in load_gold()}
+        unknown = sorted(set(recording.answers) - set(gold))
+        if unknown:
+            sys.exit(f"The recording has cases that are not in the gold set: {', '.join(unknown)}")
+        cases = [gold[case_id] for case_id in recording.answers]
 
     require_database()  # before any API call
     require_skill_aliases()  # without them skill names are not canonical and scores drop
+    if recording is not None:
+        _replay(args, recording, cases)
+        return
     settings = get_settings()
     update: dict[str, object] = {}
     if args.model:
@@ -251,7 +270,62 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     if not (args.yes or confirm("Call the API?")):
         sys.exit("Cancelled. Nothing was sent.")
+    run = execute(
+        cases,
+        args.runs,
+        llm,
+        prompt.version,
+        model,
+        workers=args.workers,
+        out=args.out or REPORTS_DIR,
+    )
+    totals = run.totals or CallTotals(0, 0, Decimal(0))
+    print(f"\n{summary(run)}\nCost: ${totals.cost_usd:.4f} ({totals.calls} API calls)")
 
+
+def _replay(args: argparse.Namespace, recording: Recording, cases: list[GoldCase]) -> None:
+    """The CI smoke test: the recorded answers through the real pipeline, no model, no cost.
+    One worker, so each run of a case gets that run's recorded answer."""
+    print(
+        f"Replaying {args.replay} ({len(cases)} cases x {recording.runs} runs of "
+        f"{recording.prompt_version} on {recording.model}): no model is called"
+    )
+    out = args.out or Path(tempfile.mkdtemp(prefix="eval-replay-"))
+    run = execute(
+        cases,
+        recording.runs,
+        ReplayLLMClient(recording, cases),
+        recording.prompt_version,
+        recording.model,
+        workers=1,
+        out=out,
+        replayed_from=args.replay.as_posix(),
+    )
+    print(f"\n{summary(run)}")
+    diffs = differences(recording.expected, field_means(Scores(run)))
+    if diffs:
+        sys.exit(
+            "The replayed scores differ from the recorded ones:\n  "
+            + "\n  ".join(diffs)
+            + "\nA code change changed what the eval measures. If that is intended, re-record "
+            "with `make eval-smoke-record` and say why in the commit."
+        )
+    print("Replay matches the recording.")
+
+
+def execute(
+    cases: Sequence[GoldCase],
+    runs: int,
+    llm: LLMClient,
+    prompt_version: str,
+    model: str,
+    *,
+    workers: int,
+    out: Path,
+    replayed_from: str | None = None,
+) -> EvalRun:
+    """Run, score and write the report. Shared by real runs and replays."""
+    extractions = len(cases) * runs
     sessions = get_sessionmaker()
     with sessions() as db:
         user_id = get_eval_user(db)
@@ -271,18 +345,18 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     attempts = run_attempts(
         cases,
-        args.runs,
-        make_extractor(sessions, llm, user_id, prompt.version),
-        workers=args.workers,
+        runs,
+        make_extractor(sessions, llm, user_id, prompt_version),
+        workers=workers,
         on_done=progress,
     )
     with sessions() as db:
         totals = call_totals(db, user_id, since)
     commit, dirty = git_state()
     run = EvalRun(
-        prompt_version=prompt.version,
+        prompt_version=prompt_version,
         model=model,
-        runs=args.runs,
+        runs=runs,
         cases=cases,
         attempts=attempts,
         started_at=started_at,
@@ -290,15 +364,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         commit=commit,
         dirty=dirty,
         totals=totals,
+        replayed_from=replayed_from,
     )
-    args.out.mkdir(parents=True, exist_ok=True)
-    md_path, json_path = report_paths(args.out, started_at, prompt.version, model)
+    out.mkdir(parents=True, exist_ok=True)
+    md_path, json_path = report_paths(out, started_at, prompt_version, model)
     md_path.write_text(render_markdown(run), encoding="utf-8")
     json_path.write_text(
         json.dumps(to_json(run), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(f"\n{summary(run)}\nCost: ${totals.cost_usd:.4f} ({totals.calls} API calls)")
     print(f"Report: {md_path}\nAnswers: {json_path}")
+    return run
 
 
 def _extract_prompt(version: str) -> str:

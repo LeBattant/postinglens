@@ -14,23 +14,14 @@ import argparse
 import json
 import re
 from collections.abc import Sequence
-from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 from eval.gold import load_gold
 from eval.metrics import CaseScore, Spread, accuracy, micro_prf
-from eval.report import EvalRun, Scores, from_json
+from eval.report import EvalRun, Scores, from_json, restrict_run
 
 REPORTS_DIR = Path(__file__).resolve().parent / "reports"
-
-
-def restrict(run: EvalRun, ids: set[str]) -> EvalRun:
-    return replace(
-        run,
-        cases=[c for c in run.cases if c.id in ids],
-        attempts=[a for a in run.attempts if a.case_id in ids],
-    )
 
 
 def verdict(a: Spread, b: Spread) -> str:
@@ -52,7 +43,7 @@ def label(run: EvalRun) -> str:
 def compare_markdown(a: EvalRun, b: EvalRun) -> str:
     common = {c.id for c in a.cases} & {c.id for c in b.cases}
     only = sorted(({c.id for c in a.cases} | {c.id for c in b.cases}) - common)
-    a, b = restrict(a, common), restrict(b, common)
+    a, b = restrict_run(a, common), restrict_run(b, common)
     sa, sb = Scores(a), Scores(b)
     lines = [
         f"# Comparison: `{a.prompt_version}` vs `{b.prompt_version}`",
