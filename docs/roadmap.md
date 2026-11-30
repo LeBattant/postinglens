@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 8 / 10 done, 2.9 in review |
+| 2 | Matching and evaluation (week 2) | 🔄 9 / 10 done, 2.10 in review |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -370,7 +370,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
       (F18), alternatives in the task description (037), and the X-or-Y side effect of ADR-018
     - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure: "strong
       fit" below 80 (4 of 20), field names (3 of 20), unranked lists of gaps
-- [ ] 🔄 **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
+- [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
   - [x] Recording `eval/fixtures/smoke_extract_v3.json`: real `extract_v3` answers for 001
     (baseline), 008 (injection) and 013 (French), 3 runs each, from the run after the F7 fix,
@@ -380,9 +380,16 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] CI job `eval-smoke` (Postgres service, migrate, seed, replay) and an integration test
   - [x] `make eval-smoke-record run=...` re-records from a saved run, no API calls
   - [x] ADR-021: replay instead of a live model in CI
-- [ ] **2.10 First results table** in the README
-  - Must say: `extract_v3` was tuned on the same 40 cases it is scored on (2.8), and the judge
-    is checked against a second model and by code, not by a person (ADR-020)
+- [ ] 🔄 **2.10 First results table** in the README
+  - [x] Extraction table (v2 vs v3, 40 cases x 3 runs, current labels), cost and latency, the
+    prompt-injection result; judge grades, the problems found, and the judge's agreement with a
+    second model; how the numbers were made; how to reproduce; run locally; main decisions
+  - [x] Says that `extract_v3` was tuned on the same 40 cases it is scored on, and that the judge
+    is checked by code and against a second model, not by a person (ADR-020)
+  - [x] Comparison re-run on the current labels after the 015 change and the F7 fix:
+    `eval/reports/2026-11-30_compare_extract_v2_vs_extract_v3_after_F7.md` (clear gain on 10 of
+    12 fields)
+  - Left for Phase 3: live demo link, architecture diagram, `docker compose up` quickstart
 
 ## Phase 3: Ship on AWS and frontend (week 3)
 
