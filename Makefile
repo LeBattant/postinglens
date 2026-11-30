@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -32,6 +32,7 @@ help:
 	@echo "match-demo  the whole flow live: extract, structure CV, match and explain (< 1 cent)"
 	@echo "eval       score extraction against eval/gold; asks before spending: make eval args=\"--runs 1\""
 	@echo "compare    compare two eval runs from their .json, no API calls: make compare a=... b=..."
+	@echo "judge      explain the judge set's matches and grade them; asks before spending"
 
 install:
 	uv sync
@@ -115,3 +116,7 @@ eval:
 # Free: re-scores two saved runs against the current gold labels.
 compare:
 	uv run python -m eval.compare $(a) $(b)
+
+# Real API calls (explainer and judge): prints the estimated cost and asks first.
+judge:
+	uv run python -m eval.run_judge $(args)

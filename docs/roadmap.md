@@ -265,11 +265,26 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     "data pipelines"); the first report was written before that change
   - Note: the eval user has no postings, so `search_similar_postings` finds nothing during the
     eval; scores depend only on the prompt and the model.
-- [ ] **2.6 LLM-as-judge:** `prompts/judge_v1.md` with 1–5 rubrics for faithfulness and
+- [ ] 🔄 **2.6 LLM-as-judge:** `prompts/judge_v1.md` with 1–5 rubrics for faithfulness and
   usefulness, structured output, ideally a different model from the explainer
-  - [ ] The rubrics must catch F13's failures: internal field names, scoring artifacts stated as
+  - [x] Rubrics with anchors for every grade, reasons written before the grade, and seven named
+    problems (`eval/judge.py`); structured output, no tools: everything is in the message
+  - [x] The rubrics catch F13's failures: internal field names, scoring artifacts stated as
     facts, listing everything instead of what matters, a verdict word ("strong") that the score
-    does not support
+    does not support (a test checks the prompt names each)
+  - [x] Judge on `gpt-5.1` by default (`--judge-model`), the explainer on `gpt-5-mini`: a larger,
+    different model; price checked 2026-11-30
+  - [x] Judge set (`eval/judge_data`): 20 pairs of a gold posting and one of 4 synthetic
+    profiles, overall 43 to 100, with a skill matched via another, dimensions not compared and a
+    junior scored 89 for a senior role. Scores come from the gold labels, so extraction errors
+    do not count against the explainer
+  - [x] `make judge` (explain and judge, about $0.34) and `make judge args="--from ..."` (re-judge
+    saved explanations, about $0.30): grades, problems, and every explanation with the judge's
+    reasons, plus JSON for 2.7
+  - [x] ADR-019: the judge
+  - [ ] First judge run (person: `make judge`)
+  - Note: `explain_match` is now separate from `create_match`, so the eval explains without
+    storing matches
 - [ ] **2.7 Judge calibration:** hand-grade 15–20 explanations (the first `make match-demo`
   explanation, F13, is a ready example of a low usefulness grade)
   (`eval/calibration/human_grades.json`); report exact agreement, agreement within 1 point,

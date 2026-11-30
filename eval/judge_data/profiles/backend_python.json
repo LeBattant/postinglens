@@ -1,0 +1,100 @@
+{
+  "summary": "Backend engineer with eight years of Python, mostly APIs and data-heavy services.",
+  "skills": [
+    "Python",
+    "FastAPI",
+    "Django",
+    "PostgreSQL",
+    "Redis",
+    "Docker",
+    "Kubernetes",
+    "AWS Lambda",
+    "Amazon S3",
+    "GitHub Actions",
+    "Terraform",
+    "REST APIs",
+    "Git",
+    "pytest"
+  ],
+  "experience": [
+    {
+      "title": "Senior Backend Engineer",
+      "company": "Ostwind Mobility",
+      "start": "2022-03",
+      "end": null,
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Kubernetes",
+        "AWS Lambda",
+        "Amazon S3",
+        "Terraform"
+      ],
+      "summary": "Built and ran the booking API (2 million requests a day); moved nightly batch jobs to AWS Lambda."
+    },
+    {
+      "title": "Backend Developer",
+      "company": "Lindgren Software",
+      "start": "2020-09",
+      "end": "2022-02",
+      "skills": [
+        "Python",
+        "Django",
+        "PostgreSQL",
+        "Docker",
+        "GitHub Actions"
+      ],
+      "summary": "Developed a Django platform for insurance brokers and set up its CI pipelines."
+    },
+    {
+      "title": "Junior Developer",
+      "company": "Kiel Data Services",
+      "start": "2018-10",
+      "end": "2020-08",
+      "skills": [
+        "Python",
+        "Django",
+        "Git"
+      ],
+      "summary": "Maintained internal reporting tools."
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc",
+      "field_of_study": "Computer Science",
+      "institution": "Universität Hamburg",
+      "year": 2018
+    }
+  ],
+  "languages": [
+    {
+      "language": "German",
+      "level": "native"
+    },
+    {
+      "language": "English",
+      "level": "C1"
+    }
+  ],
+  "preferences": {
+    "work_modes": [
+      "hybrid",
+      "remote"
+    ],
+    "locations": [
+      "Berlin",
+      "Hamburg"
+    ],
+    "titles": [
+      "Backend Engineer",
+      "Senior Backend Engineer"
+    ],
+    "seniority": [
+      "senior"
+    ]
+  }
+}

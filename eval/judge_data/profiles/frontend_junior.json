@@ -1,0 +1,77 @@
+{
+  "summary": "Frontend developer with about two years of React and TypeScript.",
+  "skills": [
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Next.js",
+    "HTML",
+    "CSS",
+    "Tailwind CSS",
+    "Jest",
+    "Git"
+  ],
+  "experience": [
+    {
+      "title": "Frontend Developer",
+      "company": "Studio Lumen",
+      "start": "2025-04",
+      "end": null,
+      "skills": [
+        "React",
+        "TypeScript",
+        "Next.js",
+        "Tailwind CSS",
+        "Jest"
+      ],
+      "summary": "Built marketing sites and a customer portal for small businesses."
+    },
+    {
+      "title": "Web Development Intern",
+      "company": "Pixelhafen",
+      "start": "2024-09",
+      "end": "2025-03",
+      "skills": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "summary": "Built landing pages and fixed layout bugs."
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc",
+      "field_of_study": "Media Informatics",
+      "institution": "Hochschule Darmstadt",
+      "year": 2024
+    }
+  ],
+  "languages": [
+    {
+      "language": "Spanish",
+      "level": "native"
+    },
+    {
+      "language": "English",
+      "level": "fluent"
+    }
+  ],
+  "preferences": {
+    "work_modes": [
+      "remote",
+      "hybrid"
+    ],
+    "locations": [
+      "Europe"
+    ],
+    "titles": [
+      "Frontend Developer"
+    ],
+    "seniority": [
+      "junior",
+      "mid"
+    ]
+  }
+}

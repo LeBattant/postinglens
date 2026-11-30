@@ -1,0 +1,82 @@
+{
+  "summary": "Java engineer with ten years on payment and logistics backends.",
+  "skills": [
+    "Java",
+    "Spring Boot",
+    "Kotlin",
+    "Kafka",
+    "PostgreSQL",
+    "Docker",
+    "Kubernetes",
+    "Microservices",
+    "REST APIs",
+    "Git",
+    "Jenkins"
+  ],
+  "experience": [
+    {
+      "title": "Senior Software Engineer",
+      "company": "Brenner Payments",
+      "start": "2019-05",
+      "end": null,
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Kotlin",
+        "Kafka",
+        "PostgreSQL",
+        "Kubernetes",
+        "Microservices"
+      ],
+      "summary": "Led the move of the card-payment monolith to microservices on Kubernetes."
+    },
+    {
+      "title": "Software Engineer",
+      "company": "Isar Logistics",
+      "start": "2016-08",
+      "end": "2019-04",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Jenkins",
+        "Docker"
+      ],
+      "summary": "Built the shipment-tracking backend."
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc",
+      "field_of_study": "Computer Science",
+      "institution": "Technische Universität München",
+      "year": 2016
+    }
+  ],
+  "languages": [
+    {
+      "language": "German",
+      "level": "native"
+    },
+    {
+      "language": "English",
+      "level": "C1"
+    }
+  ],
+  "preferences": {
+    "work_modes": [
+      "onsite",
+      "hybrid"
+    ],
+    "locations": [
+      "Munich"
+    ],
+    "titles": [
+      "Senior Software Engineer",
+      "Backend Engineer"
+    ],
+    "seniority": [
+      "senior",
+      "lead"
+    ]
+  }
+}

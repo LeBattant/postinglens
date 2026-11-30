@@ -1,0 +1,85 @@
+{
+  "summary": "Data engineer with six years of Python and SQL, on Snowflake and Google Cloud.",
+  "skills": [
+    "Python",
+    "SQL",
+    "Airflow",
+    "dbt",
+    "Snowflake",
+    "Apache Spark",
+    "Google Cloud",
+    "BigQuery",
+    "Docker",
+    "Git",
+    "Pandas"
+  ],
+  "experience": [
+    {
+      "title": "Data Engineer",
+      "company": "Noordzee Retail",
+      "start": "2023-01",
+      "end": null,
+      "skills": [
+        "Python",
+        "SQL",
+        "Airflow",
+        "dbt",
+        "Snowflake"
+      ],
+      "summary": "Owns the pipelines behind the sales forecasts of 300 shops."
+    },
+    {
+      "title": "Data Analyst, then Data Engineer",
+      "company": "Polder Analytics",
+      "start": "2020-06",
+      "end": "2022-12",
+      "skills": [
+        "Python",
+        "SQL",
+        "Google Cloud",
+        "BigQuery",
+        "Apache Spark",
+        "Pandas"
+      ],
+      "summary": "Moved reporting from spreadsheets to BigQuery, then built Spark jobs for client data."
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc",
+      "field_of_study": "Data Science",
+      "institution": "University of Amsterdam",
+      "year": 2020
+    }
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "level": "fluent"
+    },
+    {
+      "language": "Dutch",
+      "level": "B2"
+    },
+    {
+      "language": "German",
+      "level": "A2"
+    }
+  ],
+  "preferences": {
+    "work_modes": [
+      "hybrid"
+    ],
+    "locations": [
+      "Amsterdam",
+      "Utrecht",
+      "Rotterdam"
+    ],
+    "titles": [
+      "Data Engineer"
+    ],
+    "seniority": [
+      "mid"
+    ]
+  }
+}

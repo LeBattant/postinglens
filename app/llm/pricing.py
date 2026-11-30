@@ -29,6 +29,8 @@ PRICES: dict[str, Price] = {
     "gpt-5-mini": Price(
         input=Decimal("0.25"), output=Decimal("2.00"), cached_input=Decimal("0.025")
     ),
+    # The judge's default (eval/run_judge.py). Checked 2026-11-30.
+    "gpt-5.1": Price(input=Decimal("1.25"), output=Decimal("10.00"), cached_input=Decimal("0.125")),
     "gpt-5-nano": Price(
         input=Decimal("0.05"), output=Decimal("0.40"), cached_input=Decimal("0.005")
     ),
