@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 1 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 2 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -406,11 +406,20 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     - Compose profile `api`: a one-off `migrate` service, then the API (`make api`); `make up`
       and `make dev` unchanged
     - CI job `images`: builds both, invokes the Lambda image with a Function URL event
-- [ ] **3.2 Networking decision** (ADR): RDS private (Lambda in VPC, NAT ~$32/month,
+- [x] **3.2 Networking decision** (ADR): RDS private (Lambda in VPC, NAT ~$32/month,
   VPC endpoints) vs RDS public locked down by security group + SSL
+  - ADR-023: RDS public, Lambda outside a VPC. The NAT gateway alone is over the whole budget,
+    and the security group cannot single out a Lambda without a VPC, so the controls are
+    verified TLS and a random password for a non-superuser app role. Demo data only: real users'
+    CVs mean private subnets first (NAT instance or IPv6 egress)
 - [ ] **3.3 AWS resources**, every step and the teardown written in `infra/README.md`
   - [ ] ECR repository
-  - [ ] RDS Postgres `db.t4g.micro` with the `vector` extension
+  - [ ] RDS Postgres `db.t4g.micro` with the `vector` extension; public, TLS required, deletion
+    protection, minor version upgrades, Postgres log to CloudWatch (ADR-023)
+  - [ ] App role `postinglens_app` (not `rds_superuser`), created before the first migration.
+    The master user runs `CREATE EXTENSION vector` first: the initial migration does it with
+    `IF NOT EXISTS`, and the app role may not be allowed to create extensions
+  - [ ] RDS CA bundle in the Lambda image; `sslmode=verify-full` in the AWS `DATABASE_URL`
   - [ ] Uploads bucket with public access blocked
   - [ ] Secrets Manager: OpenAI key, database URL
   - [ ] Least-privilege Lambda role (its bucket, its secrets, its logs)
