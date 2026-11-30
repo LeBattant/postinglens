@@ -16,7 +16,13 @@ from app.services.matching import score_match
 from app.services.seed import alias_rows
 from app.services.skills import normalize_key
 from eval.gold import load_gold
-from eval.judge import JudgeVerdict, Problem, judge_explanation, judge_message
+from eval.judge import (
+    DEFAULT_JUDGE_PROMPT,
+    JudgeVerdict,
+    Problem,
+    judge_explanation,
+    judge_message,
+)
 from eval.judge_report import (
     JudgedItem,
     JudgeRun,
@@ -126,8 +132,8 @@ def test_judge_explanation_sends_no_tools_and_removes_duplicate_problems() -> No
     (request,) = llm.chat_requests
     assert request.tools == []
     assert request.meta.purpose == LLMCallPurpose.JUDGE
-    assert request.meta.prompt_version == "judge_v1"
-    assert request.messages[0].content == load_prompt("judge_v1").text
+    assert request.meta.prompt_version == DEFAULT_JUDGE_PROMPT
+    assert request.messages[0].content == load_prompt(DEFAULT_JUDGE_PROMPT).text
     assert request.output is not None and request.output.name == "judge_verdict"
     assert result.verdict.problems == [Problem.INTERNAL_TERMS]
 
@@ -222,7 +228,7 @@ def test_defaults() -> None:
 
     assert (args.judge_model, args.judge_prompt, args.explain_prompt) == (
         "gpt-5.1",
-        "judge_v1",
+        "judge_v2",
         "explain_v1",
     )
 
@@ -241,6 +247,11 @@ def test_judge_v2_is_stricter_on_usefulness() -> None:
     assert "5 is for an explanation you could not improve" in text
     assert "without any ranking is at most a 3" in text
     assert "recognisable by an underscore" in text
+    # It still covers all four F13 failures.
+    assert "years_of_experience" in text
+    assert "score null was not compared" in text
+    assert "without saying which matter most" in text
+    assert "at least 80 and no missing required skill" in text
 
 
 def test_the_report_shows_where_a_check_in_code_lowered_a_grade() -> None:

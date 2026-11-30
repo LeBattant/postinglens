@@ -22,7 +22,9 @@ from app.services.candidate_profile import CandidateProfile
 from app.services.matching import MatchScores
 from app.services.requirements import PostingRequirements
 
-DEFAULT_JUDGE_PROMPT = "judge_v1"
+# judge_v2 replaced v1 on 2026-11-30: usefulness no longer constant, agreement with the
+# second model up (ADR-020, eval/reports/*_calibration_*_judge_v2_*).
+DEFAULT_JUDGE_PROMPT = "judge_v2"
 INVALID_DETAIL = "The judge did not return a valid verdict."
 
 

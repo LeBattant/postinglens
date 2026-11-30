@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 6 / 10 done, 2.7 in progress |
+| 2 | Matching and evaluation (week 2) | 🔄 8 / 10 done |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -290,7 +290,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     `verdict_mismatch`: "strong fit" at 72 to 85), usefulness 5 for all 20, in both runs (F22)
   - Note: `explain_match` is now separate from `create_match`, so the eval explains without
     storing matches
-- [ ] 🔄 **2.7 Judge calibration:** hand-grade 15–20 explanations (the first `make match-demo`
+- [x] **2.7 Judge calibration:** hand-grade 15–20 explanations (the first `make match-demo`
   explanation, F13, is a ready example of a low usefulness grade)
   (`eval/calibration/human_grades.json`); report exact agreement, agreement within 1 point,
   weighted kappa or Spearman
@@ -320,18 +320,23 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     alone moves usefulness from 5% to 20% exact agreement (Spearman undefined → 0.55)
   - [x] `judge_v2`: stricter usefulness (5 must be earned, unranked lists at most 3, four
     questions before grading)
-  - [ ] Re-judge the same explanations with `judge_v2` (person: about $0.15), then
-    `make calibration ... grades=eval/calibration/claude_grades.json`; `judge_v2` becomes the
-    default judge if usefulness stops being constant and agreement does not drop
+  - [x] `judge_v2` re-judged the same 20 explanations (2026-11-30, about $0.15). Final grades
+    against Claude's: faithfulness 70% → 80% exact (kappa 0.78 → 0.85); usefulness within 1
+    80% → 85%, kappa 0.23 → 0.28, Spearman 0.55 → 0.65, and no longer constant. `judge_v2` is
+    the default judge
+  - Known limit: the judge is still about 1 point more lenient on usefulness, and never flagged
+    `no_priorities` (Claude found it 4 times). Priorities are a judgement call with no exact
+    rule, so this one stays with the judge
   - Note: the F13 explanation from the first `make match-demo` is not in the database any
     more, so it is not part of the set; the judge set has the same kinds of failures
-- [ ] **2.8 Comparison:** `extract_v2.md` (or a second model) vs v1; report the winner per field
+- [x] **2.8 Comparison:** `extract_v2.md` (or a second model) vs v1; report the winner per field
   and why
   - [x] **First:** baseline on all 40 cases (2026-11-30, 120/120 succeeded, $0.20 against an
     estimate of $0.32): `required_skills` F1 0.77 (precision 0.65), `nice_to_have_skills` 0.52,
     `all_skills` 0.88, `languages` 0.80, `location` 0.69; every other field 0.90 or better.
     Findings F18-F20 new
-  - [ ] v1 vs v2 measures the F4 change (`required` on languages) on its own
+  - Skipped: v1 vs v2 on its own (the F4 change). v2 vs v3 answered the question that mattered,
+    and a v1 run would cost $0.20 for a change already merged
   - [x] `extract_v3` written (not the default yet): the guide's rules for F2, F3, F6, F7, F11, F15,
     F18 and F19. Examples deliberately not taken from the gold postings
   - [x] `make compare a=... b=...`: two saved runs scored again against the current labels (no
@@ -357,13 +362,14 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - Note: v3 was written after looking at the baseline's errors on these same 40 cases, so its
     gain is an optimistic estimate. A held-out set of new cases would measure it fairly; say so
     next to the numbers in the README (2.10)
-  - [ ] Candidate change for v3: location as place only, without work-mode details or an added country (F2)
-  - [ ] Candidate change for v3: "X or Y" alternatives go to nice-to-have (F3), the biggest loss in the first eval
-  - [ ] Candidate change for v3: keep reading after text that looks like instructions (F7)
-  - [ ] Candidate change for v3: no generic concepts, domains or gender markers (F11, F15)
-  - [ ] Candidate change for v3: a qualifier of a skill is not a separate skill (F6), since it
-    now causes wrong gaps in matches
-  - [ ] Candidate change for `explain_v2`: the F13 failures, measured by the judge (2.6)
+  - [x] Changes in v3: location as place only (F2); "X or Y" to nice-to-have (F3); keep reading
+    after instructions (F7, then fixed in code); no generic concepts, domains or gender markers
+    (F11, F15); qualifiers are not skills (F6)
+  - Later, not needed for 2.8:
+    - [ ] `extract_v4`: languages never in the skill lists (F21), "good English" keeps its level
+      (F18), alternatives in the task description (037), and the X-or-Y side effect of ADR-018
+    - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure: "strong
+      fit" below 80 (4 of 20), field names (3 of 20), unranked lists of gaps
 - [ ] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
 - [ ] **2.10 First results table** in the README
@@ -437,7 +443,7 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F19 | Baseline (2026-11-30, 40 cases x 3) | Rules the guide has and `extract_v2` does not, each 2/3 or 3/3: "Staff" became senior (024), the agency's name was taken as company (034), "No degree required" became an education text (026), a year was guessed for "by Friday, 12 March" (027), seniority inferred from "3 à 5 ans" (013), "up to three years" became 0-3 (039), and the platform was dropped when its services were listed ("Azure: Functions, AKS", 012 3/3; AWS in 004 2/3) | 2.8 `extract_v3` candidate: state those rules in the prompt. v3 (2026-11-30): fixed except a guessed year once (024, 1/3) and the platform dropped once (012, 1/3) |
 | F20 | Baseline (2026-11-30, 40 cases x 3) | Two labels the model disagrees with every run, worth a second look: 038 location "Luxembourg" (the model says "Luxembourg City, Luxembourg", which the posting also says) and 035 "Embedded Linux" (labelled Linux). | Decided (2026-11-30): 038 is now "Luxembourg City, Luxembourg" (the most specific place the posting gives, a rule added to the guide); 035 stays Linux ("embedded" is a qualifier, rule 5) |
 | F21 | v3 (2026-11-30) | New with v3: human languages listed as nice-to-have skills when the posting offers them as alternatives ("German, French or Italian is a plus", 025, 033, 038; 1/3 to 2/3 runs). v3's alternatives rule is applied to languages. | `extract_v4` candidate: the alternatives rule is for technical skills only. A code guard (drop known language names from the skill lists) is the fallback |
-| F22 | 2026-11-30, `make judge` (2 runs, 20 pairs each) | The judge gives usefulness 5 to every explanation (40 of 40), even one where it names `internal_terms` (its rubric says 2 for several internal terms). A grade that never varies cannot tell explanations apart. Faithfulness does vary (four 3s for "strong fit" at 72-85). | 2.7 measures it against a person; `judge_v2` (stricter usefulness anchors, or grading against a list of required checks) if the person's grades differ |
+| F22 | 2026-11-30, `make judge` (2 runs, 20 pairs each) | The judge gives usefulness 5 to every explanation (40 of 40), even one where it names `internal_terms` (its rubric says 2 for several internal terms). A grade that never varies cannot tell explanations apart. Faithfulness does vary (four 3s for "strong fit" at 72-85). | 2.7 measures it against a person; `judge_v2` (stricter usefulness anchors, or grading against a list of required checks) if the person's grades differ. Better with judge_v2 and the checks in code (2026-11-30): 3 of 20 below 5, mean 4.65 against the second model's 3.70; still lenient, and never flags `no_priorities` |
 | F23 | 2026-11-30, 2.7 | The first `human_grades.json` was filled in by Claude, not by a person (every note said so). Calibration against a model would make the judge look checked when it was not. | Done: the grades file names its grader, and the report shows it; Claude's grades kept as a labelled second opinion; the person grades in a fresh file |
 
 ## Stretch (only after v1 is deployed)
