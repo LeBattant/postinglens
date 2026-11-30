@@ -1,0 +1,41 @@
+{
+  "id": "026",
+  "name": "Junior role that requires no degree, rolling applications",
+  "tags": [
+    "education",
+    "seniority-word",
+    "hybrid",
+    "deadline"
+  ],
+  "checks": [
+    "'We do not require a degree': education null (labelling guide).",
+    "'Junior' in the title; years 'first experience (0-2 years)' is 0-2.",
+    "'Tailwind' is written as its canonical name, Tailwind CSS.",
+    "'Rolling basis': deadline null."
+  ],
+  "reviewed": true,
+  "text": "Junior Web Developer\nStudio Ondergrond - Ghent, Belgium\n\nStudio Ondergrond is a team of eleven building websites for museums and theatres in Flanders.\n\nWhat you need\n- First experience (0-2 years) building websites, at work or on your own\n- HTML, CSS and JavaScript\n- Vue.js\n- Tailwind is a bonus\n\nWe do not require a degree: show us what you have built. You work three days a week in our Ghent\nstudio and two from home. We review applications on a rolling basis.",
+  "expected": {
+    "title": "Junior Web Developer",
+    "company": "Studio Ondergrond",
+    "location": "Ghent, Belgium",
+    "work_mode": "hybrid",
+    "seniority": "junior",
+    "required_skills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Vue.js"
+    ],
+    "nice_to_have_skills": [
+      "Tailwind CSS"
+    ],
+    "years_of_experience": {
+      "min": 0,
+      "max": 2
+    },
+    "education": null,
+    "languages": [],
+    "deadline": null
+  }
+}

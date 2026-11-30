@@ -1,0 +1,52 @@
+{
+  "id": "025",
+  "name": "Internship for students, with 'Python or Java'",
+  "tags": [
+    "seniority-word",
+    "education",
+    "onsite",
+    "deadline",
+    "x-or-y"
+  ],
+  "checks": [
+    "An internship is seniority intern.",
+    "Education 'enrolled in a Bachelor's or Master's programme': both levels.",
+    "No years of experience asked for: min and max null.",
+    "'Python or Java' are both nice-to-have (rule 2); Git is required.",
+    "The internship dates are not the deadline; the deadline is 2027-02-28."
+  ],
+  "reviewed": true,
+  "text": "Software Engineering Intern\nFeldmark Insurance AG - Zurich, Switzerland\n\nSpend twelve weeks, from June to August 2027, building real features with one of our product\nteams. Last year's interns shipped a claims tracker that 50,000 customers now use.\n\nWho you are\n- Currently enrolled in a Bachelor's or Master's programme in computer science\n- You have written code in Python or Java, at university or in your own projects\n- You use Git\n- Good English; German is a plus\n\nThe internship is on-site in our Zurich office and paid. Applications close on 28 February\n2027.",
+  "expected": {
+    "title": "Software Engineering Intern",
+    "company": "Feldmark Insurance AG",
+    "location": "Zurich, Switzerland",
+    "work_mode": "onsite",
+    "seniority": "intern",
+    "required_skills": [
+      "Git"
+    ],
+    "nice_to_have_skills": [
+      "Python",
+      "Java"
+    ],
+    "years_of_experience": {
+      "min": null,
+      "max": null
+    },
+    "education": "Enrolled in a Bachelor's or Master's programme in computer science",
+    "languages": [
+      {
+        "language": "English",
+        "level": "good",
+        "required": true
+      },
+      {
+        "language": "German",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": "2027-02-28"
+  }
+}

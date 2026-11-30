@@ -223,8 +223,15 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     canonical names like the AWS ones; each implies its platform, managed Kubernetes also
     implies Kubernetes (`make seed` adds them to an existing database)
   - [x] Review batch 2 (person): set `reviewed: true` per case
-  - [ ] Batch 3 (021-030): qualifiers, location formats, prose and boilerplate, deadlines without
-    a year (null), seniority words (lead, principal, staff, intern), education variants
+  - [x] Batch 3 (021-030): qualifiers, location formats (separators, two cities, emoji header),
+    prose and boilerplate, deadlines without a year and a start date that is not a deadline,
+    seniority words (lead, principal, staff, intern, junior), education variants (preferred,
+    enrolled, no degree required, no level)
+  - [x] Guide rules for batch 3: "Staff" is `lead` (the schema has one level between senior and
+    principal); no degree required means `education` null; preferred education keeps
+    "(preferred)"; only the last day to apply is a deadline; technology from company history is
+    not a skill
+  - [x] Review batch 3 (person): set `reviewed: true` per case
   - [ ] Batch 4 (031-040): other roles (QA, mobile, data science, security, embedded), several
     optional languages, a skill named both required and as a plus (rule 9)
   - [ ] All 40 reviewed

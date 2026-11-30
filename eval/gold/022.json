@@ -1,0 +1,43 @@
+{
+  "id": "022",
+  "name": "'Lead' in the title, two cities, and qualifiers on React",
+  "tags": [
+    "seniority-word",
+    "qualifiers",
+    "x-or-y",
+    "hybrid",
+    "location-format"
+  ],
+  "checks": [
+    "'Lead' in the title is seniority lead.",
+    "Location as written, both cities: 'London or Manchester, United Kingdom'.",
+    "'React, including hooks and state management' is React only (rule 5); Redux is named.",
+    "'Playwright or Cypress' are both nice-to-have (rule 2)."
+  ],
+  "reviewed": true,
+  "text": "Lead Frontend Engineer\nCopperleaf Energy - London or Manchester, United Kingdom\n\nCopperleaf helps 300,000 households see and cut their energy use. You will lead our web team of\nfive engineers and own the architecture of our customer app.\n\nWhat we are looking for\n- 7+ years of frontend development, with at least two years leading engineers\n- React, including hooks and state management\n- TypeScript\n- Redux\n- Storybook for our component library\n- End-to-end testing with Playwright or Cypress\n\nWe are hybrid: two days a week in either office.",
+  "expected": {
+    "title": "Lead Frontend Engineer",
+    "company": "Copperleaf Energy",
+    "location": "London or Manchester, United Kingdom",
+    "work_mode": "hybrid",
+    "seniority": "lead",
+    "required_skills": [
+      "React",
+      "TypeScript",
+      "Redux",
+      "Storybook"
+    ],
+    "nice_to_have_skills": [
+      "Playwright",
+      "Cypress"
+    ],
+    "years_of_experience": {
+      "min": 7,
+      "max": null
+    },
+    "education": null,
+    "languages": [],
+    "deadline": null
+  }
+}

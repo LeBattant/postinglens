@@ -1,0 +1,48 @@
+{
+  "id": "027",
+  "name": "Prose posting with a start date and a deadline without a year",
+  "tags": [
+    "prose",
+    "deadline",
+    "hybrid",
+    "optional-language"
+  ],
+  "checks": [
+    "'By Friday, 12 March' has no year: deadline null.",
+    "'1 April 2027' is the start date, not a deadline.",
+    "Requirements are in sentences: SQL, Python, Looker required; Norwegian optional."
+  ],
+  "reviewed": true,
+  "text": "Data Analyst\nFjordline Ferries - Oslo, Norway\n\nFjordline carries 3 million passengers a year between Norway, Denmark and Germany. We are looking\nfor a data analyst to help us decide which routes to run and when.\n\nYou will spend most of your days in SQL and Python, and you will build the dashboards our\ncaptains and planners open every morning in Looker. We would like you to have at least two years\nof experience as an analyst. You speak English fluently; Norwegian is a plus. You will work from\nour Oslo office on Mondays and Wednesdays, and from home the rest of the week.\n\nThe position starts on 1 April 2027. Send your application by Friday, 12 March.",
+  "expected": {
+    "title": "Data Analyst",
+    "company": "Fjordline Ferries",
+    "location": "Oslo, Norway",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Looker"
+    ],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": 2,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "Norwegian",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}
