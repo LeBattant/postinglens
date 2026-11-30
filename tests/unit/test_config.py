@@ -1,6 +1,12 @@
-import pytest
+import base64
 
-from app.core.config import Settings
+import pytest
+from pydantic import ValidationError
+
+from app.core.config import MAX_UPLOAD_BYTES, Settings
+
+# Lambda's limit for a synchronous request event (ADR-022).
+LAMBDA_EVENT_LIMIT_BYTES = 6 * 1024 * 1024
 
 
 def test_settings_read_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -33,3 +39,22 @@ def test_api_key_is_hidden_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "sk-very-secret" not in repr(settings)
     assert settings.openai_api_key is not None
     assert settings.openai_api_key.get_secret_value() == "sk-very-secret"
+
+
+def test_largest_upload_fits_in_a_lambda_event_once_base64_encoded() -> None:
+    encoded = len(base64.b64encode(b"x" * MAX_UPLOAD_BYTES))
+    # The rest of the event: multipart boundaries and part headers, HTTP headers, the event's
+    # own JSON. A few KB in practice; 64 KB leaves a wide margin.
+    rest_of_event = 64 * 1024
+
+    assert Settings(_env_file=None).max_upload_bytes == MAX_UPLOAD_BYTES
+    assert encoded + rest_of_event < LAMBDA_EVENT_LIMIT_BYTES
+
+
+def test_upload_limit_cannot_be_raised_past_what_lambda_accepts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("MAX_UPLOAD_BYTES", str(MAX_UPLOAD_BYTES + 1))
+
+    with pytest.raises(ValidationError, match="max_upload_bytes"):
+        Settings(_env_file=None)
