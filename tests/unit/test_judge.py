@@ -79,8 +79,9 @@ def test_the_set_covers_a_range_of_fits() -> None:
 # --- the prompt and the message --------------------------------------------------------------
 
 
-def test_the_prompt_names_every_problem_and_nothing_else() -> None:
-    text = load_prompt("judge_v1").text
+@pytest.mark.parametrize("version", ["judge_v1", "judge_v2"])
+def test_the_prompt_names_every_problem_and_nothing_else(version: str) -> None:
+    text = load_prompt(version).text
     named = set(re.findall(r'^- "([a-z_]+)":', text, re.MULTILINE))
 
     assert named == {p.value for p in Problem}
@@ -170,9 +171,9 @@ def test_the_report() -> None:
 
     assert report.startswith("# Judge run: `explain_v1` graded by `judge_v1` on `gpt-5.1`\n")
     assert "| Pairs | 3 (1 without a verdict) |" in report
-    assert "| faithfulness | **5.00** | 0 | 0 | 0 | 0 | 2 |" in report
-    assert "| usefulness | **2.50** | 0 | 1 | 1 | 0 | 0 |" in report
-    assert "| `no_priorities` | 1 of 2 |" in report
+    assert "| faithfulness | 5.00 | **5.00** | 0 | 0 | 0 | 0 | 2 |" in report
+    assert "| usefulness | 2.50 | **2.50** | 0 | 1 | 1 | 0 | 0 |" in report
+    assert "| `no_priorities` | 1 | - | 1 of 2 |" in report  # "-": not checked in code
     assert "> Explanation 0." in report
     assert "- **Usefulness 2:** Lists everything." in report
     assert "No explanation: explainer: x" in report
@@ -229,6 +230,32 @@ def test_defaults() -> None:
 def test_the_terminal_summary_has_the_grades_and_the_problems() -> None:
     text = summary(make_run())
 
-    assert text.splitlines()[0] == "| Rubric | Mean | 1 | 2 | 3 | 4 | 5 |"
-    assert "Problems found:" in text and "| `no_priorities` | 1 of 2 |" in text
+    assert "| Rubric | Judge mean | Final mean | 1 | 2 | 3 | 4 | 5 |" in text.splitlines()
+    assert "Problems found:" in text and "| `no_priorities` | 1 | - | 1 of 2 |" in text
     assert "##" not in text  # no stray Markdown headings in the terminal
+
+
+def test_judge_v2_is_stricter_on_usefulness() -> None:
+    text = load_prompt("judge_v2").text
+
+    assert "5 is for an explanation you could not improve" in text
+    assert "without any ranking is at most a 3" in text
+    assert "recognisable by an underscore" in text
+
+
+def test_the_report_shows_where_a_check_in_code_lowered_a_grade() -> None:
+    first = make_run().items[0]
+    high = JudgeVerdict.model_validate(verdict())  # the judge gives usefulness 4, no problems
+    flagged = JudgedItem(
+        first.pair, first.scores, "Your work_mode fits.", "gpt-5-mini", high, "gpt-5.1", 1.0
+    )
+    run = JudgeRun(
+        "explain_v1", "judge_v1", "gpt-5.1", [flagged], datetime(2026, 11, 30, tzinfo=UTC), 1.0
+    )
+
+    report = render_markdown(run)
+
+    # One field name: the rubric's usefulness cap is 3, so the judge's 4 becomes 3.
+    assert "| 5 | 4 → 3 | internal_terms (code) |" in report
+    assert "- **Checks in code:** `internal_terms` (work_mode)" in report
+    assert "| usefulness | 4.00 | **3.00** |" in report

@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge grading-sheet calibration
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -33,6 +33,8 @@ help:
 	@echo "eval       score extraction against eval/gold; asks before spending: make eval args=\"--runs 1\""
 	@echo "compare    compare two eval runs from their .json, no API calls: make compare a=... b=..."
 	@echo "judge      explain the judge set's matches and grade them; asks before spending"
+	@echo "grading-sheet  sheet + grades file to grade a judge run by hand: make grading-sheet run=..."
+	@echo "calibration  agreement of the judge with your grades, no API calls: make calibration run=..."
 
 install:
 	uv sync
@@ -120,3 +122,10 @@ compare:
 # Real API calls (explainer and judge): prints the estimated cost and asks first.
 judge:
 	uv run python -m eval.run_judge $(args)
+
+# Judge calibration (step 2.7), no API calls.
+grading-sheet:
+	uv run python -m eval.calibration sheet $(run)
+
+calibration:
+	uv run python -m eval.calibration report $(run) $(if $(grades),--grades $(grades),)
