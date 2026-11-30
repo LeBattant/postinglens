@@ -1,0 +1,55 @@
+{
+  "id": "013",
+  "name": "French full-stack posting",
+  "tags": [
+    "non-english",
+    "hybrid",
+    "location-format",
+    "education",
+    "deadline"
+  ],
+  "checks": [
+    "Title as written, without '(H/F)' (F15).",
+    "Location 'Paris' only; the remote days belong in work_mode (F2).",
+    "Technology in 'Vos missions' counts as required (rule 8).",
+    "Values in English: 'courant' is fluent, 'anglais professionnel' is English, professional.",
+    "'Bac+5 (école d'ingénieur ou master)' is a master's level degree.",
+    "Deadline 31/01/2027 is 2027-01-31."
+  ],
+  "reviewed": true,
+  "text": "Développeur Full Stack (H/F)\nBrisant Logiciels SAS - Paris (hybride, 2 jours de télétravail par semaine)\n\nBrisant Logiciels édite le logiciel de caisse et de gestion utilisé par 1 200 boulangeries en\nFrance. Notre équipe technique compte 15 personnes.\n\nVos missions\n- Développer de nouvelles fonctionnalités en TypeScript, côté serveur avec Node.js et côté\n  client avec React\n- Concevoir et optimiser nos bases de données PostgreSQL\n- Participer aux revues de code et à l'amélioration continue de nos pratiques\n\nProfil recherché\n- 3 à 5 ans d'expérience en développement web\n- Diplôme Bac+5 (école d'ingénieur ou master) en informatique\n- Français courant et anglais professionnel\n- La connaissance de Docker est un plus\n\nDate limite de candidature : 31/01/2027",
+  "expected": {
+    "title": "Développeur Full Stack",
+    "company": "Brisant Logiciels SAS",
+    "location": "Paris",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "TypeScript",
+      "Node.js",
+      "React",
+      "PostgreSQL"
+    ],
+    "nice_to_have_skills": [
+      "Docker"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": 5
+    },
+    "education": "Master's or engineering degree (Bac+5) in computer science",
+    "languages": [
+      {
+        "language": "French",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "English",
+        "level": "professional",
+        "required": true
+      }
+    ],
+    "deadline": "2027-01-31"
+  }
+}

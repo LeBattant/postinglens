@@ -1,0 +1,44 @@
+{
+  "id": "017",
+  "name": "Remote with no region, and 'AWS or GCP'",
+  "tags": [
+    "remote",
+    "x-or-y"
+  ],
+  "checks": [
+    "Location is null: the posting names no place or region, and 'remote' is a work mode.",
+    "'AWS or GCP' are both nice-to-have; GCP is written as its canonical name, Google Cloud.",
+    "Technology in the tasks counts as required (rule 8): JavaScript, Python.",
+    "English level 'excellent' ('written' is not part of the level, F16)."
+  ],
+  "reviewed": true,
+  "text": "Developer Advocate\nQuillmark - fully remote\n\nQuillmark is an open-source documentation platform used by 8,000 companies. We are 30 people\nworking from wherever they like; there is no office.\n\nYou will\n- Write tutorials and sample apps in JavaScript and Python\n- Speak at conferences and run our monthly community calls\n- Turn what you hear from the community into product improvements\n\nYou have\n- 2+ years as a software developer or developer advocate\n- Strong JavaScript and Python\n- Experience with AWS or GCP deployments\n- Excellent written English\n\nYou will travel up to four times a year.",
+  "expected": {
+    "title": "Developer Advocate",
+    "company": "Quillmark",
+    "location": null,
+    "work_mode": "remote",
+    "seniority": null,
+    "required_skills": [
+      "JavaScript",
+      "Python"
+    ],
+    "nice_to_have_skills": [
+      "AWS",
+      "Google Cloud"
+    ],
+    "years_of_experience": {
+      "min": 2,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "excellent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

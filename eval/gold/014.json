@@ -1,0 +1,51 @@
+{
+  "id": "014",
+  "name": "Dutch onsite posting with 'Docker of Kubernetes'",
+  "tags": [
+    "non-english",
+    "onsite",
+    "x-or-y"
+  ],
+  "checks": [
+    "'Docker of Kubernetes is een pré' (Docker or Kubernetes is a plus): both nice-to-have.",
+    "'Python-ontwikkelaar' names Python as a required skill.",
+    "'thuiswerken is niet mogelijk' (no working from home): onsite.",
+    "Both languages are required, level 'fluent' (vloeiend)."
+  ],
+  "reviewed": true,
+  "text": "Python Developer\nVeldhoven Robotics B.V. - Eindhoven\n\nBij Veldhoven Robotics bouwen we de software voor magazijnrobots die bij 60 klanten in de\nBenelux dag en nacht pakketten sorteren.\n\nWat ga je doen?\nJe bouwt en onderhoudt de Django-applicaties waarmee onze klanten hun robots plannen en\naansturen, samen met vier andere ontwikkelaars.\n\nWat vragen wij?\n- Minimaal 2 jaar ervaring als Python-ontwikkelaar\n- Ervaring met Django en PostgreSQL\n- Kennis van Docker of Kubernetes is een pré\n- Je spreekt vloeiend Nederlands en Engels\n\nJe werkt vanuit ons kantoor in Eindhoven; thuiswerken is bij deze functie niet mogelijk.",
+  "expected": {
+    "title": "Python Developer",
+    "company": "Veldhoven Robotics B.V.",
+    "location": "Eindhoven",
+    "work_mode": "onsite",
+    "seniority": null,
+    "required_skills": [
+      "Python",
+      "Django",
+      "PostgreSQL"
+    ],
+    "nice_to_have_skills": [
+      "Docker",
+      "Kubernetes"
+    ],
+    "years_of_experience": {
+      "min": 2,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "Dutch",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

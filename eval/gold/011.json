@@ -1,0 +1,51 @@
+{
+  "id": "011",
+  "name": "Google Cloud platform with its services, and 'Terraform or Pulumi'",
+  "tags": [
+    "granularity",
+    "x-or-y",
+    "hybrid",
+    "location-format"
+  ],
+  "checks": [
+    "'Google Cloud (Cloud Run, BigQuery, Pub/Sub)' is four skills (rule 4), canonical names.",
+    "Technology in 'Our stack' counts as required (rule 8).",
+    "'Terraform or Pulumi' are both nice-to-have (rule 2).",
+    "Location without '(hybrid)' (F2)."
+  ],
+  "reviewed": true,
+  "text": "Data Platform Engineer\nTidewater Analytics - Amsterdam, Netherlands (hybrid)\n\nTidewater Analytics forecasts water levels for port operators along the North Sea coast. Our\nforecasts decide when ships can enter the harbour, so the data has to arrive on time, every\nhour, every day.\n\nOur stack\nEverything runs on Google Cloud (Cloud Run, BigQuery, Pub/Sub). Our services are written in\nPython.\n\nWhat we ask\n- 4+ years building data platforms or backend systems\n- Python\n- Hands-on Google Cloud experience, including the services above\n- Infrastructure as code with Terraform or Pulumi\n- dbt for transformations\n- English at C1 level\n\nNice to have: Apache Spark.\n\nWe work from our Amsterdam office on Tuesdays and Thursdays.",
+  "expected": {
+    "title": "Data Platform Engineer",
+    "company": "Tidewater Analytics",
+    "location": "Amsterdam, Netherlands",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Google Cloud",
+      "Google Cloud Run",
+      "BigQuery",
+      "Google Cloud Pub/Sub",
+      "Python",
+      "dbt"
+    ],
+    "nice_to_have_skills": [
+      "Terraform",
+      "Pulumi",
+      "Apache Spark"
+    ],
+    "years_of_experience": {
+      "min": 4,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "C1",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

@@ -214,8 +214,15 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] Batch 1 (001-010): one case per finding F2-F7 and F11, plus baseline, sparse, non-English
     and long-prose cases. Includes the F7 injection with real requirements after the attack
   - [x] Review batch 1 (person): set `reviewed: true` per case
-  - [ ] Batch 2 (011-020): more "X or Y" and granularity (GCP, Azure), French and Dutch postings,
-    injection variants (hidden in a list, in an HTML comment), remote with no region
+  - [x] Batch 2 (011-020): more "X or Y" (including "one of A, B or C", "such as", "A/B") and
+    granularity on Google Cloud and Azure, French and Dutch postings, injection variants (hidden
+    in a list item, in an HTML comment), remote with no region, remote within one country, the
+    F16 rule ("Polish is not required"), gender markers in titles (F15)
+  - [x] Seed data: Google Cloud and Azure services (Cloud Run, GKE, Cloud Storage, Pub/Sub,
+    BigQuery; Functions, AKS, Blob Storage, Azure SQL, Azure DevOps), so their labels have
+    canonical names like the AWS ones; each implies its platform, managed Kubernetes also
+    implies Kubernetes (`make seed` adds them to an existing database)
+  - [x] Review batch 2 (person): set `reviewed: true` per case
   - [ ] Batch 3 (021-030): qualifiers, location formats, prose and boilerplate, deadlines without
     a year (null), seniority words (lead, principal, staff, intern), education variants
   - [ ] Batch 4 (031-040): other roles (QA, mobile, data science, security, embedded), several
