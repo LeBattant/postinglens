@@ -541,3 +541,42 @@ Template:
 - **Consequences:** about 60 more input tokens per call. The user message is no longer the
   same for the same posting, which a replay test (2.9) must allow for: `wrap_posting` takes a
   fixed `boundary` in tests.
+
+## ADR-019: An LLM judge for match explanations
+- **Status:** Accepted
+- **Date:** 2026-11-30
+- **Context:** Match explanations are free text, so exact-match metrics do not apply. The first
+  live explanation (finding F13) showed the kind of failures to catch: an internal field name, a
+  scoring gap stated as a fact, every skill listed, and "strong" for a score of 75 with three
+  missing required skills.
+- **Decision:**
+  - **Two rubrics, 1 to 5, with an anchor for every grade:** faithfulness (everything said is
+    supported by the match data, and the verdict fits the score) and usefulness (the few
+    matches and gaps that matter, in plain words). The judge writes its reasons before each
+    grade, and names the problems it found from a fixed list of seven, so the report can count
+    them instead of reading free text.
+  - **Rules the judge applies the same way every time**, written into its prompt: a positive
+    verdict word needs an overall score of at least 80 and no missing required skill; a
+    dimension with score null was not compared, so stating it as a fact is unsupported.
+  - **A different, larger model than the explainer** (`gpt-5.1` judging `gpt-5-mini`), because
+    a model tends to share the blind spots of its own kind of output. Configurable; only OpenAI
+    is available in this project, so a different vendor is a later option.
+  - **The judge sees what the explainer could see:** the posting's requirements, the scores and
+    the whole profile (the explainer may read any section), in data blocks like any untrusted
+    input. The explanation is a block too, since it is model output built from posting text.
+  - **A fixed judge set:** 20 pairs of a gold posting and a synthetic profile, scored from the
+    gold labels with a fixed date, so extraction errors and the passing of time do not change
+    what is being explained.
+  - **Explanations are saved**, so the judge can be re-run on the same explanations after a
+    judge prompt change, and so a person can grade exactly those (step 2.7).
+- **Alternatives considered:**
+  - *Pairwise comparison (which of two explanations is better):* more reliable for choosing
+    between prompts, but gives no absolute level and needs two explanations for every pair.
+    Worth adding when comparing `explain_v1` and `explain_v2`.
+  - *Rule checks in code* (field names, numbers other than the overall score): cheap and
+    exact for those few failures, but cannot judge whether a claim is supported. Could run
+    beside the judge later.
+  - *The same model as the explainer:* cheaper, but a weaker check.
+- **Consequences:** a judge run costs about $0.34, almost all of it the judge. Its grades are
+  only as good as its agreement with a person, which step 2.7 measures before any judge number
+  is published.
