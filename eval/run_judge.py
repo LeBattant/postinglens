@@ -44,7 +44,14 @@ from app.services.matching import MatchScores, score_match
 from app.services.profiles import normalize_profile
 from app.services.requirements import PostingRequirements
 from eval.judge import DEFAULT_JUDGE_PROMPT, judge_explanation, judge_message
-from eval.judge_report import JudgedItem, JudgeRun, items_from_json, render_markdown, to_json
+from eval.judge_report import (
+    JudgedItem,
+    JudgeRun,
+    items_from_json,
+    render_markdown,
+    summary,
+    to_json,
+)
 from eval.judge_set import TODAY, JudgePair, load_pairs, load_profiles, postings
 from eval.run_eval import REPORTS_DIR, call_totals, confirm, get_eval_user, git_state, report_paths
 from eval.runner import run_parallel
@@ -312,15 +319,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         explanations_from=str(args.explanations_from) if args.explanations_from else None,
     )
     args.out.mkdir(parents=True, exist_ok=True)
-    md_path, json_path = report_paths(
-        args.out, started_at, f"judge_{judge_prompt.version}", args.judge_model
-    )
+    # "judge_v1" already says it is a judge run: <date>_judge_v1_<model>.md
+    md_path, json_path = report_paths(args.out, started_at, judge_prompt.version, args.judge_model)
     md_path.write_text(render_markdown(run), encoding="utf-8")
     json_path.write_text(
         json.dumps(to_json(run), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    grades = "\n".join(render_markdown(run).split("## Grades\n\n", 1)[1].split("\n\n")[0:2])
-    print(f"\n{grades}\nCost: ${totals.cost_usd:.4f} ({totals.calls} API calls)")
+    print(f"\n{summary(run)}\nCost: ${totals.cost_usd:.4f} ({totals.calls} API calls)")
     print(f"Report: {md_path}\nResults: {json_path}")
 
 

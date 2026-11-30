@@ -97,6 +97,14 @@ def render_markdown(run: JudgeRun) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def summary(run: JudgeRun) -> str:
+    """The grades and the problems, for the terminal."""
+    judged = [i for i in run.items if i.verdict is not None]
+    if not judged:
+        return "No verdicts."
+    return "\n".join([*_grades(judged), "", "Problems found:", *_problems(judged)])
+
+
 def to_json(run: JudgeRun) -> dict[str, Any]:
     return {
         "explain_prompt": run.explain_prompt,

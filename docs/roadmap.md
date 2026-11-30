@@ -282,7 +282,11 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     saved explanations, about $0.30): grades, problems, and every explanation with the judge's
     reasons, plus JSON for 2.7
   - [x] ADR-019: the judge
-  - [ ] First judge run (person: `make judge`)
+  - [x] Check run on 3 pairs (2026-11-30, $0.024): `gpt-5.1` is available; all three got
+    faithfulness 5. First sign of leniency: J01 uses three internal field names, the judge names
+    the problem, yet gives usefulness 4 where its rubric says 2. Left as is until 2.7 measures
+    agreement with a person; `judge_v2` can then be tightened and re-run with `--from`
+  - [ ] First judge run on all 20 pairs (person: `make judge`)
   - Note: `explain_match` is now separate from `create_match`, so the eval explains without
     storing matches
 - [ ] **2.7 Judge calibration:** hand-grade 15–20 explanations (the first `make match-demo`

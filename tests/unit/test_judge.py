@@ -17,7 +17,14 @@ from app.services.seed import alias_rows
 from app.services.skills import normalize_key
 from eval.gold import load_gold
 from eval.judge import JudgeVerdict, Problem, judge_explanation, judge_message
-from eval.judge_report import JudgedItem, JudgeRun, items_from_json, render_markdown, to_json
+from eval.judge_report import (
+    JudgedItem,
+    JudgeRun,
+    items_from_json,
+    render_markdown,
+    summary,
+    to_json,
+)
 from eval.judge_set import TODAY, load_pairs, load_profiles, postings
 from eval.report import CallTotals
 from eval.run_judge import estimate_judge_cost, parse_args
@@ -217,3 +224,11 @@ def test_defaults() -> None:
         "judge_v1",
         "explain_v1",
     )
+
+
+def test_the_terminal_summary_has_the_grades_and_the_problems() -> None:
+    text = summary(make_run())
+
+    assert text.splitlines()[0] == "| Rubric | Mean | 1 | 2 | 3 | 4 | 5 |"
+    assert "Problems found:" in text and "| `no_priorities` | 1 of 2 |" in text
+    assert "##" not in text  # no stray Markdown headings in the terminal
