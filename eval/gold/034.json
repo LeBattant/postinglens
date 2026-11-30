@@ -1,0 +1,43 @@
+{
+  "id": "034",
+  "name": "Security engineer through a recruitment agency",
+  "tags": [
+    "agency",
+    "hybrid",
+    "qualifiers"
+  ],
+  "checks": [
+    "An agency recruits for an unnamed client: company is null, not the agency.",
+    "'Secure code reviews' and 'threat modelling' are generic; Burp Suite and Semgrep are named.",
+    "The domain ('fintech') is not a skill (rule 7)."
+  ],
+  "reviewed": true,
+  "text": "Application Security Engineer\n\nTalentbridge Recruitment is hiring on behalf of our client, a fast-growing fintech with 300\nemployees and a banking licence in the Netherlands.\n\nThe role\nYou will make security part of how the client's 15 product teams build software: secure code\nreviews, threat modelling of new features, and tooling that finds problems before they ship.\n\nRequirements\n- 4+ years in application security or software development\n- Burp Suite\n- Semgrep\n- Python for automation\n- AWS\n- Experience in fintech\n\nLocation: Rotterdam, Netherlands, hybrid (two office days a week). Fluent English.\n\nSend your CV to Talentbridge Recruitment; we will reply within five working days.",
+  "expected": {
+    "title": "Application Security Engineer",
+    "company": null,
+    "location": "Rotterdam, Netherlands",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Burp Suite",
+      "Semgrep",
+      "Python",
+      "AWS"
+    ],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": 4,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

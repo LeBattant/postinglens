@@ -1,0 +1,42 @@
+{
+  "id": "039",
+  "name": "Test engineer for medical devices, 'up to three years'",
+  "tags": [
+    "onsite",
+    "qualifiers"
+  ],
+  "checks": [
+    "'Up to three years' is min null, max 3: not 0-3 (the posting gives no minimum).",
+    "Standards and regulations (IEC 62304) are a domain, not skills (rule 7).",
+    "'Test automation' is generic; Robot Framework and pytest are named."
+  ],
+  "reviewed": true,
+  "text": "Test Engineer\nValkenburg Medical B.V. - Leuven, Belgium\n\nValkenburg Medical makes infusion pumps used in 900 hospitals. Every line of our software is\ntested before it reaches a patient.\n\nWhat you bring\n- Up to three years of experience in software testing\n- Test automation with Robot Framework and pytest\n- Python\n- Jenkins\n- Familiarity with medical device standards such as IEC 62304\n- English at B2 level\n\nYou will work in our Leuven test lab every day, next to the devices.",
+  "expected": {
+    "title": "Test Engineer",
+    "company": "Valkenburg Medical B.V.",
+    "location": "Leuven, Belgium",
+    "work_mode": "onsite",
+    "seniority": null,
+    "required_skills": [
+      "Robot Framework",
+      "pytest",
+      "Python",
+      "Jenkins"
+    ],
+    "nice_to_have_skills": [],
+    "years_of_experience": {
+      "min": null,
+      "max": 3
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "B2",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

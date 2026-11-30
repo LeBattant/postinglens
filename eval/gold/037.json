@@ -1,0 +1,44 @@
+{
+  "id": "037",
+  "name": "React Native role remote in two countries, 'Swift or Kotlin'",
+  "tags": [
+    "remote",
+    "location-format",
+    "x-or-y"
+  ],
+  "checks": [
+    "Location 'UK or Ireland', the region as written, without 'Remote' (F2).",
+    "'Native modules in Swift or Kotlin': both nice-to-have (rule 2).",
+    "Technology in the tasks counts as required (rule 8): React Native, TypeScript."
+  ],
+  "reviewed": true,
+  "text": "Senior Mobile Engineer (React Native)\nBrightwater Pensions - Remote (UK or Ireland)\n\nBrightwater helps 700,000 people see what their pension will be worth and how to grow it.\n\nThe job\nYou will build our mobile app in React Native and TypeScript, with three other engineers and a\ndesigner. Now and then you will write native modules in Swift or Kotlin.\n\nYou have\n- 5+ years of mobile development, at least two with React Native\n- Experience publishing apps to the app stores\n\nWe are fully remote, and you must live in the UK or Ireland. Fluent English.",
+  "expected": {
+    "title": "Senior Mobile Engineer (React Native)",
+    "company": "Brightwater Pensions",
+    "location": "UK or Ireland",
+    "work_mode": "remote",
+    "seniority": "senior",
+    "required_skills": [
+      "React Native",
+      "TypeScript"
+    ],
+    "nice_to_have_skills": [
+      "Swift",
+      "Kotlin"
+    ],
+    "years_of_experience": {
+      "min": 5,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

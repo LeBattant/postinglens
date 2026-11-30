@@ -1,0 +1,45 @@
+{
+  "id": "032",
+  "name": "Mid-level Android developer, remote within one country",
+  "tags": [
+    "seniority-word",
+    "remote",
+    "location-format"
+  ],
+  "checks": [
+    "'Mid-level' in the title is seniority mid.",
+    "Location 'Spain', not 'Remote (Spain)' (F2).",
+    "Android is a named platform and a skill; Java is a plus."
+  ],
+  "reviewed": true,
+  "text": "Mid-level Android Developer\nCardumen Apps - Remote (Spain)\n\nCardumen builds the app that 1.2 million Spanish anglers use to log their catch and check the\nweather on the water.\n\nWhat we need\n- 3+ years of Android development\n- Kotlin\n- Jetpack Compose\n- Room for offline storage\n- Java is a plus, for our older screens\n\nFully remote, but you need to live in Spain. Our team works in Spanish.",
+  "expected": {
+    "title": "Mid-level Android Developer",
+    "company": "Cardumen Apps",
+    "location": "Spain",
+    "work_mode": "remote",
+    "seniority": "mid",
+    "required_skills": [
+      "Android",
+      "Kotlin",
+      "Jetpack Compose",
+      "Room"
+    ],
+    "nice_to_have_skills": [
+      "Java"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "Spanish",
+        "level": null,
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

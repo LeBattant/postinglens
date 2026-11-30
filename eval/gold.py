@@ -28,6 +28,8 @@ Tag = Literal[
     "deadline",
     "education",
     "seniority-word",  # seniority from a non-obvious word ("Medior")
+    "both-lists",  # rule 9: a skill named as required and as a plus is required
+    "agency",  # an agency recruiting for an unnamed client: company is null
 ]
 
 

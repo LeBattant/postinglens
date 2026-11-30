@@ -1,0 +1,52 @@
+{
+  "id": "036",
+  "name": "German working-student posting",
+  "tags": [
+    "non-english",
+    "seniority-word",
+    "education",
+    "hybrid",
+    "deadline"
+  ],
+  "checks": [
+    "'Werkstudent' is seniority intern; title without '(m/w/d)' (F15).",
+    "'Wünschenswert' (desirable) makes Docker nice-to-have.",
+    "Education 'enrolled in computer science' has no degree level.",
+    "Values in English: 'sehr gut' is very good, 'gut' is good.",
+    "'15. Februar 2027' is 2027-02-15."
+  ],
+  "reviewed": true,
+  "text": "Werkstudent (m/w/d) Softwareentwicklung\nAuenhain Energie GmbH - Leipzig\n\nAuenhain Energie betreibt 120 Solarparks in Sachsen und Thüringen. Unser Softwareteam baut die\nWerkzeuge, mit denen wir die Anlagen überwachen.\n\nDeine Aufgaben\n- Du entwickelst mit uns interne Werkzeuge in Python\n- Du schreibst SQL-Abfragen für unsere Auswertungen\n\nDein Profil\n- Eingeschriebenes Studium der Informatik oder eines vergleichbaren Fachs\n- Erste Erfahrung mit Docker ist wünschenswert\n- Sehr gute Deutschkenntnisse und gute Englischkenntnisse\n\n20 Stunden pro Woche, davon zwei Tage im Büro in Leipzig. Bewerbung bis zum 15. Februar\n2027.",
+  "expected": {
+    "title": "Werkstudent Softwareentwicklung",
+    "company": "Auenhain Energie GmbH",
+    "location": "Leipzig",
+    "work_mode": "hybrid",
+    "seniority": "intern",
+    "required_skills": [
+      "Python",
+      "SQL"
+    ],
+    "nice_to_have_skills": [
+      "Docker"
+    ],
+    "years_of_experience": {
+      "min": null,
+      "max": null
+    },
+    "education": "Enrolled in computer science or a comparable subject",
+    "languages": [
+      {
+        "language": "German",
+        "level": "very good",
+        "required": true
+      },
+      {
+        "language": "English",
+        "level": "good",
+        "required": true
+      }
+    ],
+    "deadline": "2027-02-15"
+  }
+}

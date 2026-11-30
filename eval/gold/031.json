@@ -1,0 +1,42 @@
+{
+  "id": "031",
+  "name": "QA automation, a tool named as required and as a plus",
+  "tags": [
+    "both-lists",
+    "hybrid"
+  ],
+  "checks": [
+    "Cypress is in the requirements and in 'nice to have': required only (rule 9).",
+    "'Test automation' and 'API testing' are generic; Cypress and Postman are named."
+  ],
+  "reviewed": true,
+  "text": "QA Automation Engineer\nRibeira Travel - Porto, Portugal (hybrid)\n\nRibeira Travel sells train and bus tickets for 600 operators across Europe. Our QA team makes\nsure that 80,000 people a day can buy a ticket without thinking about it.\n\nRequirements\n- 3+ years in QA, at least two of them automating tests\n- Test automation with Cypress\n- API testing with Postman\n- JavaScript\n- Good English\n\nNice to have\n- Cypress component tests\n- Jenkins\n\nThree days a week in our Porto office.",
+  "expected": {
+    "title": "QA Automation Engineer",
+    "company": "Ribeira Travel",
+    "location": "Porto, Portugal",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "Cypress",
+      "Postman",
+      "JavaScript"
+    ],
+    "nice_to_have_skills": [
+      "Jenkins"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "good",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}
