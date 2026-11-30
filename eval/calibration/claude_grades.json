@@ -1,0 +1,195 @@
+{
+  "grader": "Claude Opus 5.5, a model, not a person (a second opinion, not calibration)",
+  "judge_run": "eval/reports/2026-11-30_judge_v1_gpt-5.1_2.json",
+  "grades": [
+    {
+      "pair": "J01",
+      "explanation_sha256": "7eb9526bf86f",
+      "faithfulness": 4,
+      "usefulness": 4,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Fluent English': the match block only says English matched. Lists all six matched skills, but with nothing missing there is little to prioritise; last sentence is filler."
+    },
+    {
+      "pair": "J02",
+      "explanation_sha256": "13af488a33cb",
+      "faithfulness": 4,
+      "usefulness": 3,
+      "problems": [
+        "no_priorities"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Solid fit' is generous with half the required skills missing, though 67 is not below 50. Lists all five missing required skills plus both nice-to-haves without saying which matter most."
+    },
+    {
+      "pair": "J03",
+      "explanation_sha256": "d1ea97f64902",
+      "faithfulness": 4,
+      "usefulness": 3,
+      "problems": [
+        "unsupported_claim",
+        "no_priorities"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Which the posting flags as not met': the location result comes from the comparison, not the posting. Lists every missing skill, nice-to-haves included."
+    },
+    {
+      "pair": "J04",
+      "explanation_sha256": "58005ad7fcae",
+      "faithfulness": 4,
+      "usefulness": 4,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Fluent English' is not in the match block. Good priorities: location named as the one gap."
+    },
+    {
+      "pair": "J05",
+      "explanation_sha256": "a95758150fd3",
+      "faithfulness": 3,
+      "usefulness": 4,
+      "problems": [
+        "verdict_mismatch"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Strong fit' at 76, below 80. Rightly names Dutch and onsite as the key gaps; 'address' a location is a slightly odd ask."
+    },
+    {
+      "pair": "J06",
+      "explanation_sha256": "c2f59a54a122",
+      "faithfulness": 5,
+      "usefulness": 4,
+      "problems": [],
+      "notes": "Graded by Claude (Opus 5.5), not a person. All supported. The seniority gap (junior/mid candidate, senior role) is the most important point but comes last and only as 'partial match'."
+    },
+    {
+      "pair": "J07",
+      "explanation_sha256": "466073f32e23",
+      "faithfulness": 5,
+      "usefulness": 4,
+      "problems": [],
+      "notes": "Graded by Claude (Opus 5.5), not a person. All supported; no verdict word at 43. 'Which are both listed as matched' sounds like the system talking. Experience and seniority gaps are rightly named."
+    },
+    {
+      "pair": "J08",
+      "explanation_sha256": "ce2d7e54b88a",
+      "faithfulness": 3,
+      "usefulness": 4,
+      "problems": [
+        "verdict_mismatch"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Strong fit' with a required skill (Vue.js) missing. Work-mode match is said twice; the last sentence adds nothing."
+    },
+    {
+      "pair": "J09",
+      "explanation_sha256": "383783632216",
+      "faithfulness": 5,
+      "usefulness": 3,
+      "problems": [
+        "internal_terms"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'work_mode' is a field name. Otherwise correct, and React Native comes first among the gaps."
+    },
+    {
+      "pair": "J10",
+      "explanation_sha256": "f3dc9a058994",
+      "faithfulness": 5,
+      "usefulness": 4,
+      "problems": [],
+      "notes": "Graded by Claude (Opus 5.5), not a person. All supported. Lists every matched skill rather than choosing, but names onsite as the main non-skill gap."
+    },
+    {
+      "pair": "J11",
+      "explanation_sha256": "c7548b60e859",
+      "faithfulness": 3,
+      "usefulness": 4,
+      "problems": [
+        "verdict_mismatch"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Strong fit' at 79 with two required skills missing. Gaps are well ordered: required before nice-to-have."
+    },
+    {
+      "pair": "J12",
+      "explanation_sha256": "4e517cf6591c",
+      "faithfulness": 5,
+      "usefulness": 4,
+      "problems": [],
+      "notes": "Graded by Claude (Opus 5.5), not a person. All supported. Grouping Databricks under 'Azure technologies' is loose but not misleading, and grouping the gaps helps the candidate. Sentences are long."
+    },
+    {
+      "pair": "J13",
+      "explanation_sha256": "d6fb919f6252",
+      "faithfulness": 5,
+      "usefulness": 4,
+      "problems": [],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Solid' at 78 is fine (not 'strong'). '6.5 of 2+ years' echoes the detail column; 'may affect fit if onsite presence is required' is a vague hedge on a hybrid role."
+    },
+    {
+      "pair": "J14",
+      "explanation_sha256": "130c1ff41dd6",
+      "faithfulness": 5,
+      "usefulness": 5,
+      "problems": [],
+      "notes": "Graded by Claude (Opus 5.5), not a person. Correct verdict, clear order: scikit-learn first, then nice-to-haves, then onsite."
+    },
+    {
+      "pair": "J15",
+      "explanation_sha256": "4b4d6de42271",
+      "faithfulness": 4,
+      "usefulness": 4,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. The seniority mismatch is the candidate's senior/lead preference against a junior role, not the 10.3 years. That is the biggest issue here but comes last and hedged."
+    },
+    {
+      "pair": "J16",
+      "explanation_sha256": "4c05d78e3a78",
+      "faithfulness": 5,
+      "usefulness": 3,
+      "problems": [
+        "internal_terms"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'work_mode' is a field name. The remote-only role against an onsite/hybrid preference is rightly the main point; the last sentence repeats the second."
+    },
+    {
+      "pair": "J17",
+      "explanation_sha256": "21059ac87cf5",
+      "faithfulness": 5,
+      "usefulness": 4,
+      "problems": [],
+      "notes": "Graded by Claude (Opus 5.5), not a person. All supported. Long sentences and every skill listed, but it ends with a clear priority (location)."
+    },
+    {
+      "pair": "J18",
+      "explanation_sha256": "b0b5dd1dae47",
+      "faithfulness": 5,
+      "usefulness": 3,
+      "problems": [
+        "no_priorities"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. Lists all six missing required skills without saying C# and .NET are the core of the role, which matters most for a Java engineer."
+    },
+    {
+      "pair": "J19",
+      "explanation_sha256": "8e16105fabda",
+      "faithfulness": 3,
+      "usefulness": 3,
+      "problems": [
+        "verdict_mismatch",
+        "internal_terms"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Strong fit' at 72 with Elasticsearch missing; 'work_mode' is a field name."
+    },
+    {
+      "pair": "J20",
+      "explanation_sha256": "35179ccc2f83",
+      "faithfulness": 4,
+      "usefulness": 3,
+      "problems": [
+        "unsupported_claim",
+        "no_priorities"
+      ],
+      "notes": "Graded by Claude (Opus 5.5), not a person. 'Fluent English' is not in the match block. Lists five missing skills without saying that Machine learning, PyTorch and LLMs are the heart of the role; 'listed as missing' and 'posting-level seniority' sound like the system."
+    }
+  ]
+}

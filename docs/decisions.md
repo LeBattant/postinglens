@@ -580,3 +580,36 @@ Template:
 - **Consequences:** a judge run costs about $0.34, almost all of it the judge. Its grades are
   only as good as its agreement with a person, which step 2.7 measures before any judge number
   is published.
+
+## ADR-020: No hand calibration; checks in code and a second model instead
+- **Status:** Accepted
+- **Date:** 2026-11-30
+- **Context:** Step 2.7 planned to check the judge against a person's grades of the same 20
+  explanations. The person decided not to grade. The judge's weaknesses are already visible:
+  usefulness 5 for all 40 explanations it graded (F22), including ones where it named a rubric
+  violation itself. A second model (Claude) graded the same 20 as a labelled second opinion.
+- **Decision:**
+  - **Rules with an exact answer move into code** (`eval/explanation_checks.py`): field names in
+    the text (any schema field with an underscore, such as "work_mode"), a verdict word that
+    does not fit the score ("strong" below 80 or with a missing required skill, a positive word
+    below 50, both in the first sentence, where `explain_v1` puts the verdict), and more than 5
+    sentences. A proven violation caps the judge's grade at its rubric's value (one field name:
+    usefulness 3; several: 2; a wrong verdict: faithfulness 3). The judge's own grade is kept
+    and shown next to the final one; the code never raises a grade.
+  - **`judge_v2`** makes usefulness stricter: a 5 must be earned, an unranked list of four or
+    more gaps is at most a 3, and the judge answers four questions before grading.
+  - **Agreement is reported against Claude's grades**, labelled as a second model in the file
+    and in the report. It is not called calibration anywhere.
+  - **The README says the judge is not calibrated against a person.**
+- **Alternatives considered:**
+  - *A person grades a smaller set (8 to 10, usefulness only):* the only way to claim human
+    calibration; declined for now. The tooling stays (`make grading-sheet`), so it can be done
+    later without changes.
+  - *Treat Claude's grades as calibration:* wrong; agreement between two models says they agree,
+    not that either is right.
+  - *Drop the judge:* the faithfulness grades are useful (the verdict mismatches are real), and
+    the judge is part of the spec.
+- **Consequences:** the rules the code checks are now reliable whatever the judge does. On the
+  first judge run, the checks alone raised usefulness agreement with Claude from 5% to 20%
+  exact (Spearman from undefined to 0.55). The judgement calls (priorities, small unsupported
+  claims) still rest on the judge, unchecked by a person.

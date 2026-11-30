@@ -22,3 +22,4 @@ Rules:
 | `profile_v1` | Structuring a CV into a candidate profile | First version. |
 | `explain_v1` | Explaining a match to the candidate | First version. |
 | `judge_v1` | Grading match explanations (eval only) | First version: faithfulness and usefulness from 1 to 5 with anchors, seven named problems (ADR-019). Runs on a different model than the explainer. |
+| `judge_v2` | Grading match explanations (eval only) | Stricter usefulness: 5 must be earned, an unranked list of four or more gaps is at most 3, four questions before grading; two named faithfulness imprecisions (ADR-020). |

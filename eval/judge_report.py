@@ -9,6 +9,7 @@ from statistics import fmean
 from typing import Any
 
 from app.services.matching import MatchScores
+from eval.explanation_checks import FinalGrades, Finding, check, final_grades
 from eval.judge import JudgeVerdict, Problem
 from eval.judge_set import JudgePair
 from eval.report import CallTotals
@@ -68,15 +69,25 @@ def render_markdown(run: JudgeRun) -> str:
         lines.append("No verdicts.")
     lines += ["", "## Problems found", "", *_problems(judged), "", "## By pair", ""]
     lines += [
+        "Grades are the judge's; an arrow shows where a check in code lowered one (ADR-020).",
+        "",
         "| Pair | Posting | Profile | Overall | Faithfulness | Usefulness | Problems |",
         "|---|---|---|---|---|---|---|",
     ]
     for i in run.items:
-        v = i.verdict
+        v, f = i.verdict, final(i)
+        if v is None or f is None:
+            lines.append(
+                f"| {i.pair.id} | {i.pair.posting} | {i.pair.profile} | {i.scores.overall} | "
+                f"- | - | {i.error or ''} |"
+            )
+            continue
+        code = {x.problem for x in findings(i)} - set(v.problems)
+        problems = [*v.problems, *(f"{p} (code)" for p in f.problems if p in code)]
         lines.append(
             f"| {i.pair.id} | {i.pair.posting} | {i.pair.profile} | {i.scores.overall} | "
-            f"{v.faithfulness.score if v else '-'} | {v.usefulness.score if v else '-'} | "
-            f"{', '.join(v.problems) if v and v.problems else ('' if v else i.error or '')} |"
+            f"{_arrow(v.faithfulness.score, f.faithfulness)} | "
+            f"{_arrow(v.usefulness.score, f.usefulness)} | {', '.join(problems)} |"
         )
     lines += ["", "## Explanations and reasons", ""]
     for i in run.items:
@@ -90,8 +101,14 @@ def render_markdown(run: JudgeRun) -> str:
             lines += [
                 f"- **Faithfulness {v.faithfulness.score}:** {v.faithfulness.reasons}",
                 f"- **Usefulness {v.usefulness.score}:** {v.usefulness.reasons}",
-                "",
             ]
+            found = findings(i)
+            if found:
+                lines.append(
+                    "- **Checks in code:** "
+                    + "; ".join(f"`{x.problem}` ({x.evidence})" for x in found)
+                )
+            lines.append("")
         elif i.explanation:
             lines += [f"Not judged: {i.error}", ""]
     return "\n".join(lines).rstrip() + "\n"
@@ -154,22 +171,54 @@ def items_from_json(data: dict[str, Any]) -> list[JudgedItem]:
     ]
 
 
+def findings(item: JudgedItem) -> list[Finding]:
+    return check(item.explanation, item.scores) if item.explanation else []
+
+
+def final(item: JudgedItem) -> FinalGrades | None:
+    """The judge's grades, capped where a check in code proves a rubric violation."""
+    if item.verdict is None:
+        return None
+    return final_grades(item.verdict, findings(item))
+
+
+def _arrow(judge: int, final: int) -> str:
+    return str(judge) if judge == final else f"{judge} → {final}"
+
+
 def _grades(judged: Sequence[JudgedItem]) -> list[str]:
-    lines = ["| Rubric | Mean | 1 | 2 | 3 | 4 | 5 |", "|---|---|---|---|---|---|---|"]
+    lines = [
+        "Final: the judge's grade, lowered to its rubric's cap where a check in code proves a "
+        "violation (ADR-020). The counts are of final grades.",
+        "",
+        "| Rubric | Judge mean | Final mean | 1 | 2 | 3 | 4 | 5 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for rubric in ("faithfulness", "usefulness"):
-        scores = [getattr(i.verdict, rubric).score for i in judged]
-        counts = Counter(scores)
+        judge = [getattr(i.verdict, rubric).score for i in judged]
+        finals = [getattr(final(i), rubric) for i in judged]
+        counts = Counter(finals)
         cells = " | ".join(str(counts.get(n, 0)) for n in range(1, 6))
-        lines.append(f"| {rubric} | **{fmean(scores):.2f}** | {cells} |")
+        lines.append(f"| {rubric} | {fmean(judge):.2f} | **{fmean(finals):.2f}** | {cells} |")
     return lines
 
 
 def _problems(judged: Sequence[JudgedItem]) -> list[str]:
-    counts = Counter(p for i in judged if i.verdict for p in i.verdict.problems)
-    if not counts:
+    by_judge = Counter(p for i in judged if i.verdict for p in i.verdict.problems)
+    by_code = Counter(x.problem for i in judged for x in findings(i))
+    both = Counter(p for i in judged if (f := final(i)) for p in f.problems)
+    if not both:
         return ["None."]
-    lines = ["| Problem | Explanations |", "|---|---|"]
+    lines = ["| Problem | Judge | Checks in code | Either |", "|---|---|---|---|"]
     for problem in Problem:
-        if counts[problem]:
-            lines.append(f"| `{problem}` | {counts[problem]} of {len(judged)} |")
+        if both[problem]:
+            lines.append(
+                f"| `{problem}` | {by_judge[problem]} | "
+                f"{by_code[problem] if problem in CHECKED else '-'} | "
+                f"{both[problem]} of {len(judged)} |"
+            )
     return lines
+
+
+# The problems the code can check; for the others "-" means "not checked", not "none found".
+CHECKED = frozenset({Problem.INTERNAL_TERMS, Problem.VERDICT_MISMATCH, Problem.TOO_LONG})
