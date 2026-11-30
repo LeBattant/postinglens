@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge grading-sheet calibration
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge grading-sheet calibration eval-smoke eval-smoke-record
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -35,6 +35,8 @@ help:
 	@echo "judge      explain the judge set's matches and grade them; asks before spending"
 	@echo "grading-sheet  sheet + grades file to grade a judge run by hand: make grading-sheet run=..."
 	@echo "calibration  agreement of the judge with your grades, no API calls: make calibration run=..."
+	@echo "eval-smoke  replay recorded answers through the eval, no API key, no cost (CI runs it)"
+	@echo "eval-smoke-record  re-record the smoke test from a saved eval run: make eval-smoke-record run=..."
 
 install:
 	uv sync
@@ -129,3 +131,10 @@ grading-sheet:
 
 calibration:
 	uv run python -m eval.calibration report $(run) $(if $(grades),--grades $(grades),)
+
+# The eval with recorded model answers (step 2.9): fails if the scores differ from the recording.
+eval-smoke:
+	uv run python -m eval.run_eval --replay eval/fixtures/smoke_extract_v3.json
+
+eval-smoke-record:
+	uv run python -m eval.replay record $(run)

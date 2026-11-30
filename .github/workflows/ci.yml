@@ -81,3 +81,42 @@ jobs:
         run: |
           uv run alembic downgrade base
           uv run alembic upgrade head
+
+  eval-smoke:
+    # The eval end to end with recorded model answers (step 2.9): real validation, skill
+    # normalization in Postgres, scoring and report, but no API key and no cost. Fails if the
+    # scores differ from the recorded ones.
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:0.8.0-pg17
+        env:
+          POSTGRES_USER: postinglens
+          POSTGRES_PASSWORD: postinglens
+          POSTGRES_DB: postinglens
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postinglens -d postinglens"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://postinglens:postinglens@localhost:5432/postinglens
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Migrate and seed
+        run: |
+          uv run alembic upgrade head
+          uv run python -m scripts.seed
+
+      - name: Replay the smoke recording
+        run: uv run python -m eval.run_eval --replay eval/fixtures/smoke_extract_v3.json
