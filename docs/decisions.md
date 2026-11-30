@@ -693,3 +693,75 @@ Template:
   - The 30 s problem is solved by removing the limit, not the latency: a user still waits about
     15 s for an extraction, so the frontend (3.6) needs a clear loading state. Streaming (S.2)
     or a background job (S.4) remain the next steps if that is not good enough.
+
+## ADR-023: Public RDS, closed by TLS and credentials, Lambda outside a VPC
+- **Status:** Accepted
+- **Date:** 2026-11-30
+- **Context:** The Lambda function (ADR-022) needs Postgres, and it needs the internet: every
+  extraction and match calls OpenAI. A Lambda attached to a VPC gets no public address, so a
+  private database means paying for a way out of the VPC. The AWS budget for the whole project
+  is $10-20 a month (0.1), and a running `db.t4g.micro` with 20 GB of storage is already about
+  $14 of it (3.10 stops it when idle). The data is a demo: synthetic postings (2.4), sample CVs
+  and the author's own. Rough monthly prices (they vary a little by region):
+  NAT gateway ~$33 plus $0.045/GB, interface VPC endpoint ~$7 per AZ, public IPv4 address ~$3.65.
+- **Decision:**
+  - **Lambda stays outside any VPC.** It reaches OpenAI, S3 and Secrets Manager directly over
+    their public HTTPS endpoints, with no NAT and no endpoints to pay for.
+  - **RDS is publicly accessible**, in the default VPC's public subnets. Its security group
+    allows Postgres (5432) from anywhere. That rule is stated plainly, not dressed up: a Lambda
+    outside a VPC has no fixed address, AWS publishes no prefix list for Lambda, and the region's
+    EC2 ranges are hundreds of prefixes shared with every other AWS customer. The security group
+    cannot tell our function from anyone else, so it is not the control.
+  - **The controls are TLS and credentials:**
+    - TLS required by the server (`rds.force_ssl=1`, the default for RDS PostgreSQL 15 and up)
+      and verified by the client: `sslmode=verify-full` with the RDS CA bundle in the image, so
+      the app refuses a server that is not our RDS instance.
+    - The app connects as its own role (`postinglens_app`, owner of the schema, not
+      `rds_superuser`) with a 32+ character random password, kept in Secrets Manager inside the
+      `DATABASE_URL` secret (3.3). The master user has a non-default name, and its password is
+      generated and kept by RDS (`ManageMasterUserPassword`); the app never uses it.
+    - Automatic minor version upgrades on, deletion protection on, and the Postgres log
+      (`log_connections` included) exported to CloudWatch, so failed logins are visible.
+  - **When this decision ends:** real users' CVs are personal data. Before the API holds any
+    (anything beyond demo and the author's own), the database moves to private subnets and the
+    Lambda into the VPC (see the NAT instance and IPv6 options below). The app does not change
+    for that, only the network around it and the host in `DATABASE_URL`.
+- **Alternatives considered:**
+  - *Private RDS, Lambda in the VPC, NAT gateway* (the textbook layout): the database cannot be
+    reached from the internet at all. But the NAT gateway costs more than the whole budget, and
+    Secrets Manager needs it or an interface endpoint (~$7 per AZ). S3's gateway endpoint is
+    free. The right layout for real data, at a price this project cannot pay.
+  - *Private RDS with a NAT instance* (`fck-nat` on a `t4g.nano`, ~$7 a month with its address):
+    fits the budget, just. But it is an EC2 instance to patch and to tear down, one machine that
+    every OpenAI call depends on, and more infrastructure in `infra/README.md` for a demo. The
+    first step up when the data becomes real.
+  - *Private RDS with IPv6 egress* (dual-stack subnets, an egress-only internet gateway, free):
+    Lambda can send IPv6 traffic from a dual-stack VPC. Possibly the cheapest private layout, but
+    it only works if OpenAI, Secrets Manager and S3 are all reachable over IPv6 from Lambda, which
+    is unverified, and a gap shows up as timeouts rather than errors. Worth testing before the
+    NAT instance when the time comes.
+  - *Two functions* (one in the VPC for the database, one outside for OpenAI): no NAT, but one
+    app split in two with an internal call between them, for a networking cost.
+  - *IAM database authentication* instead of a password: no long-lived database secret, a
+    15-minute token per connection from the Lambda role. A random 32-character password is
+    already beyond guessing, and IAM auth needs token code in `app/db/session.py` and in the
+    migrate mode (3.4). A good follow-up, not needed to be safe now.
+  - *Aurora Serverless v2 with the Data API:* no network path to the database at all (HTTPS +
+    IAM) and it can pause to zero. But the Data API replaces the psycopg driver, which pgvector
+    types and the row-lock rate limiter (ADR-015) depend on, and a paused database takes seconds
+    to resume on the first request.
+  - *Hosted Postgres outside AWS* (Neon, Supabase; both have pgvector and free tiers): cheaper
+    still, but the same public exposure, and running the stack on AWS is part of this project.
+- **Consequences:**
+  - The cheapest layout that works: the database (~$14 running) and its public address (~$3.65)
+    are the whole fixed network cost. No VPC configuration on the Lambda.
+  - Postgres listens on the internet. Scanners will find it and fail to log in; the logs will
+    show it. The risk is a Postgres flaw before authentication, which minor version upgrades
+    cover as well as they can. Acceptable for demo data, and only for demo data.
+  - 3.3 needs: the RDS CA bundle in the Lambda image, `sslmode=verify-full` in the AWS
+    `DATABASE_URL`, the app role and the `vector` extension created by the master user before
+    the first migration (whose `CREATE EXTENSION IF NOT EXISTS` then does nothing), and the log
+    export.
+    Local development is unchanged (no TLS to the local container).
+  - Reserved concurrency (ADR-022) keeps the number of connections far below what a
+    `db.t4g.micro` allows, so no RDS Proxy (which would also need a VPC).
