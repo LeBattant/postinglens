@@ -1,0 +1,12 @@
+# The build context only needs the lockfile, pyproject.toml and the runtime code. Everything
+# else stays out: secrets above all (.env holds a real OpenAI key), then caches and local data.
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!app/
+!prompts/
+
+# Re-excluded inside the folders let in above.
+**/__pycache__/
+**/*.py[cod]

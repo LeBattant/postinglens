@@ -11,7 +11,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 |---|---|---|
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
-| 2 | Matching and evaluation (week 2) | 🔄 9 / 10 done, 2.10 in review |
+| 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
 | 3 | Ship on AWS and frontend (week 3) | 0 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
@@ -380,7 +380,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] CI job `eval-smoke` (Postgres service, migrate, seed, replay) and an integration test
   - [x] `make eval-smoke-record run=...` re-records from a saved run, no API calls
   - [x] ADR-021: replay instead of a live model in CI
-- [ ] 🔄 **2.10 First results table** in the README
+- [x] **2.10 First results table** in the README
   - [x] Extraction table (v2 vs v3, 40 cases x 3 runs, current labels), cost and latency, the
     prompt-injection result; judge grades, the problems found, and the judge's agreement with a
     second model; how the numbers were made; how to reproduce; run locally; main decisions
@@ -394,10 +394,17 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
 ## Phase 3: Ship on AWS and frontend (week 3)
 
 - [ ] **3.1 Runtime and Dockerfile**
-  - [ ] ADR: Lambda + Mangum vs App Runner. Input: measured extraction latency vs API Gateway's
-    30 s limit (ADR-008); if too close, extraction becomes a background job (S.4)
-  - [ ] Multi-stage Dockerfile (uv builder → Lambda Python 3.12 base); slim non-root image for
+  - [x] ADR-022: Lambda + Mangum behind a Function URL, no API Gateway. Extraction latency
+    (F17: slowest 31.8 s, 4 of 120 over 25 s) is too close to API Gateway's 30 s limit; a
+    Function URL has none, so extraction stays synchronous and S.4 stays a stretch goal
+  - [ ] Upload limit 4 MB on AWS: a file arrives base64-encoded inside Lambda's 6 MB event
+  - [x] Multi-stage Dockerfile (uv builder → Lambda Python 3.12 base); slim non-root image for
     local use; API added to `docker-compose.yml`
+    - `--target lambda` (Mangum handler `app.lambda_handler.handler`) and `--target local`
+      (uvicorn as uid 10001); dependencies from `uv.lock` without the dev group
+    - Compose profile `api`: a one-off `migrate` service, then the API (`make api`); `make up`
+      and `make dev` unchanged
+    - CI job `images`: builds both, invokes the Lambda image with a Function URL event
 - [ ] **3.2 Networking decision** (ADR): RDS private (Lambda in VPC, NAT ~$32/month,
   VPC endpoints) vs RDS public locked down by security group + SSL
 - [ ] **3.3 AWS resources**, every step and the teardown written in `infra/README.md`
@@ -406,7 +413,8 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [ ] Uploads bucket with public access blocked
   - [ ] Secrets Manager: OpenAI key, database URL
   - [ ] Least-privilege Lambda role (its bucket, its secrets, its logs)
-  - [ ] Lambda from the image; API Gateway HTTP API with CORS
+  - [ ] Lambda from the image (120 s timeout, reserved concurrency 10); Function URL with
+    CORS for the CloudFront domain and localhost (ADR-022)
 - [ ] **3.4 OIDC and deploy pipeline** (`deploy.yml`)
   - [ ] IAM OIDC provider; deploy role trusted only for `repo:LeBattant/postinglens:ref:refs/heads/main`
   - [ ] Build + push to ECR → migrations (a "migrate" mode of the Lambda) → update function
@@ -453,7 +461,7 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F14 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | Named skills in other words were not normalized: "microservice architectures" (006 3/3) and "CI/CD pipelines" (007 2/3) mean Microservices and CI/CD, but the seed data has no such aliases. Each costs a miss and an extra. | Done (2026-11-29): aliases "microservice", "microservice architectures", "ci/cd pipeline(s)" in the seed data (`make seed` adds them to an existing database). Normalization is code, so extraction and profiles both get it, and 2.8's prompt comparison is not distorted by it |
 | F15 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | The title kept the gender marker "(m/w/d)" in 3/3 runs of the German posting (005). | 2.8 `extract_v3` candidate. Baseline (2026-11-30, 40 cases x 3): 4 of 4 titles with a marker kept it, 3/3 runs each: "(m/w/d)" (005, 012, 036), "(H/F)" (013). v3 (2026-11-30): fixed, `title` 1.00 |
 | F16 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | Two labels the model disagrees with every run, both arguably label questions: "Swedish is not required" was listed as an optional language (007 3/3; the guide says leave it out, and for matching both are the same), and "Very good written English" got level "very good written" (gold "very good"). | Decided (2026-11-29): a language said not to be needed is now listed as optional with no level (guide and case 007 changed); the English level rule stays ("very good" is the level, "written" is not) |
-| F17 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | Latency tail: 2 of 30 extractions took over 25 s (25.1 s, 34.4 s), and 1 of 62 API calls hit the 25 s client timeout and was retried. API Gateway stops waiting at about 30 s. | Phase 3: extraction may need to run asynchronously (or with a tighter budget) behind API Gateway; check before 3.x deploys it. Baseline (2026-11-30, 40 cases x 3): 3 of 240 calls timed out at 25 s and were retried; slowest extractions 38.6 s, 32.9 s and 32.0 s. v3 (2026-11-30): slower, mean 14.6 s per extraction (v2 8.6 s), 90th percentile 20.0 s, slowest 31.8 s; 4 of 120 over 25 s |
+| F17 | First eval (2026-11-29, `extract_v2`, 10 cases x 3 runs) | Latency tail: 2 of 30 extractions took over 25 s (25.1 s, 34.4 s), and 1 of 62 API calls hit the 25 s client timeout and was retried. API Gateway stops waiting at about 30 s. | Baseline (2026-11-30, 40 cases x 3): 3 of 240 calls timed out at 25 s and were retried; slowest extractions 38.6 s, 32.9 s and 32.0 s. v3 (2026-11-30): slower, mean 14.6 s per extraction (v2 8.6 s), 90th percentile 20.0 s, slowest 31.8 s; 4 of 120 over 25 s. Decided (2026-11-30, ADR-022): no API Gateway; Lambda behind a Function URL with a 120 s timeout, so extraction stays synchronous. |
 | F18 | Baseline (2026-11-30, 40 cases x 3) | Language levels are not put into English or reduced to the level: "courant", "vloeiend", "Sehr gute Deutschkenntnisse" kept as written (non-English cases: languages F1 0.46), "B2 or above" and "very good written" kept whole, and stated levels dropped ("Good English" became no level, 6 cases). `extract_v2` already says "values in English". | 2.8 `extract_v3` candidate: the level rule from the labelling guide, with examples. v3 (2026-11-30): mostly fixed, `languages` F1 0.95 (non-English cases 0.46 → 0.96); left: a stated "good" or "clear" still dropped (005, 012, 024, 035) |
 | F19 | Baseline (2026-11-30, 40 cases x 3) | Rules the guide has and `extract_v2` does not, each 2/3 or 3/3: "Staff" became senior (024), the agency's name was taken as company (034), "No degree required" became an education text (026), a year was guessed for "by Friday, 12 March" (027), seniority inferred from "3 à 5 ans" (013), "up to three years" became 0-3 (039), and the platform was dropped when its services were listed ("Azure: Functions, AKS", 012 3/3; AWS in 004 2/3) | 2.8 `extract_v3` candidate: state those rules in the prompt. v3 (2026-11-30): fixed except a guessed year once (024, 1/3) and the platform dropped once (012, 1/3) |
 | F20 | Baseline (2026-11-30, 40 cases x 3) | Two labels the model disagrees with every run, worth a second look: 038 location "Luxembourg" (the model says "Luxembourg City, Luxembourg", which the posting also says) and 035 "Embedded Linux" (labelled Linux). | Decided (2026-11-30): 038 is now "Luxembourg City, Luxembourg" (the most specific place the posting gives, a rule added to the guide); 035 stays Linux ("embedded" is a qualifier, rule 5) |
