@@ -1,0 +1,317 @@
+# PostingLens on AWS
+
+Every step that creates the AWS resources (step 3.3 of the [roadmap](../docs/roadmap.md)), and
+the teardown that removes them all. The layout and its reasons are in
+[ADR-022](../docs/decisions.md#adr-022-lambda-behind-a-function-url-not-api-gateway) (Lambda
+behind a Function URL) and
+[ADR-023](../docs/decisions.md#adr-023-public-rds-closed-by-tls-and-credentials-lambda-outside-a-vpc)
+(public RDS, closed by TLS and credentials).
+
+```
+browser ── HTTPS ──> Lambda Function URL ──> Lambda "postinglens" (container image from ECR)
+                                               ├── TLS, verify-full ──> RDS Postgres 17 + pgvector
+                                               ├── HTTPS ──> S3 bucket (uploaded postings)
+                                               ├── HTTPS ──> Secrets Manager (DATABASE_URL, OPENAI_API_KEY)
+                                               └── HTTPS ──> OpenAI
+```
+
+The commands are for **PowerShell** with the AWS CLI v2, run from the repository root, one at a
+time, checking each result before the next. They are deliberately plain CLI calls, not
+infrastructure as code (that is stretch goal S.3). Everything is tagged `project=postinglens`,
+which the last step of the teardown uses to check that nothing is left.
+
+**This creates resources that cost money** (about $18 a month while the database runs; see
+[Costs](#costs)). The AWS Budget from step 0.1 should exist before you start.
+
+## 0. Session variables
+
+Run this block at the start of every PowerShell session that uses the commands below. It only
+reads; later steps fill in the rest, and the lookups at the end work again in a new session once
+the resources exist.
+
+```powershell
+$env:AWS_PROFILE = "<your IAM Identity Center profile>"
+aws sso login
+$Region = "us-west-2"
+$env:AWS_DEFAULT_REGION = $Region
+$Account = aws sts get-caller-identity --query Account --output text
+$Registry = "$Account.dkr.ecr.$Region.amazonaws.com"
+$Repo = "$Registry/postinglens"
+$Bucket = "postinglens-uploads-$Account"
+```
+
+Once the resources exist, these get the rest back in a new session:
+
+```powershell
+$DbHost = aws rds describe-db-instances --db-instance-identifier postinglens --query "DBInstances[0].Endpoint.Address" --output text
+$SecretArn = aws secretsmanager describe-secret --secret-id postinglens/app --query ARN --output text
+$RoleArn = aws iam get-role --role-name postinglens-lambda --query Role.Arn --output text
+$ApiUrl = aws lambda get-function-url-config --function-name postinglens --query FunctionUrl --output text
+```
+
+`us-west-2` is a suggestion: any region with RDS PostgreSQL 17 and `db.t4g.micro` works. Pick
+once; every resource below lives in it.
+
+## 1. Container registry and the first image
+
+The image is built from the current commit, so build from a clean, merged `main`.
+
+```powershell
+aws ecr create-repository --repository-name postinglens --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=true --tags Key=project,Value=postinglens
+aws ecr put-lifecycle-policy --repository-name postinglens --lifecycle-policy-text file://infra/ecr-lifecycle.json
+aws ecr get-login-password | docker login --username AWS --password-stdin $Registry
+$Tag = git rev-parse --short=12 HEAD
+docker build --target lambda --platform linux/amd64 --provenance=false --sbom=false -t "${Repo}:$Tag" .
+docker push "${Repo}:$Tag"
+```
+
+- Tags are immutable: a tag is a commit, and pushing the same commit twice fails instead of
+  silently replacing the image Lambda runs.
+- `--provenance=false --sbom=false`: Lambda refuses images whose manifest carries build
+  attestations, which Docker Desktop adds by default.
+- The lifecycle policy keeps the 10 newest images.
+
+## 2. Database (RDS PostgreSQL 17)
+
+A parameter group that requires TLS and logs connections, a security group that opens 5432 (the
+reason it is open to everyone is in ADR-023), and the instance. The master password is
+generated and stored by RDS in its own Secrets Manager secret; nobody types it.
+
+```powershell
+$PgVersion = aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'17.')]|[-1].EngineVersion" --output text
+$PgVersion
+aws rds create-db-parameter-group --db-parameter-group-name postinglens-pg17 --db-parameter-group-family postgres17 --description "PostingLens: TLS required, connections logged" --tags Key=project,Value=postinglens
+aws rds modify-db-parameter-group --db-parameter-group-name postinglens-pg17 --parameters "ParameterName=rds.force_ssl,ParameterValue=1,ApplyMethod=pending-reboot" "ParameterName=log_connections,ParameterValue=1,ApplyMethod=pending-reboot"
+$VpcId = aws ec2 describe-vpcs --filters Name=is-default,Values=true --query "Vpcs[0].VpcId" --output text
+$DbSg = aws ec2 create-security-group --group-name postinglens-db --description "PostingLens RDS: 5432 from anywhere, TLS and credentials are the control (ADR-023)" --vpc-id $VpcId --tag-specifications "ResourceType=security-group,Tags=[{Key=project,Value=postinglens}]" --query GroupId --output text
+aws ec2 authorize-security-group-ingress --group-id $DbSg --protocol tcp --port 5432 --cidr 0.0.0.0/0
+aws logs create-log-group --log-group-name /aws/rds/instance/postinglens/postgresql --tags project=postinglens
+aws logs put-retention-policy --log-group-name /aws/rds/instance/postinglens/postgresql --retention-in-days 14
+aws rds create-db-instance --db-instance-identifier postinglens --engine postgres --engine-version $PgVersion --db-instance-class db.t4g.micro --allocated-storage 20 --storage-type gp3 --storage-encrypted --db-name postinglens --master-username pl_admin --manage-master-user-password --publicly-accessible --vpc-security-group-ids $DbSg --db-parameter-group-name postinglens-pg17 --no-multi-az --backup-retention-period 1 --auto-minor-version-upgrade --deletion-protection --enable-cloudwatch-logs-exports postgresql --tags Key=project,Value=postinglens
+aws rds wait db-instance-available --db-instance-identifier postinglens
+$DbHost = aws rds describe-db-instances --db-instance-identifier postinglens --query "DBInstances[0].Endpoint.Address" --output text
+```
+
+- `pending-reboot` works for every parameter; the group is attached when the instance is
+  created, so the values apply from its first start.
+- `$PgVersion` should print a 17.x version. pgvector 0.8 (what `docker-compose.yml` runs) is
+  available on RDS from 17.1.
+- If `describe-vpcs` prints `None`, the account has no default VPC: `aws ec2 create-default-vpc`
+  creates one, then run that line again.
+- Creating the instance takes about 10 minutes; `wait` returns when it is ready.
+
+## 3. App role and the vector extension
+
+Run once, as the master user, with `psql` from the local pgvector image and the same TLS check
+the Lambda uses ([infra/rds-bootstrap.sql](rds-bootstrap.sql)). The app role's password is
+random, generated by AWS, and never typed or shown.
+
+```powershell
+$MasterSecretArn = aws rds describe-db-instances --db-instance-identifier postinglens --query "DBInstances[0].MasterUserSecret.SecretArn" --output text
+$Master = aws secretsmanager get-secret-value --secret-id $MasterSecretArn --query SecretString --output text | ConvertFrom-Json
+$AppPassword = aws secretsmanager get-random-password --password-length 40 --exclude-punctuation --query RandomPassword --output text
+docker run --rm -e "PGPASSWORD=$($Master.password)" -v "${PWD}\infra:/infra:ro" -v "${PWD}\certs:/certs:ro" pgvector/pgvector:0.8.0-pg17 psql "host=$DbHost dbname=postinglens user=pl_admin sslmode=verify-full sslrootcert=/certs/rds-global-bundle.pem" -v ON_ERROR_STOP=1 -v "app_password=$AppPassword" -f /infra/rds-bootstrap.sql
+Remove-Variable Master
+```
+
+It prints `CREATE EXTENSION`, `CREATE ROLE`, `GRANT`, `GRANT`. Keep this PowerShell session open
+until step 5: `$AppPassword` exists only in it and goes into the secret there.
+
+## 4. Schema, skill aliases and an API key
+
+The database is reachable from your machine (ADR-023), so the migrations and the seed run
+locally, as the app role, with TLS verified against the same CA bundle. Until the deploy
+pipeline (3.4) has its migrate mode, this is how migrations reach AWS.
+
+```powershell
+$env:DATABASE_URL = "postgresql+psycopg://postinglens_app:${AppPassword}@${DbHost}:5432/postinglens?sslmode=verify-full&sslrootcert=certs/rds-global-bundle.pem"
+uv run alembic upgrade head
+uv run python -m scripts.seed
+uv run python -m scripts.create_user --name "Demo user"
+Remove-Item Env:DATABASE_URL
+```
+
+- Save the API key `create_user` prints: it cannot be shown again.
+- **Do not skip `Remove-Item`**: while `DATABASE_URL` is set in this session, `make dev`,
+  `make migrate`, `make seed` and the demo scripts talk to the AWS database instead of the
+  local one.
+
+## 5. Uploads bucket
+
+Private (public access blocked, which is also the default for new buckets), TLS only, and
+encrypted at rest with S3's own keys (the default).
+
+```powershell
+aws s3api create-bucket --bucket $Bucket --create-bucket-configuration LocationConstraint=$Region
+aws s3api put-public-access-block --bucket $Bucket --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+aws s3api put-bucket-tagging --bucket $Bucket --tagging "TagSet=[{Key=project,Value=postinglens}]"
+$BucketPolicy = Join-Path $env:TEMP "postinglens-bucket-policy.json"
+[IO.File]::WriteAllText($BucketPolicy, (Get-Content infra/policies/uploads-bucket-policy.json -Raw).Replace("{{BUCKET}}", $Bucket))
+aws s3api put-bucket-policy --bucket $Bucket --policy "file://$BucketPolicy"
+Remove-Item $BucketPolicy
+```
+
+In `us-east-1` only, leave out `--create-bucket-configuration ...` (S3 rejects it there).
+
+## 6. The app's secret
+
+One secret, `postinglens/app`, a JSON object with the database URL (the app role, TLS verified
+against the bundle inside the image) and the OpenAI key. The Lambda reads it at cold start
+(`app/core/aws_secrets.py`); its configuration holds only the secret's name.
+
+Use a separate OpenAI key for AWS, with its own monthly limit in the OpenAI dashboard, so it
+can be revoked without touching local development. `Read-Host -AsSecureString` keeps it out of
+the screen and the PowerShell history; the temporary file avoids Windows PowerShell's broken
+quoting of JSON on the command line, and is deleted right after.
+
+```powershell
+$LambdaDbUrl = "postgresql+psycopg://postinglens_app:${AppPassword}@${DbHost}:5432/postinglens?sslmode=verify-full&sslrootcert=/var/task/certs/rds-global-bundle.pem"
+$OpenAiSecure = Read-Host "OpenAI API key for AWS" -AsSecureString
+$OpenAiKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($OpenAiSecure))
+$SecretFile = Join-Path $env:TEMP "postinglens-secret.json"
+[IO.File]::WriteAllText($SecretFile, (@{ DATABASE_URL = $LambdaDbUrl; OPENAI_API_KEY = $OpenAiKey } | ConvertTo-Json -Compress))
+aws secretsmanager create-secret --name postinglens/app --description "PostingLens Lambda settings: DATABASE_URL, OPENAI_API_KEY" --secret-string "file://$SecretFile" --tags Key=project,Value=postinglens
+Remove-Item $SecretFile
+Remove-Variable OpenAiKey, OpenAiSecure, LambdaDbUrl, AppPassword
+$SecretArn = aws secretsmanager describe-secret --secret-id postinglens/app --query ARN --output text
+```
+
+To change a value later (a new OpenAI key, a rotated password), `put-secret-value` with a new
+file the same way; running functions pick it up at their next cold start.
+
+## 7. Logs and the Lambda role
+
+The role may write to its own log group, read and write uploaded postings in its bucket (only
+under `postings/`), and read its one secret
+([infra/policies/lambda-permissions.json](policies/lambda-permissions.json)). Nothing else:
+no wildcards, no managed policies.
+
+```powershell
+aws logs create-log-group --log-group-name /aws/lambda/postinglens --tags project=postinglens
+aws logs put-retention-policy --log-group-name /aws/lambda/postinglens --retention-in-days 14
+aws iam create-role --role-name postinglens-lambda --assume-role-policy-document file://infra/policies/lambda-trust.json --tags Key=project,Value=postinglens
+$RolePolicy = Join-Path $env:TEMP "postinglens-lambda-policy.json"
+[IO.File]::WriteAllText($RolePolicy, (Get-Content infra/policies/lambda-permissions.json -Raw).Replace("{{REGION}}", $Region).Replace("{{ACCOUNT}}", $Account).Replace("{{BUCKET}}", $Bucket).Replace("{{SECRET_ARN}}", $SecretArn))
+aws iam put-role-policy --role-name postinglens-lambda --policy-name postinglens-lambda --policy-document "file://$RolePolicy"
+Remove-Item $RolePolicy
+$RoleArn = aws iam get-role --role-name postinglens-lambda --query Role.Arn --output text
+```
+
+The log group is created here, not by Lambda, so it has a retention period and the role does not
+need `logs:CreateLogGroup`.
+
+## 8. The function and its URL
+
+120 s timeout and the Function URL from ADR-022. The environment holds no secret, only the
+secret's name. Reserved concurrency 10 caps parallel copies (OpenAI spend in a flood, database
+connections).
+
+```powershell
+aws lambda create-function --function-name postinglens --package-type Image --code "ImageUri=${Repo}:$Tag" --role $RoleArn --timeout 120 --memory-size 1024 --environment "Variables={ENVIRONMENT=prod,LOG_LEVEL=INFO,STORAGE_BACKEND=s3,S3_BUCKET=$Bucket,APP_SECRET_ID=postinglens/app}" --tags project=postinglens
+aws lambda wait function-active-v2 --function-name postinglens
+aws lambda get-account-settings --query AccountLimit.ConcurrentExecutions
+aws lambda put-function-concurrency --function-name postinglens --reserved-concurrent-executions 10
+aws lambda create-function-url-config --function-name postinglens --auth-type NONE --cors file://infra/function-url-cors.json
+aws lambda add-permission --function-name postinglens --statement-id FunctionUrlPublic --action lambda:InvokeFunctionUrl --principal "*" --function-url-auth-type NONE
+aws lambda add-permission --function-name postinglens --statement-id FunctionUrlPublicInvoke --action lambda:InvokeFunction --principal "*" --invoked-via-function-url
+$ApiUrl = aws lambda get-function-url-config --function-name postinglens --query FunctionUrl --output text
+$ApiUrl
+```
+
+- If `create-function` says the role cannot be assumed, IAM has not caught up yet: wait ten
+  seconds and run it again.
+- If `get-account-settings` prints `10`, the account still has the new-account quota: skip
+  `put-function-concurrency` (it would fail; the quota is already the cap, ADR-022) and ask for
+  an increase in Service Quotas if you want the reserve.
+- `--auth-type NONE` makes the URL public; the API's own keys and rate limits (ADR-006,
+  ADR-015) decide who gets in. The two permissions say the same: anyone may call the function,
+  but only through its URL (`--invoked-via-function-url`), not through the Lambda API.
+- CORS allows only the Vite dev server for now. The CloudFront domain is added in 3.7.
+
+## 9. Check that it works
+
+The first request after a while waits for a cold start (a few seconds).
+
+```powershell
+Invoke-RestMethod "${ApiUrl}health"
+Invoke-RestMethod "${ApiUrl}ready"
+Invoke-RestMethod "${ApiUrl}postings" -Headers @{ "X-API-Key" = "<the key from step 4>" }
+```
+
+Expected: `status ok`; `status ok` with `database ok`; an empty list. A `/ready` that says
+`unavailable` means the database is unreachable or the TLS check failed: the function's log has
+the reason (`aws logs tail /aws/lambda/postinglens --since 10m`).
+
+These cost nothing beyond AWS. An extraction (`POST /postings`, then
+`POST /postings/{id}/extractions`) calls OpenAI: well under a cent, on the AWS key.
+
+## Updating the code
+
+Until the deploy pipeline (3.4) does it on every merge:
+
+```powershell
+aws ecr get-login-password | docker login --username AWS --password-stdin $Registry
+$Tag = git rev-parse --short=12 HEAD
+docker build --target lambda --platform linux/amd64 --provenance=false --sbom=false -t "${Repo}:$Tag" .
+docker push "${Repo}:$Tag"
+aws lambda update-function-code --function-name postinglens --image-uri "${Repo}:$Tag"
+```
+
+A change with a migration: run step 4's `alembic upgrade head` first (with the app role's
+password from the `postinglens/app` secret), then update the function.
+
+## Stopping the database when idle
+
+The database is most of the cost. Stopped, only its storage and backups are billed:
+
+```powershell
+aws rds stop-db-instance --db-instance-identifier postinglens
+aws rds start-db-instance --db-instance-identifier postinglens
+```
+
+AWS starts a stopped instance again by itself after 7 days. Step 3.10 makes stopping automatic.
+
+## Costs
+
+Rough monthly prices; they vary a little by region and are checked against the AWS Budget
+(0.1).
+
+| Resource | Running all month | Notes |
+|---|---|---|
+| RDS `db.t4g.micro` | ~$11.70 | stopped: $0 |
+| RDS storage, 20 GB gp3 | ~$2.30 | also while stopped |
+| Public IPv4 address of RDS | ~$3.65 | ADR-023 |
+| Secrets Manager, 2 secrets | $0.80 | `postinglens/app` and the RDS master secret |
+| ECR, up to 10 images | < $0.50 | shared layers are stored once |
+| Lambda, S3, CloudWatch Logs | ~$0 | at demo traffic, within the free tiers |
+| **Total** | **~$18.50** | about $7 with the database stopped |
+
+## Teardown
+
+Removes everything above, in an order where nothing is still in use when it is deleted. Run the
+[session variables](#0-session-variables) first.
+
+```powershell
+aws lambda delete-function --function-name postinglens
+aws logs delete-log-group --log-group-name /aws/lambda/postinglens
+aws iam delete-role-policy --role-name postinglens-lambda --policy-name postinglens-lambda
+aws iam delete-role --role-name postinglens-lambda
+aws secretsmanager delete-secret --secret-id postinglens/app --force-delete-without-recovery
+aws s3 rb "s3://$Bucket" --force
+aws rds modify-db-instance --db-instance-identifier postinglens --no-deletion-protection --apply-immediately
+aws rds delete-db-instance --db-instance-identifier postinglens --skip-final-snapshot --delete-automated-backups
+aws rds wait db-instance-deleted --db-instance-identifier postinglens
+aws rds delete-db-parameter-group --db-parameter-group-name postinglens-pg17
+aws ec2 delete-security-group --group-id (aws ec2 describe-security-groups --filters Name=group-name,Values=postinglens-db --query "SecurityGroups[0].GroupId" --output text)
+aws logs delete-log-group --log-group-name /aws/rds/instance/postinglens/postgresql
+aws ecr delete-repository --repository-name postinglens --force
+aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=postinglens --query "ResourceTagMappingList[].ResourceARN"
+```
+
+- The Function URL and its permissions go with the function; the RDS master secret goes with
+  the instance.
+- To keep the data, replace `--skip-final-snapshot` with
+  `--final-db-snapshot-identifier postinglens-final` (a snapshot is billed for its storage until
+  deleted).
+- The last command should print `[]`. The tagging API can lag a few minutes behind deletions,
+  so an ARN that is listed right after might still be on its way out; run it again later.
