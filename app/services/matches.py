@@ -3,6 +3,7 @@
 import json
 import logging
 import time
+from dataclasses import dataclass
 from datetime import date
 
 from pydantic import Field
@@ -89,9 +90,11 @@ def create_match(
     else:
         used_prompt = prompt_version
         try:
-            explanation, model = _explain(
-                db, llm, user, posting, profile, requirements, scores, prompt_version
+            context = ToolContext(
+                db=db, user=user, llm=llm, posting_id=posting.id, profile_id=profile.id
             )
+            explained = explain_match(context, requirements, scores, prompt_version=prompt_version)
+            explanation, model = explained.explanation, explained.model
         except LLMError as exc:
             db.rollback()  # whatever the tools left open; the scores are already computed
             error = (
@@ -126,37 +129,49 @@ def create_match(
     return match
 
 
-def _explain(
-    db: Session,
-    llm: LLMClient,
-    user: User,
-    posting: Posting,
-    profile: Profile,
-    requirements: PostingRequirements,
-    scores: MatchScores,
-    prompt_version: str,
-) -> tuple[str, str]:
-    prompt = load_prompt(prompt_version)
-    # Our own data, but built from untrusted text (skill names, titles come from the posting and
-    # the CV), so it is wrapped like any untrusted input.
-    match_data = json.dumps(
+@dataclass(frozen=True, slots=True)
+class ExplanationResult:
+    explanation: str
+    model: str
+    prompt_version: str
+
+
+def match_data(requirements: PostingRequirements, scores: MatchScores) -> str:
+    """The JSON the explainer reads; the judge (eval/judge.py) reads the same."""
+    return json.dumps(
         {"posting": requirements.model_dump(mode="json"), "match": scores.model_dump(mode="json")},
         ensure_ascii=False,
     )
+
+
+def explain_match(
+    context: ToolContext,
+    requirements: PostingRequirements,
+    scores: MatchScores,
+    *,
+    prompt_version: str = DEFAULT_PROMPT,
+) -> ExplanationResult:
+    """Explain without storing anything. Used by create_match and by the judge eval. The context
+    needs profile_id for get_profile_section."""
+    prompt = load_prompt(prompt_version)
+    # Our own data, but built from untrusted text (skill names, titles come from the posting and
+    # the CV), so it is wrapped like any untrusted input.
     result = run_structured(
-        ToolContext(db=db, user=user, llm=llm, posting_id=posting.id, profile_id=profile.id),
+        context,
         MatchExplanation,
         [
             Message.system(prompt.text),
-            Message.user(wrap_untrusted("match", match_data, "Explain this match.")),
+            Message.user(
+                wrap_untrusted("match", match_data(requirements, scores), "Explain this match.")
+            ),
         ],
-        meta=CallMeta(LLMCallPurpose.EXPLAIN, prompt.version, user.id),
+        meta=CallMeta(LLMCallPurpose.EXPLAIN, prompt.version, context.user.id),
         output=OUTPUT,
         tools=matching_tools(),
         max_tool_rounds=MAX_TOOL_ROUNDS,
         invalid_detail=INVALID_DETAIL,
     )
-    return result.value.explanation, result.model
+    return ExplanationResult(result.value.explanation, result.model, prompt.version)
 
 
 def list_matches(

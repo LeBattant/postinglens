@@ -44,25 +44,40 @@ def run_attempts(
     """Every case `runs` times. Returns the attempts sorted by case, then run.
 
     Jobs are queued run by run, so an eval stopped halfway has complete runs rather than all
-    tries of the first few cases. On Ctrl-C (or any error) queued jobs are cancelled before they
-    start: each one would be a paid API call.
+    tries of the first few cases.
     """
     jobs = [(case, run) for run in range(1, runs + 1) for case in cases]
-    attempts: list[Attempt] = []
+    attempts = run_parallel(
+        jobs, lambda job: _attempt(extract, job[0], job[1]), workers=workers, on_done=on_done
+    )
+    return sorted(attempts, key=lambda a: (a.case_id, a.run))
+
+
+def run_parallel[T, R](
+    items: Sequence[T],
+    work: Callable[[T], R],
+    *,
+    workers: int,
+    on_done: Callable[[R], None] = lambda _: None,
+) -> list[R]:
+    """`work` on every item, `workers` at a time; results in the order they finish.
+
+    On Ctrl-C (or any error) queued items are cancelled before they start: each one would be a
+    paid API call. Only the ones already running finish.
+    """
+    results: list[R] = []
     executor = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="eval")
     try:
-        futures: list[Future[Attempt]] = [
-            executor.submit(_attempt, extract, case, run) for case, run in jobs
-        ]
+        futures: list[Future[R]] = [executor.submit(work, item) for item in items]
         for future in as_completed(futures):
-            attempt = future.result()
-            attempts.append(attempt)
-            on_done(attempt)
+            result = future.result()
+            results.append(result)
+            on_done(result)
     except BaseException:
         executor.shutdown(wait=True, cancel_futures=True)
         raise
     executor.shutdown()
-    return sorted(attempts, key=lambda a: (a.case_id, a.run))
+    return results
 
 
 def _attempt(extract: Extract, case: GoldCase, run: int) -> Attempt:
