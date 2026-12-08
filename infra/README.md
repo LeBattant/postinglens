@@ -38,6 +38,7 @@ $Account = aws sts get-caller-identity --query Account --output text
 $Registry = "$Account.dkr.ecr.$Region.amazonaws.com"
 $Repo = "$Registry/postinglens"
 $Bucket = "postinglens-uploads-$Account"
+$EcrConfig = "$HOME\.docker-ecr"
 ```
 
 Once the resources exist, these get the rest back in a new session:
@@ -59,12 +60,22 @@ The image is built from the current commit, so build from a clean, merged `main`
 ```powershell
 aws ecr create-repository --repository-name postinglens --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=true --tags Key=project,Value=postinglens
 aws ecr put-lifecycle-policy --repository-name postinglens --lifecycle-policy-text file://infra/ecr-lifecycle.json
-aws ecr get-login-password | docker login --username AWS --password-stdin $Registry
+New-Item -ItemType Directory -Force $EcrConfig | Out-Null
+@{ auths = @{ $Registry = @{} } } | ConvertTo-Json | Set-Content -Encoding ascii "$EcrConfig\config.json"
+cmd /c "aws ecr get-login-password | docker --config $EcrConfig login --username AWS --password-stdin $Registry"
 $Tag = git rev-parse --short=12 HEAD
 docker build --target lambda --platform linux/amd64 --provenance=false --sbom=false -t "${Repo}:$Tag" .
-docker push "${Repo}:$Tag"
+docker --config $EcrConfig push "${Repo}:$Tag"
 ```
 
+- The ECR login has its own Docker config folder, `$EcrConfig`, for two Windows problems:
+  - Windows PowerShell 5.1 changes text piped into a program, and ECR answers the login with
+    `400 Bad Request`. Piping through `cmd /c` passes the token unchanged.
+  - The ECR token (about 3,000 characters) is too long for the Windows Credential Manager that
+    Docker Desktop stores logins in (`error storing credentials … The stub received bad data`).
+    A config that already lists the registry under `auths` makes Docker keep the token in that
+    file instead. It is stored unencrypted and expires after 12 hours; run the `cmd /c` login
+    line again after that.
 - Tags are immutable: a tag is a commit, and pushing the same commit twice fails instead of
   silently replacing the image Lambda runs.
 - `--provenance=false --sbom=false`: Lambda refuses images whose manifest carries build
@@ -250,10 +261,10 @@ These cost nothing beyond AWS. An extraction (`POST /postings`, then
 Until the deploy pipeline (3.4) does it on every merge:
 
 ```powershell
-aws ecr get-login-password | docker login --username AWS --password-stdin $Registry
+cmd /c "aws ecr get-login-password | docker --config $EcrConfig login --username AWS --password-stdin $Registry"
 $Tag = git rev-parse --short=12 HEAD
 docker build --target lambda --platform linux/amd64 --provenance=false --sbom=false -t "${Repo}:$Tag" .
-docker push "${Repo}:$Tag"
+docker --config $EcrConfig push "${Repo}:$Tag"
 aws lambda update-function-code --function-name postinglens --image-uri "${Repo}:$Tag"
 ```
 

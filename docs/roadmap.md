@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 2 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 3 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -412,24 +412,32 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     and the security group cannot single out a Lambda without a VPC, so the controls are
     verified TLS and a random password for a non-superuser app role. Demo data only: real users'
     CVs mean private subnets first (NAT instance or IPv6 egress)
-- [ ] **3.3 AWS resources**, every step and the teardown written in `infra/README.md`
+- [x] **3.3 AWS resources**, every step and the teardown written in `infra/README.md`
   - [x] Steps and teardown written (`infra/README.md`, PowerShell + AWS CLI), with the policy,
     CORS and bootstrap SQL files next to it. The bootstrap was checked locally: a master that is
     not a superuser, then every migration and the seed as `postinglens_app`
   - [x] Code for AWS: settings from the `postinglens/app` secret at cold start (`APP_SECRET_ID`,
     `app/core/aws_secrets.py`); the RDS CA bundle in the Lambda image (`certs/`)
-  - [ ] ECR repository
-  - [ ] RDS Postgres `db.t4g.micro` with the `vector` extension; public, TLS required, deletion
-    protection, minor version upgrades, Postgres log to CloudWatch (ADR-023)
-  - [ ] App role `postinglens_app` (not `rds_superuser`), created before the first migration.
+  - [x] ECR repository (`ca-central-1`), first image `53f5ea9f7927` pushed. On Windows the ECR
+    login needs its own Docker config and a `cmd /c` pipe (written in `infra/README.md` step 1)
+  - [x] RDS Postgres `db.t4g.micro` with the `vector` extension; public, TLS required, deletion
+    protection, minor version upgrades, Postgres log to CloudWatch (ADR-023). Postgres 17.12;
+    `rds.force_ssl` is already 1 by default on 17
+  - [x] App role `postinglens_app` (not `rds_superuser`), created before the first migration.
     The master user runs `CREATE EXTENSION vector` first: the initial migration does it with
-    `IF NOT EXISTS`, and the app role may not be allowed to create extensions
-  - [ ] RDS CA bundle in the Lambda image; `sslmode=verify-full` in the AWS `DATABASE_URL`
-  - [ ] Uploads bucket with public access blocked
-  - [ ] Secrets Manager: OpenAI key, database URL
-  - [ ] Least-privilege Lambda role (its bucket, its secrets, its logs)
-  - [ ] Lambda from the image (120 s timeout, reserved concurrency 10); Function URL with
-    CORS for the CloudFront domain and localhost (ADR-022)
+    `IF NOT EXISTS`, and the app role may not be allowed to create extensions. All five
+    migrations, 204 skill aliases and a demo user's API key applied as the app role
+  - [x] RDS CA bundle in the Lambda image; `sslmode=verify-full` in the AWS `DATABASE_URL`
+  - [x] Uploads bucket with public access blocked, HTTPS-only bucket policy
+  - [x] Secrets Manager: OpenAI key (a separate key for AWS, with its own spending cap),
+    database URL
+  - [x] Least-privilege Lambda role (its bucket, its secrets, its logs)
+  - [x] Lambda from the image (120 s timeout); Function URL with CORS for localhost (the
+    CloudFront domain is added in 3.7) (ADR-022). `/health` and `/ready` (database ok) answer
+    live; `/postings` without a key gives 401
+    - No reserved concurrency: a new account's Lambda limit is 10 in total, and AWS refuses a
+      reserve there. The account limit is the same cap for now
+  - Region `ca-central-1`, not the README's suggested `us-west-2`
 - [ ] **3.4 OIDC and deploy pipeline** (`deploy.yml`)
   - [ ] IAM OIDC provider; deploy role trusted only for `repo:LeBattant/postinglens:ref:refs/heads/main`
   - [ ] Build + push to ECR → migrations (a "migrate" mode of the Lambda) → update function
