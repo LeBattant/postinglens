@@ -5,6 +5,10 @@ name: Deploy
 # the Function URL points at the alias `live`, which moves to the new version last. If the
 # version does not answer /health and /ready afterwards, the alias moves back.
 #
+# A commit that changes nothing the image is built from (docs, tests, eval, infra files) is not
+# deployed: the job compares it with the commit that is live and stops early. A manual run
+# always deploys.
+#
 # AWS access is a role assumed through GitHub's OIDC token; there are no AWS keys in GitHub.
 # The role trusts this repository's main branch only (infra/policies/deploy-trust.json), so a
 # run started from any other branch cannot get credentials. Setup: infra/README.md, step 10.
@@ -43,6 +47,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ env.SHA }}
+          fetch-depth: 0 # the history back to the live commit, for the comparison below
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -57,8 +62,33 @@ jobs:
           echo "TAG=${SHA:0:12}" >> "$GITHUB_ENV"
           echo "IMAGE=$registry/postinglens:${SHA:0:12}" >> "$GITHUB_ENV"
 
+      # The paths are what the image is built from: the Dockerfile, .dockerignore and the files
+      # .dockerignore lets in. Change one list, change the other. The live version's description
+      # is its commit (set by "Publish a new version"); if that commit is not in the history (a
+      # version made by hand), the job deploys.
+      - name: Anything to deploy?
+        id: changes
+        run: |
+          live=$(aws lambda get-function-configuration --function-name "$FUNCTION" --qualifier "$ALIAS" --query Description --output text)
+          echo "Live: version of commit '$live'"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "Manual run: deploying"; deploy=true
+          elif ! git cat-file -e "${live}^{commit}" 2>/dev/null; then
+            echo "Live commit unknown: deploying"; deploy=true
+          else
+            changed=$(git diff --name-only "$live" "$SHA" -- Dockerfile .dockerignore pyproject.toml uv.lock alembic.ini certs/rds-global-bundle.pem app prompts)
+            if [ -n "$changed" ]; then
+              echo "Image inputs changed since $live:"; echo "$changed"; deploy=true
+            else
+              echo "Nothing the image is built from changed since $live: not deploying"; deploy=false
+              echo "Skipped: \`$TAG\` changes nothing the image is built from since \`$live\`, which stays live." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+
       # Tags are immutable (one tag per commit), so a re-run reuses the image it pushed before.
       - name: Build and push the Lambda image
+        if: steps.changes.outputs.deploy == 'true'
         run: |
           if aws ecr describe-images --repository-name postinglens --image-ids "imageTag=$TAG" >/dev/null 2>&1; then
             echo "$IMAGE is already in ECR"
@@ -69,6 +99,7 @@ jobs:
           docker push "$IMAGE"
 
       - name: Publish a new version
+        if: steps.changes.outputs.deploy == 'true'
         run: |
           previous=$(aws lambda get-alias --function-name "$FUNCTION" --name "$ALIAS" --query FunctionVersion --output text)
           echo "PREVIOUS=$previous" >> "$GITHUB_ENV"
@@ -83,6 +114,7 @@ jobs:
       # deploy here, with the alias still on the old version. One attempt: the CLI's default
       # retries would run the migration again after a slow cold start.
       - name: Migrate the database
+        if: steps.changes.outputs.deploy == 'true'
         env:
           AWS_MAX_ATTEMPTS: "1"
         run: |
@@ -94,11 +126,13 @@ jobs:
           jq -e '.status == "ok"' migrate.json >/dev/null
 
       - name: Switch the alias to the new version
+        if: steps.changes.outputs.deploy == 'true'
         run: |
           aws lambda update-alias --function-name "$FUNCTION" --name "$ALIAS" --function-version "$VERSION" --query FunctionVersion --output text
           echo "SWITCHED=true" >> "$GITHUB_ENV"
 
       - name: Check the live API
+        if: steps.changes.outputs.deploy == 'true'
         run: |
           url=$(aws lambda get-function-url-config --function-name "$FUNCTION" --qualifier "$ALIAS" --query FunctionUrl --output text)
           curl -sSf --retry 3 --retry-all-errors --max-time 30 "${url}health"; echo

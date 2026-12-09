@@ -3,7 +3,8 @@
 #
 # By default only the database starts (`make up`), and the API runs on the host with hot
 # reload (`make dev`). The `api` profile also runs the API from the local Docker image, the
-# way it runs anywhere else: `make api` (migrations first, then uvicorn on API_PORT).
+# way it runs anywhere else, and the frontend's dev server next to it: `make api` (migrations
+# first, then uvicorn on API_PORT, the frontend on WEB_PORT).
 name: postinglens
 
 services:
@@ -62,6 +63,29 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  # The frontend's Vite dev server, with the code mounted for hot reload. It forwards /api to
+  # the api service (vite.config.ts), so the browser talks to one origin and needs no CORS.
+  web:
+    profiles: [api]
+    image: node:26-slim
+    working_dir: /app
+    # npm ci inside the container: node_modules from Windows holds Windows-only binaries.
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && npm run dev -- --host 0.0.0.0"]
+    environment:
+      VITE_PROXY_TARGET: http://api:8000
+      # File changes on a Windows or macOS bind mount do not reach the container as events.
+      VITE_USE_POLLING: "1"
+    volumes:
+      - ./frontend:/app
+      - web_node_modules:/app/node_modules
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   pgdata:
   uploads:
+  web_node_modules:

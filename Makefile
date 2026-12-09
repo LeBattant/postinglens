@@ -3,7 +3,8 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge grading-sheet calibration eval-smoke eval-smoke-record api images
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge grading-sheet calibration eval-smoke eval-smoke-record api images \
+	web web-install web-check types
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -18,7 +19,11 @@ help:
 	@echo "up         start the docker compose stack in the background"
 	@echo "down       stop the stack (data is kept)"
 	@echo "logs       follow the stack's logs"
-	@echo "api        run the API from its Docker image on :8000 (migrations first); make down stops it"
+	@echo "api        run the API from its Docker image on :8000 and the frontend on :5173; make down stops them"
+	@echo "web        the frontend's dev server on :5173, against the API on :8000 (make dev)"
+	@echo "web-install  install the frontend's packages (npm ci)"
+	@echo "web-check  the frontend's CI: lint, format check, type check, tests, build"
+	@echo "types      the API's OpenAPI schema -> frontend/openapi.json -> TypeScript types"
 	@echo "images     build both images: postinglens:lambda (AWS) and postinglens:local"
 	@echo "db-shell   open psql inside the db container"
 	@echo "db-reset   stop the stack and DELETE its volumes (database, uploads)"
@@ -43,6 +48,24 @@ help:
 install:
 	uv sync
 	uv run pre-commit install
+
+web-install:
+	npm --prefix frontend ci
+
+web:
+	npm --prefix frontend run dev
+
+web-check:
+	npm --prefix frontend run lint
+	npm --prefix frontend run format:check
+	npm --prefix frontend run typecheck
+	npm --prefix frontend run test
+	npm --prefix frontend run build
+
+# After any change to an endpoint or a model: CI fails while these two files are out of date.
+types:
+	uv run python -m scripts.export_openapi
+	npm --prefix frontend run types
 
 dev: up migrate
 	uv run uvicorn app.main:app --reload

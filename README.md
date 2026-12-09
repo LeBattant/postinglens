@@ -106,17 +106,23 @@ graded. Measuring that led to the checks in code and to `judge_v2`.
 
 ## Run it locally
 
-Needs Python 3.12, [uv](https://docs.astral.sh/uv/), Docker and an OpenAI API key.
+Needs Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22.12 or newer, Docker and an
+OpenAI API key.
 
 ```bash
-make install                  # dependencies and the pre-commit hook
+make install web-install      # Python and frontend dependencies, the pre-commit hook
 cp .env.example .env          # then set OPENAI_API_KEY
 make up migrate seed demo=1   # Postgres with pgvector, the schema, skill aliases, a demo API key
 make dev                      # the API on http://localhost:8000 (docs at /docs)
+make web                      # in a second terminal: the app on http://localhost:5173
 ```
 
-`make test` runs the unit and integration tests (the integration tests need Docker). `make api`
-runs the API from its Docker image instead of `make dev` (the same port; `make down` stops it).
+Sign in to the app with the demo API key that `seed demo=1` printed. `make test` runs the
+backend's unit and integration tests (the integration tests need Docker), `make web-check` the
+frontend's lint, type check, tests and build. `make api` runs the API from its Docker image and
+the frontend's dev server next to it, instead of `make dev` and `make web` (the same ports;
+`make down` stops them). After changing an endpoint or a model, `make types` regenerates the
+frontend's API types; CI fails until they match.
 
 ## Design decisions
 

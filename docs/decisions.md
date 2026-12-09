@@ -867,3 +867,52 @@ Template:
     to a threshold over two periods later.
   - Cost per call is not a metric: `cost_usd` is logged as a string to keep its decimal
     precision, and the `llm_calls` table already answers cost questions.
+
+## ADR-026: Frontend: React 19, types generated from the OpenAPI schema, the API key in the browser
+- **Status:** Accepted
+- **Date:** 2026-12-09
+- **Context:** Step 3.6 builds the frontend: paste or upload a posting, extract it, match it
+  against a profile. The API authenticates with an API key per user (ADR-006) and has no login.
+  The plan named React 18; React 19 has been the current major for two years, and the current
+  Vite, React Router and testing libraries assume it.
+- **Decision:**
+  - **React 19, Vite, TypeScript strict** (plus `noUncheckedIndexedAccess` and
+    `exactOptionalPropertyTypes`), TanStack Query for server state, React Router for pages.
+    **TypeScript 5.9, not 7:** typescript-eslint and openapi-typescript do not support 7 yet.
+  - **Types from the API's own schema.** `scripts/export_openapi.py` writes FastAPI's OpenAPI
+    schema to `frontend/openapi.json`; openapi-typescript turns it into `src/api/schema.d.ts`;
+    openapi-fetch makes every call typed by path and method. Both files are committed, and CI
+    fails when either is out of date (`make types` fixes it), so a changed endpoint is a
+    TypeScript error in the frontend rather than a bug in the browser.
+  - **One error type.** Every failed call becomes an `ApiError` with the problem+json body
+    (ADR-006) and `Retry-After`; one function turns it into the sentence the user sees (API
+    unreachable, key refused, rate limited with the wait, validation, server error with the
+    request ID). Queries retry only network and 5xx failures; mutations never retry, since an
+    extraction costs money.
+  - **The API key is typed in once and kept for the session** (`sessionStorage`), or on the
+    device (`localStorage`) only when the user ticks "Remember on this device". It is checked
+    with `GET /me` before it is kept. A 401 on any later request signs out and says why.
+  - **No CORS in development:** the app calls `/api` on its own origin and the Vite dev server
+    forwards it to the API. On AWS the Function URL answers CORS (ADR-022); the build gets the
+    URL from `VITE_API_URL` (3.7).
+  - **Tests through the whole app:** Vitest + Testing Library render the real routes and
+    providers, and MSW answers at the network level, so a test covers the request, the loading
+    state and what is shown. Long calls (extraction, 10 to 30 s) have a visible elapsed-time
+    state, tested by holding the mocked response until the test releases it.
+- **Alternatives considered:**
+  - *React 18 as planned:* no reason to start a new app on the previous major.
+  - *Hand-written API types, or a generated client (orval, openapi-generator):* hand-written
+    types drift silently; a generated client is more code to review than openapi-fetch's typed
+    `GET`/`POST` over the same generated types.
+  - *A login with a session cookie:* the API has keys, not passwords, and a cookie session
+    would need CSRF protection and a cross-site cookie between CloudFront and the Function URL.
+    Right for real users; the demo hands out keys.
+  - *The key in memory only:* safest against XSS, but lost on every reload. Session storage
+    is the middle ground; the app renders no HTML from the API, which keeps XSS out of reach.
+- **Consequences:**
+  - A key in browser storage can be read by any script on the page; there is none besides the
+    app's own, and keys can be revoked (ADR-006). A demo key should be a demo user's.
+  - Uploads cannot be tested end to end under jsdom: Node's `fetch` cannot send a jsdom `File`.
+    The test checks the `FormData` our code hands to the client; a browser check confirmed the
+    real upload (2026-12-09), and the API's tests cover the rest.
+  - Two generated files in the repository (`openapi.json`, `schema.d.ts`), kept honest by CI.

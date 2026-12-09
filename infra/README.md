@@ -371,8 +371,10 @@ aws cloudwatch put-metric-alarm --alarm-name postinglens-5xx --alarm-description
 
 ## Updating the code
 
-The pipeline (step 10) deploys every merge to `main`, and the Actions tab's "Run workflow" on
-the Deploy workflow redeploys `main` by hand. The same steps from PowerShell, if the pipeline is
+The pipeline (step 10) deploys every merge to `main` that changes what the image is built from
+(the files `.dockerignore` lets in, the Dockerfile and `.dockerignore` itself); a commit that
+changes only docs, tests, eval or infra files is skipped and the live version stays. The Actions
+tab's "Run workflow" on the Deploy workflow always deploys `main`. The same steps from PowerShell, if the pipeline is
 not available:
 
 ```powershell
