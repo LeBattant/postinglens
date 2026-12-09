@@ -436,7 +436,8 @@ aws cloudfront wait distribution-deployed --id $DistributionId
   this account's distribution; a new account gets its own.
 - **The app itself is published by the pipeline** (the `web` job of `.github/workflows/deploy.yml`):
   its first run finds no `index.html` in the bucket and deploys. Until then the site answers
-  403. Run the Deploy workflow by hand to publish without a merge.
+  404 (CloudFront may list the bucket, so a missing file is a 404, not a 403). Run the Deploy
+  workflow by hand to publish without a merge.
 - **Check it:** open the printed URL, sign in with the API key from step 4 (the database must be
   running), and paste a posting. `curl.exe -sI "https://$WebDomain/postings"` shows
   `content-security-policy`, `strict-transport-security` and `x-frame-options: DENY`, and a
