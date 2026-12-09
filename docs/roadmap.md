@@ -457,15 +457,16 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
       deploys everything
   - Frontend build → `s3 sync` → CloudFront invalidation: moved to 3.7, with the bucket and the
     distribution it needs
-- [ ] **3.5 CloudWatch:** metrics (requests, errors, LLM latency, tokens), one dashboard,
+- 🔄 **3.5 CloudWatch:** metrics (requests, errors, LLM latency, tokens), one dashboard,
   one alarm on 5xx → SNS email (ADR-025, `infra/README.md` step 11)
-  - [ ] Requests, 4xx, 5xx, latency: the Function URL's own metrics; LLM latency (by purpose),
+  - [x] Requests, 4xx, 5xx, latency: the Function URL's own metrics; LLM latency (by purpose),
     tokens and failed calls: four metric filters on the existing `llm call` log line
     (`infra/cloudwatch/filter-*.json`), no app change. A unit test pins the fields they read
-  - [ ] Dashboard `postinglens` (`infra/cloudwatch/dashboard.json`): 6 graphs and 2 Logs
+  - [x] Dashboard `postinglens` (`infra/cloudwatch/dashboard.json`): 6 graphs and 2 Logs
     Insights tables (LLM calls by purpose, latest errors and warnings)
-  - [ ] Alarm `postinglens-5xx` → SNS topic `postinglens-alarms` → email, tested with
-    `set-alarm-state`
+  - [x] Alarm `postinglens-5xx` → SNS topic `postinglens-alarms` → email. Tested for real
+    (2026-12-09): `/ready` with the database stopped answered 503, ALARM email 80 s later
+  - The LLM graphs stay empty until the first extraction on AWS
 - [ ] **3.6 Frontend** (`frontend/`, React 18 + Vite + TypeScript strict)
   - [ ] TanStack Query, React Router, types from `openapi-typescript` (`make types`)
   - [ ] Pages: paste / upload posting → extracted fields → match against a profile
