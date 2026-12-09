@@ -1,6 +1,6 @@
 # PostingLens on AWS
 
-Every step that creates the AWS resources (steps 3.3 to 3.5 of the
+Every step that creates the AWS resources (steps 3.3 to 3.7 of the
 [roadmap](../docs/roadmap.md)), and the teardown that removes them all. The layout and its reasons are in
 [ADR-022](../docs/decisions.md#adr-022-lambda-behind-a-function-url-not-api-gateway) (Lambda
 behind a Function URL) and
@@ -9,7 +9,9 @@ behind a Function URL) and
 [ADR-024](../docs/decisions.md#adr-024-deploys-from-github-actions-through-oidc-versions-behind-an-alias).
 
 ```
-browser ── HTTPS ──> Function URL of alias "live" ──> Lambda "postinglens" (container image from ECR)
+browser ── HTTPS ──> CloudFront ── OAC ──> private S3 bucket (the built frontend)
+   │
+   └──── HTTPS ──> Function URL of alias "live" ──> Lambda "postinglens" (container image from ECR)
                                                ├── TLS, verify-full ──> RDS Postgres 17 + pgvector
                                                ├── HTTPS ──> S3 bucket (uploaded postings)
                                                ├── HTTPS ──> Secrets Manager (DATABASE_URL, OPENAI_API_KEY)
@@ -52,6 +54,9 @@ $DbHost = aws rds describe-db-instances --db-instance-identifier postinglens --q
 $SecretArn = aws secretsmanager describe-secret --secret-id postinglens/app --query ARN --output text
 $RoleArn = aws iam get-role --role-name postinglens-lambda --query Role.Arn --output text
 $ApiUrl = aws lambda get-function-url-config --function-name postinglens --qualifier live --query FunctionUrl --output text
+$WebBucket = "postinglens-web-$Account"
+$DistributionId = aws cloudfront list-distributions --query "DistributionList.Items[?Origins.Items[0].DomainName=='$WebBucket.s3.$Region.amazonaws.com'].Id | [0]" --output text
+$WebDomain = aws cloudfront get-distribution --id $DistributionId --query Distribution.DomainName --output text
 ```
 
 `us-west-2` is a suggestion: any region with RDS PostgreSQL 17 and `db.t4g.micro` works. Pick
@@ -250,7 +255,7 @@ $ApiUrl
   ADR-015) decide who gets in. The two permissions say the same: anyone may call the alias,
   but only through its URL (`--invoked-via-function-url`), not through the Lambda API. They are
   on the alias only, so nobody outside AWS can reach a version before `live` points at it.
-- CORS allows only the Vite dev server for now. The CloudFront domain is added in 3.7.
+- CORS allows only the Vite dev server here; step 12 adds the CloudFront domain.
 
 ## 9. Check that it works
 
@@ -369,7 +374,78 @@ aws cloudwatch put-metric-alarm --alarm-name postinglens-5xx --alarm-description
   503, which also sets the alarm off: the email then means "the database is stopped".
 - The dashboard is at CloudWatch → Dashboards → `postinglens`; it opens on the last 24 hours.
 
+## 12. Frontend hosting (S3 + CloudFront)
+
+The built app is static files in a private bucket that only CloudFront can read (Origin Access
+Control); the browser loads it from CloudFront and calls the API at the Function URL directly
+([ADR-027](../docs/decisions.md#adr-027-frontend-on-cloudfront-with-a-private-bucket-a-strict-csp-and-app-routes-in-a-cloudfront-function)).
+Paths like `/postings/123` are pages of the app, not files, so a CloudFront Function
+([infra/web/spa-rewrite.js](web/spa-rewrite.js)) serves `index.html` for any path without a file
+extension. A response headers policy adds a Content-Security-Policy that lets the page run only
+its own scripts and talk only to the API, plus HSTS, no framing and no referrer.
+
+```powershell
+$WebBucket = "postinglens-web-$Account"
+$ApiUrl = aws lambda get-function-url-config --function-name postinglens --qualifier live --query FunctionUrl --output text
+$ApiOrigin = $ApiUrl.TrimEnd("/")
+aws s3api create-bucket --bucket $WebBucket --create-bucket-configuration LocationConstraint=$Region
+aws s3api put-public-access-block --bucket $WebBucket --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+aws s3api put-bucket-tagging --bucket $WebBucket --tagging "TagSet=[{Key=project,Value=postinglens}]"
+$OacId = aws cloudfront create-origin-access-control --origin-access-control-config "Name=postinglens-web,Description=PostingLens frontend bucket,SigningProtocol=sigv4,SigningBehavior=always,OriginAccessControlOriginType=s3" --query OriginAccessControl.Id --output text
+$FnEtag = aws cloudfront create-function --name postinglens-spa --function-config "Comment=index.html for app routes,Runtime=cloudfront-js-2.0" --function-code fileb://infra/web/spa-rewrite.js --query ETag --output text
+aws cloudfront publish-function --name postinglens-spa --if-match $FnEtag --query FunctionSummary.Status --output text
+$FnArn = aws cloudfront describe-function --name postinglens-spa --stage LIVE --query FunctionSummary.FunctionMetadata.FunctionARN --output text
+$HeadersFile = Join-Path $env:TEMP "postinglens-headers.json"
+[IO.File]::WriteAllText($HeadersFile, (Get-Content infra/web/headers-policy.json -Raw).Replace("{{API_ORIGIN}}", $ApiOrigin))
+$HeadersId = aws cloudfront create-response-headers-policy --response-headers-policy-config "file://$HeadersFile" --query ResponseHeadersPolicy.Id --output text
+Remove-Item $HeadersFile
+$DistFile = Join-Path $env:TEMP "postinglens-distribution.json"
+[IO.File]::WriteAllText($DistFile, (Get-Content infra/web/distribution.json -Raw).Replace("{{BUCKET}}", $WebBucket).Replace("{{REGION}}", $Region).Replace("{{OAC_ID}}", $OacId).Replace("{{HEADERS_POLICY_ID}}", $HeadersId).Replace("{{FUNCTION_ARN}}", $FnArn))
+$DistributionId = aws cloudfront create-distribution-with-tags --distribution-config-with-tags "file://$DistFile" --query Distribution.Id --output text
+Remove-Item $DistFile
+$WebDomain = aws cloudfront get-distribution --id $DistributionId --query Distribution.DomainName --output text
+$WebPolicy = Join-Path $env:TEMP "postinglens-web-bucket-policy.json"
+[IO.File]::WriteAllText($WebPolicy, (Get-Content infra/policies/web-bucket-policy.json -Raw).Replace("{{BUCKET}}", $WebBucket).Replace("{{ACCOUNT}}", $Account).Replace("{{DISTRIBUTION_ID}}", $DistributionId))
+aws s3api put-bucket-policy --bucket $WebBucket --policy "file://$WebPolicy"
+Remove-Item $WebPolicy
+```
+
+Then the API's CORS gets the new origin, and the deploy role the right to publish the app:
+
+```powershell
+$Cors = (Get-Content infra/function-url-cors.json -Raw) | ConvertFrom-Json
+$Cors.AllowOrigins = @($Cors.AllowOrigins) + "https://$WebDomain"
+$CorsFile = Join-Path $env:TEMP "postinglens-cors.json"
+[IO.File]::WriteAllText($CorsFile, ($Cors | ConvertTo-Json -Compress))
+aws lambda update-function-url-config --function-name postinglens --qualifier live --cors "file://$CorsFile" --query Cors.AllowOrigins
+Remove-Item $CorsFile
+$DeployWeb = Join-Path $env:TEMP "postinglens-deploy-web.json"
+[IO.File]::WriteAllText($DeployWeb, (Get-Content infra/policies/deploy-web-permissions.json -Raw).Replace("{{BUCKET}}", $WebBucket).Replace("{{ACCOUNT}}", $Account).Replace("{{DISTRIBUTION_ID}}", $DistributionId))
+aws iam put-role-policy --role-name postinglens-deploy --policy-name postinglens-deploy-web --policy-document "file://$DeployWeb"
+Remove-Item $DeployWeb
+gh variable set WEB_BUCKET --body $WebBucket
+gh variable set WEB_DISTRIBUTION_ID --body $DistributionId
+aws cloudfront wait distribution-deployed --id $DistributionId
+"https://$WebDomain"
+```
+
+- `publish-function` prints `UNASSOCIATED`: published, not yet used by a distribution.
+- The distribution takes a few minutes to reach every edge location; `wait` returns when it has.
+- `update-function-url-config` prints both origins: `http://localhost:5173` and the
+  CloudFront domain. The domain is not in `infra/function-url-cors.json` because it belongs to
+  this account's distribution; a new account gets its own.
+- **The app itself is published by the pipeline** (the `web` job of `.github/workflows/deploy.yml`):
+  its first run finds no `index.html` in the bucket and deploys. Until then the site answers
+  403. Run the Deploy workflow by hand to publish without a merge.
+- **Check it:** open the printed URL, sign in with the API key from step 4 (the database must be
+  running), and paste a posting. `curl.exe -sI "https://$WebDomain/postings"` shows
+  `content-security-policy`, `strict-transport-security` and `x-frame-options: DENY`, and a
+  200 for a page that is not a file.
+
 ## Updating the code
+
+The frontend deploys the same way, from the `web` job, whenever something under `frontend/`
+changed since the build that is live (step 12).
 
 The pipeline (step 10) deploys every merge to `main` that changes what the image is built from
 (the files `.dockerignore` lets in, the Dockerfile and `.dockerignore` itself); a commit that
@@ -423,6 +499,7 @@ Rough monthly prices; they vary a little by region and are checked against the A
 | Secrets Manager, 2 secrets | $0.80 | `postinglens/app` and the RDS master secret |
 | ECR, up to 10 images | < $0.50 | shared layers are stored once |
 | Lambda, S3, CloudWatch Logs | ~$0 | at demo traffic, within the free tiers |
+| CloudFront, its function, the frontend bucket | ~$0 | CloudFront's always-free tier (1 TB out, 10 M requests, 2 M function runs a month); the bucket holds under 1 MB |
 | CloudWatch metrics, dashboard, alarm; SNS email | ~$0 | up to 8 custom metrics, 1 dashboard and 1 alarm are within the free tier (10, 3, 10); Logs Insights widgets scan a few MB per view |
 | **Total** | **~$18.50** | about $7 with the database stopped |
 
@@ -432,6 +509,21 @@ Removes everything above, in an order where nothing is still in use when it is d
 [session variables](#0-session-variables) first.
 
 ```powershell
+aws iam delete-role-policy --role-name postinglens-deploy --policy-name postinglens-deploy-web
+$Dist = (aws cloudfront get-distribution-config --id $DistributionId --output json) -join "`n" | ConvertFrom-Json
+$Dist.DistributionConfig.Enabled = $false
+$DistFile = Join-Path $env:TEMP "postinglens-distribution.json"
+[IO.File]::WriteAllText($DistFile, ($Dist.DistributionConfig | ConvertTo-Json -Depth 20 -Compress))
+aws cloudfront update-distribution --id $DistributionId --if-match $Dist.ETag --distribution-config "file://$DistFile" --query Distribution.Status
+Remove-Item $DistFile
+aws cloudfront wait distribution-deployed --id $DistributionId
+aws cloudfront delete-distribution --id $DistributionId --if-match (aws cloudfront get-distribution --id $DistributionId --query ETag --output text)
+aws cloudfront delete-function --name postinglens-spa --if-match (aws cloudfront describe-function --name postinglens-spa --query ETag --output text)
+$HeadersId = aws cloudfront list-response-headers-policies --type custom --query "ResponseHeadersPolicyList.Items[?ResponseHeadersPolicy.ResponseHeadersPolicyConfig.Name=='postinglens-web'].ResponseHeadersPolicy.Id | [0]" --output text
+aws cloudfront delete-response-headers-policy --id $HeadersId --if-match (aws cloudfront get-response-headers-policy --id $HeadersId --query ETag --output text)
+$OacId = aws cloudfront list-origin-access-controls --query "OriginAccessControlList.Items[?Name=='postinglens-web'].Id | [0]" --output text
+aws cloudfront delete-origin-access-control --id $OacId --if-match (aws cloudfront get-origin-access-control --id $OacId --query ETag --output text)
+aws s3 rb "s3://$WebBucket" --force
 aws cloudwatch delete-alarms --alarm-names postinglens-5xx
 aws cloudwatch delete-dashboards --dashboard-names postinglens
 aws sns delete-topic --topic-arn (aws sns list-topics --query "Topics[?ends_with(TopicArn, ':postinglens-alarms')].TopicArn | [0]" --output text)
@@ -457,6 +549,8 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=post
 - The alias, the versions, the Function URL and its permissions go with the function; the
   metric filters go with the log group; the RDS master secret goes with the instance. Metrics
   already published cannot be deleted; CloudWatch drops them after 15 months.
+- A CloudFront distribution can be deleted only once it is disabled and that change has
+  reached every edge location: the `wait` between the two takes a few minutes.
 - Skip `delete-open-id-connect-provider` if the provider was there before step 10 (another
   project's workflows use it).
 - To keep the data, replace `--skip-final-snapshot` with

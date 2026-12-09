@@ -916,3 +916,50 @@ Template:
     The test checks the `FormData` our code hands to the client; a browser check confirmed the
     real upload (2026-12-09), and the API's tests cover the rest.
   - Two generated files in the repository (`openapi.json`, `schema.d.ts`), kept honest by CI.
+
+## ADR-027: Frontend on CloudFront with a private bucket, a strict CSP, and app routes in a CloudFront Function
+- **Status:** Accepted
+- **Date:** 2026-12-09
+- **Context:** Step 3.7 hosts the frontend (ADR-026): static files from `vite build`, one
+  `index.html` and hashed assets. The pages are client-side routes (`/postings/123`) with no
+  file behind them. The app keeps the user's API key in browser storage, so script injection is
+  the risk that matters most. The API stays at its Function URL (ADR-022).
+- **Decision:**
+  - **A private S3 bucket behind CloudFront with Origin Access Control.** Public access
+    blocked; the bucket policy lets only this distribution read (`AWS:SourceArn`), and HTTPS is
+    required. CloudFront's default `*.cloudfront.net` certificate, no custom domain.
+    `PriceClass_100` (North America and Europe edges, the cheapest).
+  - **App routes in a CloudFront Function** (viewer request): a path whose last segment has no
+    file extension becomes `/index.html`. A missing asset stays a real 404, which matters
+    because the browser would otherwise run an HTML page as a script.
+  - **Security headers from a response headers policy:** a Content-Security-Policy that allows
+    only the site's own scripts and styles, `data:` images (the favicon), and network calls only
+    to the API's origin, with framing, `<base>` and form posts off; HSTS for a year;
+    `X-Frame-Options: DENY`; `Referrer-Policy: no-referrer`. The build has no inline script or
+    style, so nothing needs `unsafe-inline`.
+  - **Caching:** hashed assets `public, max-age=31536000, immutable`; `index.html` `no-cache`
+    and invalidated on each deploy, so a new build is live on the next page load. The managed
+    `CachingOptimized` policy, which follows those headers.
+  - **The browser calls the Function URL directly**, cross-origin: its CORS allows the
+    CloudFront domain and the dev server. Not proxied through CloudFront.
+  - **Deploys from the `web` job of `deploy.yml`, after the `api` job:** build with the live
+    Function URL as `VITE_API_URL`, upload assets, then `index.html`, then remove old files,
+    then invalidate `/index.html`. Skipped when nothing under `frontend/` changed since the live
+    build, whose commit is stored on `index.html` as metadata.
+- **Alternatives considered:**
+  - *Custom error responses (403 and 404 → `/index.html` with 200):* the usual SPA setup and
+    no function, but every missing asset also gets the HTML page with a 200.
+  - *S3 static website hosting:* the bucket would have to be public, and website endpoints
+    serve HTTP only.
+  - *The API behind the same CloudFront distribution (`/api/*`):* same origin, so no CORS. But
+    CloudFront's origin timeout is 30 s by default and 60 s at most without a quota request,
+    while an extraction can take longer (ADR-022), and it would be one more behavior to cache
+    correctly. CORS on the Function URL is already there.
+  - *Amplify Hosting:* the same CloudFront and S3 underneath, with its own build system,
+    and less to show about how they fit.
+- **Consequences:**
+  - Free at demo traffic (CloudFront's always-free tier) and no server to run.
+  - A CSP change means updating the response headers policy (`infra/web/headers-policy.json`);
+    a new API origin (another Function URL) needs it, or every call is blocked.
+  - The site's address is the distribution's `*.cloudfront.net` domain until a custom domain
+    (a certificate in `us-east-1`, a DNS record) is worth it.

@@ -1,0 +1,41 @@
+{
+  "DistributionConfig": {
+    "CallerReference": "postinglens-web",
+    "Comment": "PostingLens frontend (infra/README.md step 12)",
+    "Enabled": true,
+    "DefaultRootObject": "index.html",
+    "PriceClass": "PriceClass_100",
+    "HttpVersion": "http2and3",
+    "IsIPV6Enabled": true,
+    "Origins": {
+      "Quantity": 1,
+      "Items": [
+        {
+          "Id": "web-bucket",
+          "DomainName": "{{BUCKET}}.s3.{{REGION}}.amazonaws.com",
+          "OriginAccessControlId": "{{OAC_ID}}",
+          "S3OriginConfig": { "OriginAccessIdentity": "" }
+        }
+      ]
+    },
+    "DefaultCacheBehavior": {
+      "TargetOriginId": "web-bucket",
+      "ViewerProtocolPolicy": "redirect-to-https",
+      "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
+      "ResponseHeadersPolicyId": "{{HEADERS_POLICY_ID}}",
+      "Compress": true,
+      "AllowedMethods": {
+        "Quantity": 2,
+        "Items": ["GET", "HEAD"],
+        "CachedMethods": { "Quantity": 2, "Items": ["GET", "HEAD"] }
+      },
+      "FunctionAssociations": {
+        "Quantity": 1,
+        "Items": [{ "FunctionARN": "{{FUNCTION_ARN}}", "EventType": "viewer-request" }]
+      }
+    },
+    "ViewerCertificate": { "CloudFrontDefaultCertificate": true },
+    "Restrictions": { "GeoRestriction": { "RestrictionType": "none", "Quantity": 0 } }
+  },
+  "Tags": { "Items": [{ "Key": "project", "Value": "postinglens" }] }
+}

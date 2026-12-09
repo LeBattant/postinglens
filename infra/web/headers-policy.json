@@ -1,0 +1,19 @@
+{
+  "Name": "postinglens-web",
+  "Comment": "PostingLens frontend: CSP, HSTS, no framing, no referrer (ADR-027)",
+  "SecurityHeadersConfig": {
+    "ContentSecurityPolicy": {
+      "Override": true,
+      "ContentSecurityPolicy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src {{API_ORIGIN}}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    },
+    "ContentTypeOptions": { "Override": true },
+    "FrameOptions": { "Override": true, "FrameOption": "DENY" },
+    "ReferrerPolicy": { "Override": true, "ReferrerPolicy": "no-referrer" },
+    "StrictTransportSecurity": {
+      "Override": true,
+      "AccessControlMaxAgeSec": 31536000,
+      "IncludeSubdomains": false,
+      "Preload": false
+    }
+  }
+}

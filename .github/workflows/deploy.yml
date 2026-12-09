@@ -144,3 +144,86 @@ jobs:
         run: |
           aws lambda update-alias --function-name "$FUNCTION" --name "$ALIAS" --function-version "$PREVIOUS" --query FunctionVersion --output text
           echo "Version $VERSION failed its checks; $ALIAS is back on version $PREVIOUS" >> "$GITHUB_STEP_SUMMARY"
+
+  web:
+    # The frontend, after the API (a new page may need a new endpoint): built with the live
+    # Function URL as its API, uploaded to the private bucket behind CloudFront (ADR-027), and
+    # served from the next request on. Skipped when nothing under frontend/ changed since the
+    # build that is live; a manual run always deploys. Runs only when the api job succeeded,
+    # whether it deployed or found nothing to deploy.
+    needs: api
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.WEB_DISTRIBUTION_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # The live build's commit is stored on index.html (metadata "commit"); none yet means
+      # this is the first deploy.
+      - name: Anything to deploy?
+        id: changes
+        run: |
+          echo "TAG=${SHA:0:12}" >> "$GITHUB_ENV"
+          live=$(aws s3api head-object --bucket "$BUCKET" --key index.html --query Metadata.commit --output text 2>/dev/null || echo none)
+          echo "Live: build of commit '$live'"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "Manual run: deploying"; deploy=true
+          elif ! git cat-file -e "${live}^{commit}" 2>/dev/null; then
+            echo "No known live build: deploying"; deploy=true
+          else
+            # A failed diff stops the job (bash -e) rather than reading as "nothing changed".
+            changed=$(git diff --name-only "$live" "$SHA" -- frontend)
+            if [ -n "$changed" ]; then
+              echo "frontend/ changed since $live: deploying"; deploy=true
+            else
+              echo "Nothing in frontend/ changed since $live: not deploying"; deploy=false
+              echo "Frontend skipped: nothing in \`frontend/\` changed since \`$live\`." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v5
+        if: steps.changes.outputs.deploy == 'true'
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build with the live API's URL
+        if: steps.changes.outputs.deploy == 'true'
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          api=$(aws lambda get-function-url-config --function-name postinglens --qualifier live --query FunctionUrl --output text)
+          echo "API: $api"
+          VITE_API_URL="$api" npm run build
+
+      # Hashed assets first, cached for a year (a new build has new names), then index.html,
+      # which browsers and CloudFront must always revalidate, then the old assets go. A page
+      # loaded from the old index.html a moment before still finds its files until that last
+      # step.
+      - name: Upload to the bucket
+        if: steps.changes.outputs.deploy == 'true'
+        working-directory: frontend
+        run: |
+          aws s3 sync dist/assets "s3://$BUCKET/assets" --cache-control "public,max-age=31536000,immutable" --no-progress
+          aws s3 cp dist/index.html "s3://$BUCKET/index.html" --cache-control "no-cache" --metadata "commit=$TAG" --no-progress
+          aws s3 sync dist "s3://$BUCKET" --delete --exclude index.html --no-progress
+
+      - name: Invalidate index.html
+        if: steps.changes.outputs.deploy == 'true'
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths /index.html --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$id"
+          domain=$(aws cloudfront get-distribution --id "$DISTRIBUTION_ID" --query Distribution.DomainName --output text)
+          echo "Frontend \`$TAG\` deployed: https://$domain" >> "$GITHUB_STEP_SUMMARY"
