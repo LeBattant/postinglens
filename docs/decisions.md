@@ -777,8 +777,11 @@ Template:
   `update-function-code` replaces at once.
 - **Decision:**
   - **OIDC, no stored keys.** An IAM OIDC provider for `token.actions.githubusercontent.com` and
-    a role `postinglens-deploy` that trusts only `repo:LeBattant/postinglens:ref:refs/heads/main`
-    with audience `sts.amazonaws.com`. Its permissions: push to the one ECR repository; update,
+    a role `postinglens-deploy` that trusts only this repository's `main` branch, with audience
+    `sts.amazonaws.com`. The repository uses GitHub's immutable subject format, so the trusted
+    `sub` is `repo:LeBattant@22228778/postinglens@1448679424:ref:refs/heads/main`: owner and
+    repository IDs as well as names, so a repository re-created under the same name after a
+    rename or deletion cannot deploy. Its permissions: push to the one ECR repository; update,
     publish, invoke and re-alias the one function. Nothing that changes the function's role,
     environment or URL, and no access to the secret.
   - **The deploy runs after CI**, on `workflow_run` of a successful CI run for a push to `main`,

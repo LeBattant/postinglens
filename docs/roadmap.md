@@ -441,6 +441,9 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
 - [ ] **3.4 OIDC and deploy pipeline** (`deploy.yml`), ADR-024
   - [ ] IAM OIDC provider; deploy role trusted only for `repo:LeBattant/postinglens:ref:refs/heads/main`
     (`infra/policies/deploy-*.json`, `infra/README.md` step 10)
+    - The repository's tokens use GitHub's immutable subject (owner and repository IDs in
+      `sub`), so the trust policy names `repo:LeBattant@22228778/postinglens@1448679424:...`;
+      the first deploy failed on the name-only form
   - [ ] Build + push to ECR → migrations (a "migrate" mode of the Lambda) → update function
     - Migrate mode: `{"action": "migrate"}` invoked directly runs `alembic upgrade head`
       (`app/db/migrate.py`); CI's `images` job runs it in the real image against Postgres

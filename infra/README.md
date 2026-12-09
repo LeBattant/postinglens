@@ -295,6 +295,10 @@ gh variable set AWS_REGION --body $Region
 gh variable set AWS_DEPLOY_ROLE_ARN --body $DeployRoleArn
 ```
 
+- The trust policy names the repository the way its tokens do. This one uses GitHub's
+  immutable subject, `repo:<owner>@<owner id>/<repo>@<repo id>:ref:refs/heads/main`;
+  `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` prints the prefix a repository
+  uses (`sub_claim_prefix`). A fork or a copy of this repository must put its own there.
 - An account has one OIDC provider per URL. If `create-open-id-connect-provider` says it
   already exists, another project made it: use it as it is (the teardown then leaves it).
 - If the AWS CLI asks for `--thumbprint-list`, it is older than IAM's current behaviour (AWS
