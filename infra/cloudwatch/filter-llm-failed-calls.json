@@ -1,0 +1,13 @@
+{
+  "logGroupName": "/aws/lambda/postinglens",
+  "filterName": "postinglens-llm-failed-calls",
+  "filterPattern": "{ $.message = \"llm call\" && $.status = \"error\" }",
+  "metricTransformations": [
+    {
+      "metricName": "LLMFailedCalls",
+      "metricNamespace": "PostingLens",
+      "metricValue": "1",
+      "unit": "Count"
+    }
+  ]
+}

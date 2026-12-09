@@ -5,6 +5,7 @@ without the network or an API key, so these tests check our code against the SDK
 """
 
 import json
+import logging
 from collections import deque
 from collections.abc import Callable
 from decimal import Decimal
@@ -14,7 +15,7 @@ import httpx
 import openai
 import pytest
 
-from app.core.logging import request_id_var
+from app.core.logging import JsonFormatter, request_id_var
 from app.db.models import EMBEDDING_DIM, LLMCallPurpose, LLMCallStatus
 from app.llm.client import OpenAIClient, get_llm_client
 from app.llm.errors import LLMError
@@ -253,6 +254,34 @@ def test_each_call_is_recorded_with_cost_and_request_id(recorder: InMemoryRecord
     assert record.latency_ms >= 0
     # 60 uncached x $0.25 + 40 cached x $0.025 + 20 output x $2.00, per 1M tokens
     assert record.cost_usd == Decimal("0.000056")
+
+
+def _llm_call_lines(caplog: pytest.LogCaptureFixture) -> list[dict[str, Any]]:
+    """The "llm call" log lines exactly as CloudWatch receives them (JSON, ADR-005)."""
+    formatter = JsonFormatter()
+    lines = [json.loads(formatter.format(r)) for r in caplog.records]
+    return [line for line in lines if line["message"] == "llm call"]
+
+
+def test_llm_call_log_line_has_the_fields_cloudwatch_metrics_read(
+    recorder: InMemoryRecorder, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The metric filters in infra/cloudwatch/ (ADR-025) read these fields by name. They must be
+    # JSON numbers: a filter that reads a string publishes nothing, without any error.
+    api = FakeOpenAI(completion(prompt_tokens=100, completion_tokens=20), error(400, "nope"))
+    client = api.client(recorder)
+    with caplog.at_level(logging.INFO, logger="app.llm.client"):
+        _chat(client)
+        with pytest.raises(LLMError):
+            _chat(client)
+
+    ok, failed = _llm_call_lines(caplog)
+    assert ok["purpose"] == "extract"
+    assert ok["status"] == "ok"
+    assert (ok["input_tokens"], ok["output_tokens"]) == (100, 20)
+    assert isinstance(ok["latency_ms"], int)
+    assert failed["status"] == "error"
+    assert isinstance(failed["latency_ms"], int)
 
 
 # --- retries -------------------------------------------------------------------------------

@@ -1,0 +1,16 @@
+{
+  "logGroupName": "/aws/lambda/postinglens",
+  "filterName": "postinglens-llm-latency",
+  "filterPattern": "{ $.message = \"llm call\" }",
+  "metricTransformations": [
+    {
+      "metricName": "LLMLatency",
+      "metricNamespace": "PostingLens",
+      "metricValue": "$.latency_ms",
+      "unit": "Milliseconds",
+      "dimensions": {
+        "Purpose": "$.purpose"
+      }
+    }
+  ]
+}

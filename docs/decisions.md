@@ -822,3 +822,48 @@ Template:
     is far under the 75 GB limit since images live in ECR).
   - The frontend half of the pipeline (S3 sync, CloudFront invalidation) is added in 3.7, with
     the bucket and distribution it needs; the role gains those permissions then.
+
+## ADR-025: Metrics from the Function URL and from log metric filters
+- **Status:** Accepted
+- **Date:** 2026-12-09
+- **Context:** Step 3.5 asks for metrics on requests, errors, LLM latency and tokens, one
+  dashboard and one alarm on 5xx. The app already writes one JSON line per request and one
+  `llm call` line per OpenAI attempt with purpose, status, tokens and latency (ADR-005), and an
+  `llm_calls` row with the same figures. The budget leaves nothing for monitoring: CloudWatch
+  gives 10 custom metrics, 3 dashboards and 10 alarms free, then about $0.30 per metric a month.
+- **Decision:**
+  - **Requests, 4xx, 5xx and request latency from the Function URL's own metrics**
+    (`AWS/Lambda`, `FunctionName=postinglens`). They are free, need nothing in the app, and
+    count what the caller saw, including AWS's own 502 after a timeout or crash, which the app
+    never logs. Lambda's `Errors`, `Throttles` and `ConcurrentExecutions` go next to them.
+  - **LLM metrics from metric filters on the existing `llm call` log line**, in a `PostingLens`
+    namespace: `LLMLatency` with one dimension, `Purpose` (extraction's tool rounds and an
+    embedding are not comparable), and `LLMInputTokens`, `LLMOutputTokens` and `LLMFailedCalls`
+    without dimensions. At most 8 custom metrics with the five purposes, 7 in practice (`judge`
+    runs only locally): inside the free 10. Breakdowns that would need more dimensions
+    (tokens per purpose, per prompt version) are a Logs Insights table on the dashboard instead.
+  - **One alarm:** `Url5xxCount` summed over 5 minutes, at 1 or more, missing data counted as
+    OK, to an SNS topic with an email subscription, both on ALARM and back to OK.
+  - **A unit test pins the log line's field names and number types**, since a filter whose
+    field went missing or became a string publishes nothing and reports no error.
+- **Alternatives considered:**
+  - *Embedded Metric Format* (a `_aws` block in the log line, read by CloudWatch): precise and
+    also free of API calls, but it changes the log format ADR-005 set and adds code for figures
+    already in the logs. The way to go if a metric ever needs a value the log line lacks.
+  - *`PutMetricData` from the app:* an API call per LLM call (latency inside a request), an IAM
+    permission, and a cost per call. No.
+  - *Logs Insights only:* the same answers, but no alarm and no graph over time; kept for the
+    tables.
+  - *Metrics from the `llm_calls` table:* already the source for cost (2.x), but CloudWatch
+    cannot read it without a scheduled job.
+  - *Alarm on the app's `request` lines with status 500+:* misses AWS's 502s on timeouts.
+- **Consequences:**
+  - No app change for 3.5 except the test; metrics, dashboard and alarm are four filter files,
+    a dashboard body and CLI steps in `infra/README.md` step 11.
+  - Filters see only lines logged after they exist. Renaming a field in the `llm call` line
+    breaks a metric silently, which the unit test is there to catch.
+  - The alarm fires on every 5xx, including `/ready` answering 503 while the database is
+    stopped (3.10): at this traffic a single 5xx is worth an email, and a noisy alarm can move
+    to a threshold over two periods later.
+  - Cost per call is not a metric: `cost_usd` is logged as a string to keep its decimal
+    precision, and the `llm_calls` table already answers cost questions.

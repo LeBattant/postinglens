@@ -1,6 +1,6 @@
 # PostingLens on AWS
 
-Every step that creates the AWS resources (steps 3.3 and 3.4 of the
+Every step that creates the AWS resources (steps 3.3 to 3.5 of the
 [roadmap](../docs/roadmap.md)), and the teardown that removes them all. The layout and its reasons are in
 [ADR-022](../docs/decisions.md#adr-022-lambda-behind-a-function-url-not-api-gateway) (Lambda
 behind a Function URL) and
@@ -325,6 +325,50 @@ aws lambda remove-permission --function-name postinglens --statement-id Function
 Then the last five commands of [step 8](#8-the-function-its-alias-and-its-url), from
 `create-function-url-config` on.
 
+## 11. Metrics, dashboard and the 5xx alarm
+
+What the dashboard shows comes from two places
+([ADR-025](../docs/decisions.md#adr-025-metrics-from-the-function-url-and-from-log-metric-filters)):
+
+- **Requests, 4xx, 5xx and request latency** are the Function URL's own metrics
+  (`AWS/Lambda`: `UrlRequestCount`, `Url4xxCount`, `Url5xxCount`, `UrlRequestLatency`), free and
+  already there.
+- **LLM latency, tokens and failed calls** come from the `llm call` line the app already logs
+  for every OpenAI attempt (ADR-005). Four metric filters on the function's log group turn its
+  fields into metrics in the `PostingLens` namespace; the app does not change. Each filter is
+  a whole request in [infra/cloudwatch/](cloudwatch/), passed with `--cli-input-json`: Windows
+  PowerShell would strip the quotes inside a pattern given on the command line.
+
+The alarm emails when any request gets a 5xx within 5 minutes, and again when it clears.
+
+```powershell
+aws logs put-metric-filter --cli-input-json file://infra/cloudwatch/filter-llm-latency.json
+aws logs put-metric-filter --cli-input-json file://infra/cloudwatch/filter-llm-input-tokens.json
+aws logs put-metric-filter --cli-input-json file://infra/cloudwatch/filter-llm-output-tokens.json
+aws logs put-metric-filter --cli-input-json file://infra/cloudwatch/filter-llm-failed-calls.json
+$Dashboard = Join-Path $env:TEMP "postinglens-dashboard.json"
+[IO.File]::WriteAllText($Dashboard, (Get-Content infra/cloudwatch/dashboard.json -Raw).Replace("{{REGION}}", $Region))
+aws cloudwatch put-dashboard --dashboard-name postinglens --dashboard-body "file://$Dashboard"
+Remove-Item $Dashboard
+$TopicArn = aws sns create-topic --name postinglens-alarms --tags Key=project,Value=postinglens --query TopicArn --output text
+$AlarmEmail = Read-Host "Email address for alarms"
+aws sns subscribe --topic-arn $TopicArn --protocol email --notification-endpoint $AlarmEmail
+aws cloudwatch put-metric-alarm --alarm-name postinglens-5xx --alarm-description "PostingLens API answered 5xx (infra/README.md step 11)" --namespace AWS/Lambda --metric-name Url5xxCount --dimensions Name=FunctionName,Value=postinglens --statistic Sum --period 300 --evaluation-periods 1 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data notBreaching --alarm-actions $TopicArn --ok-actions $TopicArn --tags Key=project,Value=postinglens
+```
+
+- `put-dashboard` prints `"DashboardValidationMessages": []` when the body is valid.
+- **Confirm the subscription:** AWS sends an email with a link; until it is clicked, alarms
+  send nothing. `aws sns list-subscriptions-by-topic --topic-arn $TopicArn` shows
+  `PendingConfirmation` until then.
+- **Test the email** without breaking anything: this sets the alarm by hand, and it returns to
+  OK at its next evaluation (within 5 minutes), which sends the second email.
+  `aws cloudwatch set-alarm-state --alarm-name postinglens-5xx --state-value ALARM --state-reason "Testing the email"`
+- `notBreaching`: `Url5xxCount` has no data at all while nothing fails, which must count as OK.
+- The metric filters count only lines written after they exist, and the LLM graphs stay empty
+  until the first extraction on AWS. A request to `/ready` while the database is stopped answers
+  503, which also sets the alarm off: the email then means "the database is stopped".
+- The dashboard is at CloudWatch → Dashboards → `postinglens`; it opens on the last 24 hours.
+
 ## Updating the code
 
 The pipeline (step 10) deploys every merge to `main`, and the Actions tab's "Run workflow" on
@@ -377,6 +421,7 @@ Rough monthly prices; they vary a little by region and are checked against the A
 | Secrets Manager, 2 secrets | $0.80 | `postinglens/app` and the RDS master secret |
 | ECR, up to 10 images | < $0.50 | shared layers are stored once |
 | Lambda, S3, CloudWatch Logs | ~$0 | at demo traffic, within the free tiers |
+| CloudWatch metrics, dashboard, alarm; SNS email | ~$0 | up to 8 custom metrics, 1 dashboard and 1 alarm are within the free tier (10, 3, 10); Logs Insights widgets scan a few MB per view |
 | **Total** | **~$18.50** | about $7 with the database stopped |
 
 ## Teardown
@@ -385,6 +430,9 @@ Removes everything above, in an order where nothing is still in use when it is d
 [session variables](#0-session-variables) first.
 
 ```powershell
+aws cloudwatch delete-alarms --alarm-names postinglens-5xx
+aws cloudwatch delete-dashboards --dashboard-names postinglens
+aws sns delete-topic --topic-arn (aws sns list-topics --query "Topics[?ends_with(TopicArn, ':postinglens-alarms')].TopicArn | [0]" --output text)
 aws iam delete-role-policy --role-name postinglens-deploy --policy-name postinglens-deploy
 aws iam delete-role --role-name postinglens-deploy
 aws iam delete-open-id-connect-provider --open-id-connect-provider-arn "arn:aws:iam::${Account}:oidc-provider/token.actions.githubusercontent.com"
@@ -404,8 +452,9 @@ aws ecr delete-repository --repository-name postinglens --force
 aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=postinglens --query "ResourceTagMappingList[].ResourceARN"
 ```
 
-- The alias, the versions, the Function URL and its permissions go with the function; the RDS
-  master secret goes with the instance.
+- The alias, the versions, the Function URL and its permissions go with the function; the
+  metric filters go with the log group; the RDS master secret goes with the instance. Metrics
+  already published cannot be deleted; CloudWatch drops them after 15 months.
 - Skip `delete-open-id-connect-provider` if the provider was there before step 10 (another
   project's workflows use it).
 - To keep the data, replace `--skip-final-snapshot` with
