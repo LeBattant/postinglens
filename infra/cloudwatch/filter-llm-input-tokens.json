@@ -1,0 +1,13 @@
+{
+  "logGroupName": "/aws/lambda/postinglens",
+  "filterName": "postinglens-llm-input-tokens",
+  "filterPattern": "{ $.message = \"llm call\" }",
+  "metricTransformations": [
+    {
+      "metricName": "LLMInputTokens",
+      "metricNamespace": "PostingLens",
+      "metricValue": "$.input_tokens",
+      "unit": "Count"
+    }
+  ]
+}
