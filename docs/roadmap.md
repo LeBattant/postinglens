@@ -451,8 +451,10 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
       version, migrates with it, then moves the alias `live` (which owns the Function URL) to
       it; `/health` and `/ready` fail → the alias moves back
     - [x] The existing Function URL moved to the alias (`infra/README.md` step 10; the URL changes)
-    - [x] First deploys through the pipeline (2026-12-09): the merge of #39 and the trust
-      policy fix, both green; `live` moved each time
+    - [x] First deploys through the pipeline (2026-12-09): `28543b1` (#39, re-run after the
+      trust fix) as version 2, then `d875fd2` as version 3, migrated (`f1b08b7ab267`) and
+      checked live. A CI run cancelled by a newer push skips its deploy; the newer commit
+      deploys everything
   - Frontend build → `s3 sync` → CloudFront invalidation: moved to 3.7, with the bucket and the
     distribution it needs
 - [ ] **3.5 CloudWatch:** metrics (requests, errors, LLM latency, tokens), one dashboard,
