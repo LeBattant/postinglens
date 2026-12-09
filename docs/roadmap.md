@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 6 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 7 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -490,16 +490,19 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
       CI job `frontend` also runs Prettier and the generated-types check
   - Deploys skip commits that change nothing the Lambda image is built from (docs, tests,
     eval, infra, the frontend until 3.7). First skip: the merge of #41 (15 s, `3821fda` stays)
-- [ ] **3.7 Frontend hosting:** private S3 bucket behind CloudFront with Origin Access Control
+- [x] **3.7 Frontend hosting:** private S3 bucket behind CloudFront with Origin Access Control
   (ADR-027, `infra/README.md` step 12, `infra/web/`)
-  - [ ] Bucket, OAC, distribution; a CloudFront Function serves `index.html` for app routes
+  - [x] Bucket, OAC, distribution; a CloudFront Function serves `index.html` for app routes
     (a missing asset stays a 404); CSP, HSTS, no framing from a response headers policy
-  - [ ] Function URL CORS allows the CloudFront domain
-  - [ ] Frontend job in `deploy.yml`: build → `s3 sync` → CloudFront invalidation (from 3.4)
+  - [x] Function URL CORS allows the CloudFront domain
+  - [x] Frontend job in `deploy.yml`: build → `s3 sync` → CloudFront invalidation (from 3.4)
     - Job `web` after `api`: built with the live Function URL; assets cached a year, `index.html`
       never; skipped when `frontend/` did not change since the live build (its commit is on
       `index.html`); deploy role gets its own inline policy `postinglens-deploy-web`
-  - [ ] First deploy through the pipeline; signed in and used from the CloudFront URL
+  - [x] First deploy through the pipeline; signed in and used from the CloudFront URL
+    - 2026-12-09: the merge of #42 skipped the API and published `c3cae1b`; a posting pasted
+      and extracted from the CloudFront URL (every field right, required vs nice-to-have
+      split correctly); the LLM metrics got their first data (3 calls, 5,956 input tokens)
 - [ ] **3.8 Dependency scanning:** Dependabot (uv, npm, GitHub Actions) + `pip-audit` in CI
 - [ ] **3.9 Docs and README**
   - [ ] Summary + live demo link (or a 60-second GIF)
