@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 4 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 5 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -457,7 +457,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
       deploys everything
   - Frontend build → `s3 sync` → CloudFront invalidation: moved to 3.7, with the bucket and the
     distribution it needs
-- 🔄 **3.5 CloudWatch:** metrics (requests, errors, LLM latency, tokens), one dashboard,
+- [x] **3.5 CloudWatch:** metrics (requests, errors, LLM latency, tokens), one dashboard,
   one alarm on 5xx → SNS email (ADR-025, `infra/README.md` step 11)
   - [x] Requests, 4xx, 5xx, latency: the Function URL's own metrics; LLM latency (by purpose),
     tokens and failed calls: four metric filters on the existing `llm call` log line
