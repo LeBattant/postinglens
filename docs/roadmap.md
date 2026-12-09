@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 3 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 4 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -438,20 +438,21 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     - No reserved concurrency: a new account's Lambda limit is 10 in total, and AWS refuses a
       reserve there. The account limit is the same cap for now
   - Region `ca-central-1`, not the README's suggested `us-west-2`
-- [ ] **3.4 OIDC and deploy pipeline** (`deploy.yml`), ADR-024
-  - [ ] IAM OIDC provider; deploy role trusted only for `repo:LeBattant/postinglens:ref:refs/heads/main`
+- [x] **3.4 OIDC and deploy pipeline** (`deploy.yml`), ADR-024
+  - [x] IAM OIDC provider; deploy role trusted only for this repository's `main` branch
     (`infra/policies/deploy-*.json`, `infra/README.md` step 10)
     - The repository's tokens use GitHub's immutable subject (owner and repository IDs in
       `sub`), so the trust policy names `repo:LeBattant@22228778/postinglens@1448679424:...`;
       the first deploy failed on the name-only form
-  - [ ] Build + push to ECR → migrations (a "migrate" mode of the Lambda) → update function
+  - [x] Build + push to ECR → migrations (a "migrate" mode of the Lambda) → update function
     - Migrate mode: `{"action": "migrate"}` invoked directly runs `alembic upgrade head`
       (`app/db/migrate.py`); CI's `images` job runs it in the real image against Postgres
     - Runs after a successful CI on `main`, for the commit CI tested. Each deploy publishes a
       version, migrates with it, then moves the alias `live` (which owns the Function URL) to
       it; `/health` and `/ready` fail → the alias moves back
-    - [ ] The existing Function URL moved to the alias (`infra/README.md` step 10; the URL changes)
-    - [ ] First deploy through the pipeline
+    - [x] The existing Function URL moved to the alias (`infra/README.md` step 10; the URL changes)
+    - [x] First deploys through the pipeline (2026-12-09): the merge of #39 and the trust
+      policy fix, both green; `live` moved each time
   - Frontend build → `s3 sync` → CloudFront invalidation: moved to 3.7, with the bucket and the
     distribution it needs
 - [ ] **3.5 CloudWatch:** metrics (requests, errors, LLM latency, tokens), one dashboard,
