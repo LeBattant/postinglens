@@ -438,10 +438,19 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     - No reserved concurrency: a new account's Lambda limit is 10 in total, and AWS refuses a
       reserve there. The account limit is the same cap for now
   - Region `ca-central-1`, not the README's suggested `us-west-2`
-- [ ] **3.4 OIDC and deploy pipeline** (`deploy.yml`)
+- [ ] **3.4 OIDC and deploy pipeline** (`deploy.yml`), ADR-024
   - [ ] IAM OIDC provider; deploy role trusted only for `repo:LeBattant/postinglens:ref:refs/heads/main`
+    (`infra/policies/deploy-*.json`, `infra/README.md` step 10)
   - [ ] Build + push to ECR → migrations (a "migrate" mode of the Lambda) → update function
-  - [ ] Frontend build → `s3 sync` → CloudFront invalidation
+    - Migrate mode: `{"action": "migrate"}` invoked directly runs `alembic upgrade head`
+      (`app/db/migrate.py`); CI's `images` job runs it in the real image against Postgres
+    - Runs after a successful CI on `main`, for the commit CI tested. Each deploy publishes a
+      version, migrates with it, then moves the alias `live` (which owns the Function URL) to
+      it; `/health` and `/ready` fail → the alias moves back
+    - [ ] The existing Function URL moved to the alias (`infra/README.md` step 10; the URL changes)
+    - [ ] First deploy through the pipeline
+  - Frontend build → `s3 sync` → CloudFront invalidation: moved to 3.7, with the bucket and the
+    distribution it needs
 - [ ] **3.5 CloudWatch:** metrics (requests, errors, LLM latency, tokens), one dashboard,
   one alarm on 5xx → SNS email
 - [ ] **3.6 Frontend** (`frontend/`, React 18 + Vite + TypeScript strict)
@@ -452,6 +461,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [ ] Vitest + React Testing Library + MSW: form submit, loading, error, extraction rendering
   - [ ] Frontend service in compose; CI job: ESLint → `tsc --noEmit` → Vitest → `vite build`
 - [ ] **3.7 Frontend hosting:** private S3 bucket behind CloudFront with Origin Access Control
+  - [ ] Frontend job in `deploy.yml`: build → `s3 sync` → CloudFront invalidation (from 3.4)
 - [ ] **3.8 Dependency scanning:** Dependabot (uv, npm, GitHub Actions) + `pip-audit` in CI
 - [ ] **3.9 Docs and README**
   - [ ] Summary + live demo link (or a 60-second GIF)

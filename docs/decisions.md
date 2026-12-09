@@ -765,3 +765,57 @@ Template:
     Local development is unchanged (no TLS to the local container).
   - Reserved concurrency (ADR-022) keeps the number of connections far below what a
     `db.t4g.micro` allows, so no RDS Proxy (which would also need a VPC).
+
+## ADR-024: Deploys from GitHub Actions through OIDC, versions behind an alias
+- **Status:** Accepted
+- **Date:** 2026-12-09
+- **Context:** Step 3.4 automates what `infra/README.md` did by hand: build the Lambda image,
+  push it, migrate the database, update the function. Three questions: how GitHub gets into
+  AWS, where the migrations run, and in what order the new code and the new schema arrive. The
+  database is public but closed by its credentials (ADR-023), which live only in Secrets Manager.
+  The Function URL (ADR-022) was created on the function itself, so it serves `$LATEST`, which
+  `update-function-code` replaces at once.
+- **Decision:**
+  - **OIDC, no stored keys.** An IAM OIDC provider for `token.actions.githubusercontent.com` and
+    a role `postinglens-deploy` that trusts only `repo:LeBattant/postinglens:ref:refs/heads/main`
+    with audience `sts.amazonaws.com`. Its permissions: push to the one ECR repository; update,
+    publish, invoke and re-alias the one function. Nothing that changes the function's role,
+    environment or URL, and no access to the secret.
+  - **The deploy runs after CI**, on `workflow_run` of a successful CI run for a push to `main`,
+    and builds exactly the commit CI tested (`head_sha`), tagged with it.
+  - **Migrations run inside the new version (the "migrate mode")**: the same image, invoked
+    directly with `{"action": "migrate"}`, runs `alembic upgrade head` with the function's own
+    role and secret. The database credentials never reach GitHub. Only a direct invoke can send
+    that event, and only IAM principals with `lambda:InvokeFunction` (the deploy role) may make
+    one; the public reaches the function only through its URL, which always sends an HTTP event.
+  - **Versions behind an alias.** The Function URL moves to an alias `live`. A deploy updates
+    the code, publishes a version, migrates with that version, and only then moves `live` to it.
+    The public permissions are on the alias only, so a version is unreachable from outside until
+    it is live. If `/health` or `/ready` fail after the switch, the workflow moves `live` back.
+  - **Order: migrate, then serve.** Migrations must therefore keep working with the code
+    before them (add columns and tables; remove only in a later deploy, once no live version
+    uses them). Every migration so far is of that kind.
+- **Alternatives considered:**
+  - *An IAM user's access keys as GitHub secrets:* long-lived keys that work from anywhere,
+    to rotate by hand. OIDC tokens last minutes and only a run on `main` gets one.
+  - *Migrations from the GitHub runner* (the database is reachable, ADR-023): simplest, but the
+    deploy role would need the secret, putting the database password into CI.
+  - *A second function, `postinglens-migrate`, from the same image:* also migrates before the
+    switch, without an alias. But it is another function, log group and role permission to keep
+    in step, and it gives no rollback.
+  - *Keep the URL on `$LATEST` and migrate after `update-function-code`:* no URL change, but the
+    new code serves requests before its migration has run, and there is nothing to roll back to.
+  - *CodeDeploy traffic shifting (canary, linear) on the alias:* the managed version of the
+    same idea, with automatic rollback on alarms. More to set up for a demo with no traffic to
+    shift; possible later on the same alias.
+- **Consequences:**
+  - No AWS secret anywhere in GitHub; a fork or a branch cannot deploy.
+  - Rollback is one command (move the alias), for as long as ECR still keeps the image (10 newest).
+  - The Function URL changes once, while moving to the alias; nothing depended on it yet
+    (the frontend comes in 3.6).
+  - The deploy needs the database running. When it is stopped (3.10), the deploy fails at the
+    migration with the old version still live; start it and re-run.
+  - Versions accumulate (Lambda keeps every one; they cost nothing, and their total code size
+    is far under the 75 GB limit since images live in ECR).
+  - The frontend half of the pipeline (S3 sync, CloudFront invalidation) is added in 3.7, with
+    the bucket and distribution it needs; the role gains those permissions then.

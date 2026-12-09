@@ -1,0 +1,112 @@
+name: Deploy
+
+# Deploys the API after CI passes on main (ADR-024): the commit CI tested is built and pushed
+# to ECR, published as a new Lambda version, migrated by that version, and only then served:
+# the Function URL points at the alias `live`, which moves to the new version last. If the
+# version does not answer /health and /ready afterwards, the alias moves back.
+#
+# AWS access is a role assumed through GitHub's OIDC token; there are no AWS keys in GitHub.
+# The role trusts this repository's main branch only (infra/policies/deploy-trust.json), so a
+# run started from any other branch cannot get credentials. Setup: infra/README.md, step 10.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # A manual redeploy of main's latest commit (Actions tab, "Run workflow").
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # the OIDC token that the AWS role is assumed with
+
+# One deploy at a time, and a running one is never cancelled halfway through a migration.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  api:
+    # workflow_run fires for every CI run on main, including failed ones and pull requests whose
+    # head branch happens to be called main.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      FUNCTION: postinglens
+      ALIAS: live
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Image name
+        run: |
+          account=$(aws sts get-caller-identity --query Account --output text)
+          registry="$account.dkr.ecr.$AWS_REGION.amazonaws.com"
+          echo "REGISTRY=$registry" >> "$GITHUB_ENV"
+          echo "TAG=${SHA:0:12}" >> "$GITHUB_ENV"
+          echo "IMAGE=$registry/postinglens:${SHA:0:12}" >> "$GITHUB_ENV"
+
+      # Tags are immutable (one tag per commit), so a re-run reuses the image it pushed before.
+      - name: Build and push the Lambda image
+        run: |
+          if aws ecr describe-images --repository-name postinglens --image-ids "imageTag=$TAG" >/dev/null 2>&1; then
+            echo "$IMAGE is already in ECR"
+            exit 0
+          fi
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
+          docker build --target lambda --platform linux/amd64 --provenance=false --sbom=false -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Publish a new version
+        run: |
+          previous=$(aws lambda get-alias --function-name "$FUNCTION" --name "$ALIAS" --query FunctionVersion --output text)
+          echo "PREVIOUS=$previous" >> "$GITHUB_ENV"
+          aws lambda update-function-code --function-name "$FUNCTION" --image-uri "$IMAGE" --query LastUpdateStatus --output text
+          aws lambda wait function-updated-v2 --function-name "$FUNCTION"
+          version=$(aws lambda publish-version --function-name "$FUNCTION" --description "$TAG" --query Version --output text)
+          aws lambda wait published-version-active --function-name "$FUNCTION" --qualifier "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Version $version ($TAG); $ALIAS is on version $previous"
+
+      # The new version migrates the database before it serves anything. A failure stops the
+      # deploy here, with the alias still on the old version. One attempt: the CLI's default
+      # retries would run the migration again after a slow cold start.
+      - name: Migrate the database
+        env:
+          AWS_MAX_ATTEMPTS: "1"
+        run: |
+          aws lambda invoke --function-name "$FUNCTION" --qualifier "$VERSION" \
+            --cli-binary-format raw-in-base64-out --cli-read-timeout 180 \
+            --payload '{"action":"migrate"}' migrate.json > invoke.json
+          cat invoke.json migrate.json
+          if jq -e '.FunctionError' invoke.json >/dev/null; then exit 1; fi
+          jq -e '.status == "ok"' migrate.json >/dev/null
+
+      - name: Switch the alias to the new version
+        run: |
+          aws lambda update-alias --function-name "$FUNCTION" --name "$ALIAS" --function-version "$VERSION" --query FunctionVersion --output text
+          echo "SWITCHED=true" >> "$GITHUB_ENV"
+
+      - name: Check the live API
+        run: |
+          url=$(aws lambda get-function-url-config --function-name "$FUNCTION" --qualifier "$ALIAS" --query FunctionUrl --output text)
+          curl -sSf --retry 3 --retry-all-errors --max-time 30 "${url}health"; echo
+          curl -sSf --retry 3 --retry-all-errors --max-time 30 "${url}ready"; echo
+          echo "Deployed \`$TAG\` as version $VERSION (was $PREVIOUS): $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Roll back the alias
+        if: failure() && env.SWITCHED == 'true'
+        run: |
+          aws lambda update-alias --function-name "$FUNCTION" --name "$ALIAS" --function-version "$PREVIOUS" --query FunctionVersion --output text
+          echo "Version $VERSION failed its checks; $ALIAS is back on version $PREVIOUS" >> "$GITHUB_STEP_SUMMARY"

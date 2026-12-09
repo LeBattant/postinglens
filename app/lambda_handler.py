@@ -2,12 +2,18 @@
 
 A Function URL sends the same event format as an API Gateway HTTP API (payload 2.0), which
 Mangum turns into an ASGI request. The image's CMD names `app.lambda_handler.handler`.
+
+One more event, `{"action": "migrate"}`, runs the database migrations (ADR-024). Only a direct
+invoke can send it: that needs `lambda:InvokeFunction` in IAM (the deploy role has it), while the
+public may invoke the function only through its URL, which always sends an HTTP event.
 """
 
 import logging
+from typing import Any
 
 from mangum import Mangum
 from mangum.adapter import DEFAULT_TEXT_MIME_TYPES
+from mangum.types import LambdaContext
 
 from app.core.aws_secrets import load_secret_into_environ
 
@@ -28,8 +34,20 @@ logging.getLogger("mangum").setLevel(logging.WARNING)
 # instead of shutting it down, so there is nothing for the lifespan protocol to do.
 # Error bodies are application/problem+json (ADR-006). Mangum base64-encodes any type it does
 # not know as text, which would make them a third larger and unreadable in logs.
-handler = Mangum(
+http_handler = Mangum(
     app,
     lifespan="off",
     text_mime_types=[*DEFAULT_TEXT_MIME_TYPES, "application/problem+json"],
 )
+
+MIGRATE_EVENT = {"action": "migrate"}
+
+
+def handler(event: dict[str, Any], context: LambdaContext) -> dict[str, Any]:
+    if event == MIGRATE_EVENT:
+        # Imported here: the HTTP path never needs Alembic.
+        from app.db.migrate import upgrade_to_head
+
+        # A failed migration raises, so the invoke reports a FunctionError and the deploy stops.
+        return {"status": "ok", "revision": upgrade_to_head()}
+    return http_handler(event, context)
