@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 5 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 6 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -467,7 +467,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] Alarm `postinglens-5xx` → SNS topic `postinglens-alarms` → email. Tested for real
     (2026-12-09): `/ready` with the database stopped answered 503, ALARM email 80 s later
   - The LLM graphs stay empty until the first extraction on AWS
-- 🔄 **3.6 Frontend** (`frontend/`, React 19 + Vite + TypeScript strict), ADR-026
+- [x] **3.6 Frontend** (`frontend/`, React 19 + Vite + TypeScript strict), ADR-026
   - React 19 instead of 18 (the current major since 2024); TypeScript 5.9, because
     typescript-eslint and openapi-typescript do not support TypeScript 7 yet
   - [x] TanStack Query, React Router, types from `openapi-typescript` (`make types`)
@@ -489,9 +489,17 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     - Compose service `web` (profile `api`, with `make api`); `make web`, `make web-check`;
       CI job `frontend` also runs Prettier and the generated-types check
   - Deploys skip commits that change nothing the Lambda image is built from (docs, tests,
-    eval, infra, the frontend until 3.7)
+    eval, infra, the frontend until 3.7). First skip: the merge of #41 (15 s, `3821fda` stays)
 - [ ] **3.7 Frontend hosting:** private S3 bucket behind CloudFront with Origin Access Control
+  (ADR-027, `infra/README.md` step 12, `infra/web/`)
+  - [ ] Bucket, OAC, distribution; a CloudFront Function serves `index.html` for app routes
+    (a missing asset stays a 404); CSP, HSTS, no framing from a response headers policy
+  - [ ] Function URL CORS allows the CloudFront domain
   - [ ] Frontend job in `deploy.yml`: build → `s3 sync` → CloudFront invalidation (from 3.4)
+    - Job `web` after `api`: built with the live Function URL; assets cached a year, `index.html`
+      never; skipped when `frontend/` did not change since the live build (its commit is on
+      `index.html`); deploy role gets its own inline policy `postinglens-deploy-web`
+  - [ ] First deploy through the pipeline; signed in and used from the CloudFront URL
 - [ ] **3.8 Dependency scanning:** Dependabot (uv, npm, GitHub Actions) + `pip-audit` in CI
 - [ ] **3.9 Docs and README**
   - [ ] Summary + live demo link (or a 60-second GIF)
