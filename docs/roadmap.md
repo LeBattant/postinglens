@@ -467,13 +467,29 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] Alarm `postinglens-5xx` → SNS topic `postinglens-alarms` → email. Tested for real
     (2026-12-09): `/ready` with the database stopped answered 503, ALARM email 80 s later
   - The LLM graphs stay empty until the first extraction on AWS
-- [ ] **3.6 Frontend** (`frontend/`, React 18 + Vite + TypeScript strict)
-  - [ ] TanStack Query, React Router, types from `openapi-typescript` (`make types`)
-  - [ ] Pages: paste / upload posting → extracted fields → match against a profile
-  - [ ] Loading, error and empty states; basic form validation
-  - [ ] ESLint (react-hooks) + Prettier
-  - [ ] Vitest + React Testing Library + MSW: form submit, loading, error, extraction rendering
-  - [ ] Frontend service in compose; CI job: ESLint → `tsc --noEmit` → Vitest → `vite build`
+- 🔄 **3.6 Frontend** (`frontend/`, React 19 + Vite + TypeScript strict), ADR-026
+  - React 19 instead of 18 (the current major since 2024); TypeScript 5.9, because
+    typescript-eslint and openapi-typescript do not support TypeScript 7 yet
+  - [x] TanStack Query, React Router, types from `openapi-typescript` (`make types`)
+    - `scripts/export_openapi.py` writes `frontend/openapi.json`; openapi-fetch types every
+      call; CI fails if either generated file is out of date
+  - [x] Pages: paste / upload posting → extracted fields → match against a profile
+    - Sign-in with an API key (checked with `/me`; session storage unless "Remember"), postings
+      list and form, posting page (text, extraction, match), profiles from a CV, profile page
+  - [x] Loading, error and empty states; basic form validation
+    - Extraction shows elapsed seconds; errors from problem+json (rate limit with its wait,
+      request ID on server errors); a 401 signs out; limits checked before sending, and a test
+      compares them with the schema
+  - [x] ESLint (react-hooks) + Prettier: `strictTypeChecked`, React Compiler hook rules
+  - [x] Vitest + React Testing Library + MSW: form submit, loading, error, extraction rendering
+    - 21 tests through the real routes and providers. An upload cannot be sent under jsdom
+      (Node's fetch cannot read a jsdom File), so its test checks the FormData handed to the
+      client; a real upload was checked in Chrome against the local API
+  - [x] Frontend service in compose; CI job: ESLint → `tsc --noEmit` → Vitest → `vite build`
+    - Compose service `web` (profile `api`, with `make api`); `make web`, `make web-check`;
+      CI job `frontend` also runs Prettier and the generated-types check
+  - Deploys skip commits that change nothing the Lambda image is built from (docs, tests,
+    eval, infra, the frontend until 3.7)
 - [ ] **3.7 Frontend hosting:** private S3 bucket behind CloudFront with Origin Access Control
   - [ ] Frontend job in `deploy.yml`: build → `s3 sync` → CloudFront invalidation (from 3.4)
 - [ ] **3.8 Dependency scanning:** Dependabot (uv, npm, GitHub Actions) + `pip-audit` in CI
