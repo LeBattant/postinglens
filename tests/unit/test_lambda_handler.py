@@ -4,6 +4,7 @@ import json
 from typing import Any, cast
 from unittest.mock import MagicMock
 
+import pytest
 from mangum.types import LambdaContext
 
 from app.lambda_handler import handler
@@ -58,3 +59,32 @@ def test_problem_json_errors_are_returned_as_text_not_base64() -> None:
     assert response["headers"]["content-type"] == "application/problem+json"
     assert response["isBase64Encoded"] is False
     assert json.loads(response["body"])["status"] == 404
+
+
+def test_migrate_event_runs_the_migrations(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str | None] = []
+
+    def fake_upgrade(database_url: str | None = None) -> str:
+        calls.append(database_url)
+        return "abc123"
+
+    monkeypatch.setattr("app.db.migrate.upgrade_to_head", fake_upgrade)
+
+    result = handler({"action": "migrate"}, cast(LambdaContext, MagicMock()))
+
+    assert result == {"status": "ok", "revision": "abc123"}
+    assert calls == [None]  # the app's own DATABASE_URL, from the secret on AWS
+
+
+def test_an_http_event_never_triggers_a_migration(monkeypatch: pytest.MonkeyPatch) -> None:
+    def must_not_run(database_url: str | None = None) -> str:
+        raise AssertionError("migrations ran for an HTTP request")
+
+    monkeypatch.setattr("app.db.migrate.upgrade_to_head", must_not_run)
+
+    # What a Function URL sends for POST /?action=migrate with the same JSON as its body.
+    event = _function_url_event("POST", "/")
+    event["rawQueryString"] = "action=migrate"
+    event["body"] = json.dumps({"action": "migrate"})
+
+    assert handler(event, cast(LambdaContext, MagicMock()))["statusCode"] in {404, 405}

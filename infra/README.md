@@ -1,18 +1,22 @@
 # PostingLens on AWS
 
-Every step that creates the AWS resources (step 3.3 of the [roadmap](../docs/roadmap.md)), and
-the teardown that removes them all. The layout and its reasons are in
+Every step that creates the AWS resources (steps 3.3 and 3.4 of the
+[roadmap](../docs/roadmap.md)), and the teardown that removes them all. The layout and its reasons are in
 [ADR-022](../docs/decisions.md#adr-022-lambda-behind-a-function-url-not-api-gateway) (Lambda
 behind a Function URL) and
 [ADR-023](../docs/decisions.md#adr-023-public-rds-closed-by-tls-and-credentials-lambda-outside-a-vpc)
-(public RDS, closed by TLS and credentials).
+(public RDS, closed by TLS and credentials); the deploys in
+[ADR-024](../docs/decisions.md#adr-024-deploys-from-github-actions-through-oidc-versions-behind-an-alias).
 
 ```
-browser ── HTTPS ──> Lambda Function URL ──> Lambda "postinglens" (container image from ECR)
+browser ── HTTPS ──> Function URL of alias "live" ──> Lambda "postinglens" (container image from ECR)
                                                ├── TLS, verify-full ──> RDS Postgres 17 + pgvector
                                                ├── HTTPS ──> S3 bucket (uploaded postings)
                                                ├── HTTPS ──> Secrets Manager (DATABASE_URL, OPENAI_API_KEY)
                                                └── HTTPS ──> OpenAI
+
+GitHub Actions (main) ── OIDC ──> role "postinglens-deploy" ──> push image, publish version,
+                                                                migrate, move "live"
 ```
 
 The commands are for **PowerShell** with the AWS CLI v2, run from the repository root, one at a
@@ -47,7 +51,7 @@ Once the resources exist, these get the rest back in a new session:
 $DbHost = aws rds describe-db-instances --db-instance-identifier postinglens --query "DBInstances[0].Endpoint.Address" --output text
 $SecretArn = aws secretsmanager describe-secret --secret-id postinglens/app --query ARN --output text
 $RoleArn = aws iam get-role --role-name postinglens-lambda --query Role.Arn --output text
-$ApiUrl = aws lambda get-function-url-config --function-name postinglens --query FunctionUrl --output text
+$ApiUrl = aws lambda get-function-url-config --function-name postinglens --qualifier live --query FunctionUrl --output text
 ```
 
 `us-west-2` is a suggestion: any region with RDS PostgreSQL 17 and `db.t4g.micro` works. Pick
@@ -131,8 +135,9 @@ until step 5: `$AppPassword` exists only in it and goes into the secret there.
 ## 4. Schema, skill aliases and an API key
 
 The database is reachable from your machine (ADR-023), so the migrations and the seed run
-locally, as the app role, with TLS verified against the same CA bundle. Until the deploy
-pipeline (3.4) has its migrate mode, this is how migrations reach AWS.
+locally, as the app role, with TLS verified against the same CA bundle. The seed and the API
+key are only ever done this way; later migrations come with each deploy (step 10), from the
+Lambda's migrate mode.
 
 ```powershell
 $env:DATABASE_URL = "postgresql+psycopg://postinglens_app:${AppPassword}@${DbHost}:5432/postinglens?sslmode=verify-full&sslrootcert=certs/rds-global-bundle.pem"
@@ -211,21 +216,28 @@ $RoleArn = aws iam get-role --role-name postinglens-lambda --query Role.Arn --ou
 The log group is created here, not by Lambda, so it has a retention period and the role does not
 need `logs:CreateLogGroup`.
 
-## 8. The function and its URL
+## 8. The function, its alias and its URL
 
 120 s timeout and the Function URL from ADR-022. The environment holds no secret, only the
 secret's name. Reserved concurrency 10 caps parallel copies (OpenAI spend in a flood, database
 connections).
+
+The URL belongs to the alias `live`, not to the function itself (ADR-024): every deploy
+publishes a numbered version, migrates with it, and then moves `live` to it, so the code being
+deployed never serves a request before its migration has run, and going back is moving the
+alias.
 
 ```powershell
 aws lambda create-function --function-name postinglens --package-type Image --code "ImageUri=${Repo}:$Tag" --role $RoleArn --timeout 120 --memory-size 1024 --environment "Variables={ENVIRONMENT=prod,LOG_LEVEL=INFO,STORAGE_BACKEND=s3,S3_BUCKET=$Bucket,APP_SECRET_ID=postinglens/app}" --tags project=postinglens
 aws lambda wait function-active-v2 --function-name postinglens
 aws lambda get-account-settings --query AccountLimit.ConcurrentExecutions
 aws lambda put-function-concurrency --function-name postinglens --reserved-concurrent-executions 10
-aws lambda create-function-url-config --function-name postinglens --auth-type NONE --cors file://infra/function-url-cors.json
-aws lambda add-permission --function-name postinglens --statement-id FunctionUrlPublic --action lambda:InvokeFunctionUrl --principal "*" --function-url-auth-type NONE
-aws lambda add-permission --function-name postinglens --statement-id FunctionUrlPublicInvoke --action lambda:InvokeFunction --principal "*" --invoked-via-function-url
-$ApiUrl = aws lambda get-function-url-config --function-name postinglens --query FunctionUrl --output text
+$Version = aws lambda publish-version --function-name postinglens --description $Tag --query Version --output text
+aws lambda create-alias --function-name postinglens --name live --function-version $Version
+aws lambda create-function-url-config --function-name postinglens --qualifier live --auth-type NONE --cors file://infra/function-url-cors.json
+aws lambda add-permission --function-name postinglens --qualifier live --statement-id FunctionUrlPublic --action lambda:InvokeFunctionUrl --principal "*" --function-url-auth-type NONE
+aws lambda add-permission --function-name postinglens --qualifier live --statement-id FunctionUrlPublicInvoke --action lambda:InvokeFunction --principal "*" --invoked-via-function-url
+$ApiUrl = aws lambda get-function-url-config --function-name postinglens --qualifier live --query FunctionUrl --output text
 $ApiUrl
 ```
 
@@ -235,8 +247,9 @@ $ApiUrl
   `put-function-concurrency` (it would fail; the quota is already the cap, ADR-022) and ask for
   an increase in Service Quotas if you want the reserve.
 - `--auth-type NONE` makes the URL public; the API's own keys and rate limits (ADR-006,
-  ADR-015) decide who gets in. The two permissions say the same: anyone may call the function,
-  but only through its URL (`--invoked-via-function-url`), not through the Lambda API.
+  ADR-015) decide who gets in. The two permissions say the same: anyone may call the alias,
+  but only through its URL (`--invoked-via-function-url`), not through the Lambda API. They are
+  on the alias only, so nobody outside AWS can reach a version before `live` points at it.
 - CORS allows only the Vite dev server for now. The CloudFront domain is added in 3.7.
 
 ## 9. Check that it works
@@ -256,9 +269,63 @@ the reason (`aws logs tail /aws/lambda/postinglens --since 10m`).
 These cost nothing beyond AWS. An extraction (`POST /postings`, then
 `POST /postings/{id}/extractions`) calls OpenAI: well under a cent, on the AWS key.
 
+## 10. Deploy pipeline (GitHub Actions through OIDC)
+
+`.github/workflows/deploy.yml` deploys every commit on `main` once CI has passed on it
+(ADR-024). It gets into AWS with a role that trusts GitHub's OIDC token, and only for this
+repository's `main` branch ([infra/policies/deploy-trust.json](policies/deploy-trust.json)):
+there are no AWS keys stored in GitHub. The role may push to the `postinglens` repository,
+publish and invoke versions of the `postinglens` function, and move its aliases
+([infra/policies/deploy-permissions.json](policies/deploy-permissions.json)). It cannot change
+the function's role, environment or URL, read the secret, or touch anything else. Lambda does
+read the secret when the deploy invokes the new version to migrate, with the function's own role.
+
+```powershell
+aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com --tags Key=project,Value=postinglens
+$DeployTrust = Join-Path $env:TEMP "postinglens-deploy-trust.json"
+[IO.File]::WriteAllText($DeployTrust, (Get-Content infra/policies/deploy-trust.json -Raw).Replace("{{ACCOUNT}}", $Account))
+aws iam create-role --role-name postinglens-deploy --assume-role-policy-document "file://$DeployTrust" --max-session-duration 3600 --tags Key=project,Value=postinglens
+Remove-Item $DeployTrust
+$DeployPolicy = Join-Path $env:TEMP "postinglens-deploy-policy.json"
+[IO.File]::WriteAllText($DeployPolicy, (Get-Content infra/policies/deploy-permissions.json -Raw).Replace("{{REGION}}", $Region).Replace("{{ACCOUNT}}", $Account))
+aws iam put-role-policy --role-name postinglens-deploy --policy-name postinglens-deploy --policy-document "file://$DeployPolicy"
+Remove-Item $DeployPolicy
+$DeployRoleArn = aws iam get-role --role-name postinglens-deploy --query Role.Arn --output text
+gh variable set AWS_REGION --body $Region
+gh variable set AWS_DEPLOY_ROLE_ARN --body $DeployRoleArn
+```
+
+- An account has one OIDC provider per URL. If `create-open-id-connect-provider` says it
+  already exists, another project made it: use it as it is (the teardown then leaves it).
+- If the AWS CLI asks for `--thumbprint-list`, it is older than IAM's current behaviour (AWS
+  checks GitHub's certificate itself); update the CLI.
+- The two values are repository *variables*, not secrets: neither is secret, and the workflow
+  log shows them. Without `gh`: Settings → Secrets and variables → Actions → Variables.
+- The deploy needs the database running: the new version migrates before it serves. With the
+  database stopped (3.10), the deploy fails at "Migrate the database" and the alias stays on the
+  old version; start the database and re-run the workflow.
+
+### If the URL was made before the alias (3.3 as first written)
+
+A function URL created on the function itself always serves `$LATEST`, which `update-function-code`
+replaces before the migration runs. Move it to an alias once; the URL changes.
+
+```powershell
+$Version = aws lambda publish-version --function-name postinglens --description "before the pipeline" --query Version --output text
+aws lambda create-alias --function-name postinglens --name live --function-version $Version
+aws lambda delete-function-url-config --function-name postinglens
+aws lambda remove-permission --function-name postinglens --statement-id FunctionUrlPublic
+aws lambda remove-permission --function-name postinglens --statement-id FunctionUrlPublicInvoke
+```
+
+Then the last five commands of [step 8](#8-the-function-its-alias-and-its-url), from
+`create-function-url-config` on.
+
 ## Updating the code
 
-Until the deploy pipeline (3.4) does it on every merge:
+The pipeline (step 10) deploys every merge to `main`, and the Actions tab's "Run workflow" on
+the Deploy workflow redeploys `main` by hand. The same steps from PowerShell, if the pipeline is
+not available:
 
 ```powershell
 cmd /c "aws ecr get-login-password | docker --config $EcrConfig login --username AWS --password-stdin $Registry"
@@ -266,10 +333,21 @@ $Tag = git rev-parse --short=12 HEAD
 docker build --target lambda --platform linux/amd64 --provenance=false --sbom=false -t "${Repo}:$Tag" .
 docker --config $EcrConfig push "${Repo}:$Tag"
 aws lambda update-function-code --function-name postinglens --image-uri "${Repo}:$Tag"
+aws lambda wait function-updated-v2 --function-name postinglens
+$Version = aws lambda publish-version --function-name postinglens --description $Tag --query Version --output text
+aws lambda wait published-version-active --function-name postinglens --qualifier $Version
+[IO.File]::WriteAllText("$env:TEMP\migrate.json", '{"action":"migrate"}')
+aws lambda invoke --function-name postinglens --qualifier $Version --cli-binary-format raw-in-base64-out --cli-read-timeout 180 --payload "file://$env:TEMP\migrate.json" "$env:TEMP\migrate-out.json"
+Get-Content "$env:TEMP\migrate-out.json"
+aws lambda update-alias --function-name postinglens --name live --function-version $Version
 ```
 
-A change with a migration: run step 4's `alembic upgrade head` first (with the app role's
-password from the `postinglens/app` secret), then update the function.
+- `migrate-out.json` should say `"status": "ok"` with the newest revision. Anything else (or a
+  `FunctionError` in the invoke's output): stop there, the alias still serves the old version.
+- To go back to an earlier version:
+  `aws lambda update-alias --function-name postinglens --name live --function-version <n>`
+  (`aws lambda list-versions-by-function --function-name postinglens` lists them, with the
+  commit in the description). Only versions whose image ECR still keeps (the 10 newest) can run.
 
 ## Stopping the database when idle
 
@@ -303,6 +381,9 @@ Removes everything above, in an order where nothing is still in use when it is d
 [session variables](#0-session-variables) first.
 
 ```powershell
+aws iam delete-role-policy --role-name postinglens-deploy --policy-name postinglens-deploy
+aws iam delete-role --role-name postinglens-deploy
+aws iam delete-open-id-connect-provider --open-id-connect-provider-arn "arn:aws:iam::${Account}:oidc-provider/token.actions.githubusercontent.com"
 aws lambda delete-function --function-name postinglens
 aws logs delete-log-group --log-group-name /aws/lambda/postinglens
 aws iam delete-role-policy --role-name postinglens-lambda --policy-name postinglens-lambda
@@ -319,8 +400,10 @@ aws ecr delete-repository --repository-name postinglens --force
 aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=postinglens --query "ResourceTagMappingList[].ResourceARN"
 ```
 
-- The Function URL and its permissions go with the function; the RDS master secret goes with
-  the instance.
+- The alias, the versions, the Function URL and its permissions go with the function; the RDS
+  master secret goes with the instance.
+- Skip `delete-open-id-connect-provider` if the provider was there before step 10 (another
+  project's workflows use it).
 - To keep the data, replace `--skip-final-snapshot` with
   `--final-db-snapshot-identifier postinglens-final` (a snapshot is billed for its storage until
   deleted).

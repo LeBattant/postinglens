@@ -123,10 +123,25 @@ jobs:
 
   images:
     # Both Docker targets build from the lockfile (ADR-022), and the Lambda image answers a
-    # Function URL event through the Runtime Interface Emulator that the AWS base image ships.
+    # Function URL event through the Runtime Interface Emulator that the AWS base image ships,
+    # then runs its migrate mode (ADR-024) against a real Postgres.
     # Catches what the tests cannot: a runtime dependency only in the dev group, a file the
     # image does not copy, a handler path that does not import.
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:0.8.0-pg17
+        env:
+          POSTGRES_USER: postinglens
+          POSTGRES_PASSWORD: postinglens
+          POSTGRES_DB: postinglens
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postinglens -d postinglens"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v5
 
@@ -136,13 +151,31 @@ jobs:
       - name: Build the local image
         run: docker build --target local -t postinglens:local .
 
-      - name: Invoke the Lambda image with a Function URL event
+      # Host networking: the emulator listens on localhost:8080 and the database service is on
+      # localhost:5432.
+      - name: Start the Lambda image
+        run: >-
+          docker run -d --rm --name lambda --network host
+          -e DATABASE_URL=postgresql+psycopg://postinglens:postinglens@localhost:5432/postinglens
+          postinglens:lambda
+
+      - name: Invoke it with a Function URL event
         run: |
-          docker run -d --rm --name lambda -p 9000:8080 postinglens:lambda
           event='{"version":"2.0","rawPath":"/health","rawQueryString":"","headers":{"host":"ci"},"requestContext":{"http":{"method":"GET","path":"/health","sourceIp":"127.0.0.1"}},"isBase64Encoded":false}'
           for i in $(seq 1 20); do
-            out=$(curl -sf -XPOST localhost:9000/2015-03-31/functions/function/invocations -d "$event") && break
+            out=$(curl -sf -XPOST localhost:8080/2015-03-31/functions/function/invocations -d "$event") && break
             sleep 1
           done
           echo "$out"
           echo "$out" | python3 -c 'import json, sys; assert json.load(sys.stdin)["statusCode"] == 200'
+
+      - name: Invoke its migrate mode
+        run: |
+          out=$(curl -sf -XPOST localhost:8080/2015-03-31/functions/function/invocations -d '{"action":"migrate"}')
+          echo "$out"
+          echo "$out" | python3 -c 'import json, sys; assert json.load(sys.stdin)["status"] == "ok"'
+          docker exec "$(docker ps -qf ancestor=pgvector/pgvector:0.8.0-pg17)" psql -U postinglens -d postinglens -tAc "SELECT version_num FROM alembic_version"
+
+      - name: Lambda log
+        if: always()
+        run: docker logs lambda || true
