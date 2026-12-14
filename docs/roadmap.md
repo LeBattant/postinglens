@@ -503,7 +503,17 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     - 2026-12-09: the merge of #42 skipped the API and published `c3cae1b`; a posting pasted
       and extracted from the CloudFront URL (every field right, required vs nice-to-have
       split correctly); the LLM metrics got their first data (3 calls, 5,956 input tokens)
-- [ ] **3.8 Dependency scanning:** Dependabot (uv, npm, GitHub Actions) + `pip-audit` in CI
+- 🔄 **3.8 Dependency scanning:** Dependabot (uv, npm, GitHub Actions) + `pip-audit` in CI
+  (ADR-028)
+  - [x] `.github/dependabot.yml`: weekly, minor and patch grouped per ecosystem, majors
+    separate, releases 7 days old at least; TypeScript majors ignored (ADR-026)
+  - [x] CI job `audit` and `make audit`: `pip-audit` on every group of `uv.lock` (exported with
+    hashes, nothing resolved), then `npm audit`; any finding fails
+  - [x] First audit (2026-12-14): `filelock` 4.2.9 had 30 advisories (dev only, through
+    `pre-commit`; not in the image), upgraded to 4.6.0. Frontend: none
+  - [ ] Dependabot alerts and security updates on in the repository settings
+  - Base images are not covered: their Dockerfile tags come from ARGs. The tags are mutable,
+    so each CI build gets the latest patch release
 - [ ] **3.9 Docs and README**
   - [ ] Summary + live demo link (or a 60-second GIF)
   - [ ] Architecture diagram; `docs/architecture.md` with the request flow

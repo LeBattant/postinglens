@@ -4,7 +4,7 @@
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
 	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge grading-sheet calibration eval-smoke eval-smoke-record api images \
-	web web-install web-check types
+	web web-install web-check types audit
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
@@ -16,6 +16,7 @@ help:
 	@echo "format     auto-fix lint issues and format the code"
 	@echo "typecheck  mypy (strict) on app/, scripts/ and eval/"
 	@echo "check      lint + typecheck + test (what CI runs)"
+	@echo "audit      known vulnerabilities in uv.lock (pip-audit) and frontend/package-lock.json (npm audit)"
 	@echo "up         start the docker compose stack in the background"
 	@echo "down       stop the stack (data is kept)"
 	@echo "logs       follow the stack's logs"
@@ -91,6 +92,13 @@ typecheck:
 	uv run mypy
 
 check: lint typecheck test
+
+# The same check as CI's audit job (ADR-028): every group of uv.lock, exported with hashes, so
+# pip-audit checks the locked versions without resolving anything. var/ is gitignored.
+audit:
+	uv export --locked --all-groups --no-emit-project --format requirements.txt --quiet -o var/requirements-audit.txt
+	uv run pip-audit -r var/requirements-audit.txt --require-hashes --disable-pip --progress-spinner off
+	npm --prefix frontend audit
 
 up:
 	docker compose up -d --wait
