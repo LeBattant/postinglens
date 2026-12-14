@@ -56,7 +56,7 @@ function ExtractionPanel({ postingId }: { postingId: string }) {
     body = (
       <Pending
         label="Extracting the requirements"
-        hint="The model reads the posting and checks skill names; this usually takes 10 to 30 seconds."
+        hint="The model reads the posting and checks skill names; this usually takes 5 to 15 seconds."
       />
     );
   } else if (extractions.isPending) {

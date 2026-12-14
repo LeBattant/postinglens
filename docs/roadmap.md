@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 8 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | 9 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -514,10 +514,11 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - [x] Dependabot alerts and security updates on in the repository settings (2026-12-14)
   - Base images are not covered: their Dockerfile tags come from ARGs. The tags are mutable,
     so each CI build gets the latest patch release
-- [ ] **3.9 Docs and README**
-  - [ ] Summary + live demo link (or a 60-second GIF)
+- [x] **3.9 Docs and README**
+  - [x] Summary + live demo link (or a 60-second GIF)
     - GIF only (decided 2026-12-14): no public link, since every extraction is a paid call and
-      RDS is stopped when idle. `docs/demo.gif` is referenced in the README, not recorded yet
+      RDS is stopped when idle. `docs/demo.gif`: recorded from the CloudFront app after the
+      `gpt-5.4-mini` deploy (paste, extract, match: 84/100), 12 frames, about 15 s
   - [x] Architecture diagram; `docs/architecture.md` with the request flow
     - Mermaid diagrams (GitHub renders them): AWS, extraction as a sequence diagram; the code
       layout; matching. A smaller diagram in the README

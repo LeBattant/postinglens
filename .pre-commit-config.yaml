@@ -9,6 +9,9 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
+        # The README's demo recording is meant to be there (about 760 KB); the 500 KB limit
+        # still applies to every other file.
+        exclude: ^docs/demo\.gif$
       - id: check-merge-conflict
       - id: detect-private-key
 
