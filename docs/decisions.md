@@ -963,3 +963,43 @@ Template:
     a new API origin (another Function URL) needs it, or every call is blocked.
   - The site's address is the distribution's `*.cloudfront.net` domain until a custom domain
     (a certificate in `us-east-1`, a DNS record) is worth it.
+
+## ADR-028: Dependency scanning with Dependabot and pip-audit, every lockfile group, failing CI
+- **Status:** Accepted
+- **Date:** 2026-12-14
+- **Context:** Step 3.8. Three sets of dependencies: Python in `uv.lock` (the Lambda image gets
+  the runtime group, CI and developers the dev group), the frontend's `package-lock.json`, and
+  the actions in the workflows. The first audit (2026-12-14) found 30 advisories in `filelock`
+  4.2.9, pulled in by `pre-commit` and not in the image; fixed by upgrading it to 4.6.0.
+- **Decision:**
+  - **Dependabot version updates** (`.github/dependabot.yml`) for uv, npm and GitHub Actions,
+    weekly: minor and patch releases grouped into one pull request per ecosystem, a separate
+    one per major. A release must be 7 days old before it is proposed (`cooldown`), so a
+    hijacked version is likely to have been pulled first. TypeScript majors are ignored
+    (ADR-026).
+  - **Dependabot alerts and security updates** turned on in the repository settings: a new
+    advisory for a locked version opens a pull request at once, without the cooldown, between
+    pushes.
+  - **An `audit` job in CI**, and `make audit` with the same commands: `pip-audit` on
+    `uv export --all-groups` with hashes (`--require-hashes --disable-pip`: the locked versions
+    exactly, nothing resolved or installed), then `npm audit`. Any known vulnerability fails the
+    job, dev tools included, since they run in CI with the repository checked out.
+  - A finding with no fixed release yet is ignored by its ID (`--ignore-vuln`, or an npm
+    `overrides` entry), with the reason in a comment, in both CI and the Makefile.
+- **Alternatives considered:**
+  - *Auditing the runtime group only:* what ships, but `filelock` above would have passed.
+  - *Severity threshold (`npm audit --audit-level=high`):* fewer failures, but pip-audit has
+    no severity to match, and one rule for both is easier to explain.
+  - *A scheduled audit workflow:* Dependabot alerts already watch the lockfiles between pushes.
+  - *Dependabot for the Dockerfile's base images:* their tags come from ARGs, which Dependabot
+    cannot update. The tags are mutable (`lambda/python:3.12`, `python:3.12-slim`) and CI
+    builds on a fresh runner, so each deploy gets the latest patch release anyway.
+  - *Renovate:* more options (automerge, dashboards) but an app to install; Dependabot is
+    built in.
+- **Consequences:**
+  - A new advisory can fail CI on a commit that changed nothing, and since deploys wait for CI
+    on `main` (ADR-024), it blocks deploys until the dependency is upgraded or the finding is
+    ignored with a reason.
+  - Dependabot pull requests run CI like any other; merging one deploys if it touches the
+    image's inputs.
+  - About one grouped pull request per ecosystem per week while the repository is active.

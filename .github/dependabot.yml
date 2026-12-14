@@ -1,0 +1,65 @@
+# Dependency updates (step 3.8, ADR-028). Weekly version updates for the Python lockfile, the
+# frontend's packages and the workflows' actions: one grouped pull request per ecosystem for
+# minor and patch releases, a separate one for each major. Security updates (repository
+# settings, "Dependabot security updates") are not grouped, not delayed, and come as soon as an
+# advisory is published.
+#
+# A release must be 7 days old before it is proposed: a hijacked package is usually found and
+# pulled within days.
+#
+# The Dockerfile's base images are not listed: their tags are built from ARGs, which Dependabot
+# cannot update. Their mutable tags (python:3.12, lambda/python:3.12) give the latest patch
+# release on every build.
+
+version: 2
+
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      python:
+        applies-to: version-updates
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      frontend:
+        applies-to: version-updates
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript stays on 5.9 until typescript-eslint and openapi-typescript support the
+      # next major (ADR-026).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        applies-to: version-updates
+        update-types: [minor, patch]
