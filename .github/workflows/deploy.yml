@@ -192,7 +192,7 @@ jobs:
           fi
           echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         if: steps.changes.outputs.deploy == 'true'
         with:
           node-version-file: frontend/.nvmrc
