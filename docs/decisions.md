@@ -1003,3 +1003,43 @@ Template:
   - Dependabot pull requests run CI like any other; merging one deploys if it touches the
     image's inputs.
   - About one grouped pull request per ecosystem per week while the repository is active.
+
+## ADR-029: gpt-5.4-mini through the Responses API, stateless, reasoning sent back encrypted
+- **Status:** Accepted
+- **Date:** 2026-12-14
+- **Context:** OpenAI shut `gpt-5-mini` down on 2026-12-11 (announced 2026-06-11). Every model
+  call then failed with a 404, on AWS and locally; it was found while recording the demo. The
+  recommended replacement, `gpt-6.1-terra`, supports tool calls only through the Responses API,
+  and `gpt-5.4-mini` refuses function tools with `reasoning_effort` on Chat Completions ("use
+  /v1/responses or set reasoning_effort to 'none'"). The client used Chat Completions with
+  tools, strict JSON output and `reasoning_effort=low`. The judge's `gpt-5.1` shuts down on
+  2027-04-01.
+- **Decision:**
+  - **`gpt-5.4-mini` is the default chat model**: the same family, not deprecated, $0.75 /
+    $4.50 per million input / output tokens (`gpt-5-mini` was $0.25 / $2.00).
+  - **Chat goes through the Responses API.** Only `app/llm/client.py` changed: the rest of the
+    app uses the provider-neutral types (`app/llm/types.py`), so the tool loop, structured
+    output, extraction and the eval are untouched.
+  - **Stateless (`store=False`):** the whole transcript is sent on every call, as before, and
+    no conversation is kept on OpenAI's side to continue from. Postings and CVs are not stored
+    for later retrieval.
+  - **Reasoning travels with the transcript:** the model's output items, its encrypted
+    reasoning included (`include=["reasoning.encrypted_content"]`), are kept on the assistant
+    message (`Message.provider_items`, opaque to the app) and sent back unchanged on the next
+    turn of a tool loop, as OpenAI recommends for reasoning models with tools.
+- **Alternatives considered:**
+  - *Reasoning off (`reasoning_effort` none) on Chat Completions:* a one-line change, but every
+    measured result so far used reasoning, and the next models need the Responses API anyway.
+  - *`previous_response_id` (`store=True`):* shorter requests, but OpenAI keeps every
+    conversation (CVs included) for 30 days, and a tool loop would depend on server state.
+  - *`gpt-6.1-terra`:* OpenAI's suggested replacement, at $1.00 / $5.00. Now one setting away
+    (`OPENAI_CHAT_MODEL`); not chosen before the eval measures `gpt-5.4-mini`.
+  - *`gpt-5.6-luna` ($0.20 / $1.20):* cheaper, but a small model whose extraction quality is
+    unknown.
+- **Consequences:**
+  - An extraction costs about 2.5 times as much as with `gpt-5-mini`.
+  - The README's earlier results were measured with `gpt-5-mini`; the eval was run again with
+    `gpt-5.4-mini` (see the README for both).
+  - Older recordings (the eval's smoke replay) and saved runs still read: their messages have
+    no provider items, and the client sends such messages as plain text.
+  - The judge needs a new model before 2027-04-01.

@@ -2,22 +2,28 @@
 
 `OpenAIClient` adds what every call needs: a timeout, retries with backoff on rate limits and
 server errors, a log line, and an llm_calls row with tokens, latency and estimated cost.
+
+Chat goes through OpenAI's Responses API (ADR-029): current models refuse function tools with
+reasoning on Chat Completions. Calls are stateless (`store=False`): the whole transcript is sent
+each time, and nothing is kept on OpenAI's side to continue from. The model's reasoning comes
+back encrypted and is sent back with the transcript, so a tool loop does not lose it.
 """
 
 import logging
 import time
 from collections.abc import Callable, Sequence
 from functools import lru_cache
-from typing import Protocol
+from typing import Any, Protocol, cast
 
 import openai
-from openai.types.chat import (
-    ChatCompletionAssistantMessageParam,
-    ChatCompletionFunctionToolParam,
-    ChatCompletionMessageFunctionToolCallParam,
-    ChatCompletionMessageParam,
+from openai.types.responses import (
+    FunctionToolParam,
+    Response,
+    ResponseInputItemParam,
+    ResponseTextConfigParam,
+    ResponseUsage,
 )
-from openai.types.shared_params import ResponseFormatJSONSchema
+from openai.types.shared_params import Reasoning
 from tenacity import (
     RetryCallState,
     Retrying,
@@ -95,32 +101,48 @@ class OpenAIClient:
         tools: Sequence[ToolSpec] = (),
         output: OutputSchema | None = None,
     ) -> ChatResponse:
-        completion = self._call(
+        reasoning = self._reasoning_effort is not None
+        response = self._call(
             meta,
             self.chat_model,
-            lambda: self._client.chat.completions.create(
+            lambda: self._client.responses.create(
                 model=self.chat_model,
-                messages=[_message_param(m) for m in messages],
+                input=[item for m in messages for item in _input_items(m)],
                 tools=[_tool_param(t) for t in tools] if tools else openai.omit,
-                reasoning_effort=self._reasoning_effort or openai.omit,  # type: ignore[arg-type]
-                response_format=_response_format(output) if output else openai.omit,
+                reasoning=_reasoning(self._reasoning_effort) if reasoning else openai.omit,
+                # Encrypted reasoning, to send back next turn: with store=False there is no
+                # server-side copy to refer to instead.
+                include=["reasoning.encrypted_content"] if reasoning else openai.omit,
+                text=_text_config(output) if output else openai.omit,
+                store=False,
             ),
-            usage_of=lambda c: _chat_usage(c.usage),
-            model_of=lambda c: c.model,
+            usage_of=lambda r: _usage(r.usage),
+            model_of=lambda r: r.model,
         )
-        choice = completion.choices[0]
         tool_calls = tuple(
-            ToolCall(id=tc.id, name=tc.function.name, arguments=tc.function.arguments)
-            for tc in choice.message.tool_calls or ()
-            if tc.type == "function"  # we only define function tools
+            ToolCall(id=item.call_id, name=item.name, arguments=item.arguments)
+            for item in response.output
+            if item.type == "function_call"  # we only define function tools
         )
+        texts = [
+            part.text
+            for item in response.output
+            if item.type == "message"
+            for part in item.content
+            if part.type == "output_text"  # a refusal leaves the answer empty
+        ]
         return ChatResponse(
             message=Message(
-                role="assistant", content=choice.message.content, tool_calls=tool_calls
+                role="assistant",
+                content="".join(texts) if texts else None,
+                tool_calls=tool_calls,
+                provider_items=tuple(
+                    item.model_dump(mode="json", exclude_none=True) for item in response.output
+                ),
             ),
-            usage=_chat_usage(completion.usage),
-            model=completion.model,
-            finish_reason=choice.finish_reason,
+            usage=_usage(response.usage),
+            model=response.model,
+            finish_reason=_finish_reason(response, has_tool_calls=bool(tool_calls)),
         )
 
     def embed(self, texts: Sequence[str], *, meta: CallMeta) -> EmbeddingResponse:
@@ -260,60 +282,79 @@ def _describe(exc: openai.APIError) -> str:
     return f"{prefix}: {detail or exc.message}"[:500]
 
 
-def _chat_usage(usage: openai.types.CompletionUsage | None) -> Usage:
+def _usage(usage: ResponseUsage | None) -> Usage:
     if usage is None:
         return Usage()
-    details = usage.prompt_tokens_details
     return Usage(
-        input_tokens=usage.prompt_tokens,
-        output_tokens=usage.completion_tokens,
-        cached_input_tokens=(details.cached_tokens or 0) if details else 0,
+        input_tokens=usage.input_tokens,
+        output_tokens=usage.output_tokens,
+        cached_input_tokens=usage.input_tokens_details.cached_tokens or 0,
     )
 
 
-def _message_param(message: Message) -> ChatCompletionMessageParam:
+def _finish_reason(response: Response, *, has_tool_calls: bool) -> str | None:
+    """Chat Completions' vocabulary, which the rest of the app (and old recordings) use."""
+    if response.status == "incomplete":
+        reason = response.incomplete_details.reason if response.incomplete_details else None
+        return "length" if reason == "max_output_tokens" else reason
+    return "tool_calls" if has_tool_calls else "stop"
+
+
+def _input_items(message: Message) -> list[ResponseInputItemParam]:
     content = message.content or ""
     match message.role:
-        case "system":
-            return {"role": "system", "content": content}
-        case "user":
-            return {"role": "user", "content": content}
+        case "system" | "user":
+            return [{"role": message.role, "content": content}]
         case "tool":
-            return {"role": "tool", "content": content, "tool_call_id": message.tool_call_id or ""}
+            return [
+                {
+                    "type": "function_call_output",
+                    "call_id": message.tool_call_id or "",
+                    "output": content,
+                }
+            ]
         case "assistant":
-            param: ChatCompletionAssistantMessageParam = {"role": "assistant"}
+            # The model's own output items, reasoning included, exactly as it sent them.
+            if message.provider_items:
+                return [cast(ResponseInputItemParam, dict(i)) for i in message.provider_items]
+            items: list[ResponseInputItemParam] = []
             if message.content is not None:
-                param["content"] = message.content
-            if message.tool_calls:
-                param["tool_calls"] = [_tool_call_param(tc) for tc in message.tool_calls]
-            return param
+                items.append({"role": "assistant", "content": message.content})
+            items.extend(
+                {
+                    "type": "function_call",
+                    "call_id": call.id,
+                    "name": call.name,
+                    "arguments": call.arguments,
+                }
+                for call in message.tool_calls
+            )
+            return items
 
 
-def _tool_call_param(call: ToolCall) -> ChatCompletionMessageFunctionToolCallParam:
+def _tool_param(tool: ToolSpec) -> FunctionToolParam:
     return {
-        "id": call.id,
         "type": "function",
-        "function": {"name": call.name, "arguments": call.arguments},
+        "name": tool.name,
+        "description": tool.description,
+        "parameters": dict(tool.parameters),
+        "strict": tool.strict,
     }
 
 
-def _tool_param(tool: ToolSpec) -> ChatCompletionFunctionToolParam:
+def _text_config(output: OutputSchema) -> ResponseTextConfigParam:
     return {
-        "type": "function",
-        "function": {
-            "name": tool.name,
-            "description": tool.description,
-            "parameters": dict(tool.parameters),
-            "strict": tool.strict,
-        },
+        "format": {
+            "type": "json_schema",
+            "name": output.name,
+            "schema": dict(output.schema),
+            "strict": True,
+        }
     }
 
 
-def _response_format(output: OutputSchema) -> ResponseFormatJSONSchema:
-    return {
-        "type": "json_schema",
-        "json_schema": {"name": output.name, "schema": dict(output.schema), "strict": True},
-    }
+def _reasoning(effort: str | None) -> Reasoning:
+    return {"effort": cast(Any, effort)}
 
 
 @lru_cache

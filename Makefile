@@ -4,10 +4,11 @@
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
 	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge grading-sheet calibration eval-smoke eval-smoke-record api images \
-	web web-install web-check types audit
+	web web-install web-check types audit demo
 
 help:
 	@echo "install    install Python deps and the pre-commit hook"
+	@echo "demo       everything in Docker: Postgres, the API on :8000, the app on :5173; prints a demo API key"
 	@echo "dev        start Postgres, then the API with hot reload on :8000"
 	@echo "test       run all tests with coverage (integration tests need Docker running)"
 	@echo "test-unit  unit tests only (no Docker needed)"
@@ -113,6 +114,12 @@ down:
 api:
 	docker build --target local -t postinglens:local .
 	docker compose --profile api up -d --wait
+
+# The README's quickstart: the stack from `make api`, then skill aliases and a demo user, seeded
+# from the host (the image holds no scripts/) through the database's published port. The key is
+# printed only when the demo user is created; a second run says it already exists.
+demo: api
+	uv run python -m scripts.seed --demo-user
 
 images:
 	docker build --target lambda -t postinglens:lambda .
