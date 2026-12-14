@@ -532,7 +532,21 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     - 747 backend tests, 99% line coverage (2026-12-14); 21 frontend tests
   - [x] `gpt-5-mini` was shut down (F24): `gpt-5.4-mini` through the Responses API (ADR-029),
     eval run again, README results show both models
-- [ ] **3.10 Running cost:** stop RDS when idle (it restarts itself after 7 days); teardown tested
+- 🔄 **3.10 Running cost:** stop RDS when idle (it restarts itself after 7 days); teardown tested
+  (ADR-030, `infra/README.md` step 13)
+  - [x] Idle stop: `postinglens-db-idle-stop` every 15 minutes stops the database after 2 hours
+    with `DatabaseConnections` at 0 (`infra/idle_stop/handler.py`, 13 unit tests). Idle instead
+    of a nightly stop (decided 2026-12-14): a nightly stop leaves it running up to a day
+    - Baseline checked first: RDS's internal sessions are not counted, an unused database reads
+      0, the API's warm containers 2 to 3
+  - [x] The deploy starts a stopped database and waits before migrating (deploy role:
+    `rds:DescribeDBInstances`, `rds:StartDBInstance` on that instance)
+  - [x] Function, rule and role created on AWS (step 13, 2026-12-14); deploy role policy applied
+    again. First check by hand: "up to 3 connections in the last 2 h", not stopped
+  - [x] Teardown verified without deleting anything (decided 2026-12-14; the real run is for
+    when the project is retired): every resource is covered, all commands and options exist in
+    the CLI, each lookup finds exactly its resource. Its final check only saw tagged resources
+    in one region: six more checks for IAM, CloudFront, dashboards, functions and log groups
 
 ## Findings log
 

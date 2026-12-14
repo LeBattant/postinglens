@@ -280,7 +280,8 @@ These cost nothing beyond AWS. An extraction (`POST /postings`, then
 (ADR-024). It gets into AWS with a role that trusts GitHub's OIDC token, and only for this
 repository's `main` branch ([infra/policies/deploy-trust.json](policies/deploy-trust.json)):
 there are no AWS keys stored in GitHub. The role may push to the `postinglens` repository,
-publish and invoke versions of the `postinglens` function, and move its aliases
+publish and invoke versions of the `postinglens` function, move its aliases, and see and start
+the `postinglens` database
 ([infra/policies/deploy-permissions.json](policies/deploy-permissions.json)). It cannot change
 the function's role, environment or URL, read the secret, or touch anything else. Lambda does
 read the secret when the deploy invokes the new version to migrate, with the function's own role.
@@ -310,9 +311,10 @@ gh variable set AWS_DEPLOY_ROLE_ARN --body $DeployRoleArn
   checks GitHub's certificate itself); update the CLI.
 - The two values are repository *variables*, not secrets: neither is secret, and the workflow
   log shows them. Without `gh`: Settings → Secrets and variables → Actions → Variables.
-- The deploy needs the database running: the new version migrates before it serves. With the
-  database stopped (3.10), the deploy fails at "Migrate the database" and the alias stays on the
-  old version; start the database and re-run the workflow.
+- The deploy needs the database running: the new version migrates before it serves. A stopped
+  database (step 13) is started by the deploy, which waits for it (5 to 10 minutes).
+- After a change to `deploy-permissions.json`, apply it again with the four `$DeployPolicy`
+  lines above.
 
 ### If the URL was made before the alias (3.3 as first written)
 
@@ -443,6 +445,50 @@ aws cloudfront wait distribution-deployed --id $DistributionId
   `content-security-policy`, `strict-transport-security` and `x-frame-options: DENY`, and a
   200 for a page that is not a file.
 
+## 13. Stopping the database when idle
+
+The database is most of the cost (see [Costs](#costs)). A small function of its own,
+`postinglens-db-idle-stop` ([infra/idle_stop/handler.py](idle_stop/handler.py), ADR-030), runs
+every 15 minutes and stops the database once it has been running for at least `IDLE_HOURS` (2)
+with no connection at any moment of that time, going by RDS's `DatabaseConnections` metric. A
+database just started, by hand or by a deploy, is left alone for those two hours. The role may
+see and stop this one database, read metrics, and write its own logs
+([infra/policies/idle-stop-permissions.json](policies/idle-stop-permissions.json)).
+
+```powershell
+aws logs create-log-group --log-group-name /aws/lambda/postinglens-db-idle-stop --tags project=postinglens
+aws logs put-retention-policy --log-group-name /aws/lambda/postinglens-db-idle-stop --retention-in-days 14
+aws iam create-role --role-name postinglens-db-idle-stop --assume-role-policy-document file://infra/policies/lambda-trust.json --tags Key=project,Value=postinglens
+$IdlePolicy = Join-Path $env:TEMP "postinglens-idle-stop-policy.json"
+[IO.File]::WriteAllText($IdlePolicy, (Get-Content infra/policies/idle-stop-permissions.json -Raw).Replace("{{REGION}}", $Region).Replace("{{ACCOUNT}}", $Account))
+aws iam put-role-policy --role-name postinglens-db-idle-stop --policy-name postinglens-db-idle-stop --policy-document "file://$IdlePolicy"
+Remove-Item $IdlePolicy
+$IdleZip = Join-Path $env:TEMP "postinglens-idle-stop.zip"
+Compress-Archive -Path infra/idle_stop/handler.py -DestinationPath $IdleZip -Force
+$IdleRoleArn = aws iam get-role --role-name postinglens-db-idle-stop --query Role.Arn --output text
+aws lambda create-function --function-name postinglens-db-idle-stop --runtime python3.12 --architectures arm64 --handler handler.handler --role $IdleRoleArn --zip-file "fileb://$IdleZip" --timeout 30 --memory-size 128 --environment "Variables={DB_INSTANCE_ID=postinglens,IDLE_HOURS=2}" --tags project=postinglens --query State --output text
+Remove-Item $IdleZip
+aws lambda wait function-active-v2 --function-name postinglens-db-idle-stop
+$IdleArn = aws lambda get-function --function-name postinglens-db-idle-stop --query Configuration.FunctionArn --output text
+$RuleArn = aws events put-rule --name postinglens-db-idle-stop --schedule-expression "rate(15 minutes)" --tags Key=project,Value=postinglens --query RuleArn --output text
+aws lambda add-permission --function-name postinglens-db-idle-stop --statement-id events --action lambda:InvokeFunction --principal events.amazonaws.com --source-arn $RuleArn
+aws events put-targets --rule postinglens-db-idle-stop --targets "Id=idle-stop,Arn=$IdleArn"
+aws lambda invoke --function-name postinglens-db-idle-stop "$env:TEMP\idle-stop.json"
+Get-Content "$env:TEMP\idle-stop.json"
+```
+
+- The last two lines run one check by hand. Right after the database started it answers
+  `"stopped": false` with "running for less than 2 h"; each run's answer is also a line
+  `idle check` in the function's log group.
+- If `create-function` says the role cannot be assumed, IAM has not caught up with the new role
+  yet: wait ten seconds and run it again.
+- After a change to `handler.py`: `Compress-Archive` again, then
+  `aws lambda update-function-code --function-name postinglens-db-idle-stop --zip-file "fileb://$IdleZip"`.
+  The deploy pipeline does not update this function.
+- To change the idle time: `aws lambda update-function-configuration --function-name postinglens-db-idle-stop --environment "Variables={DB_INSTANCE_ID=postinglens,IDLE_HOURS=4}"`.
+  To pause the stop: `aws events disable-rule --name postinglens-db-idle-stop`
+  (`enable-rule` turns it back on).
+
 ## Updating the code
 
 The frontend deploys the same way, from the `web` job, whenever something under `frontend/`
@@ -476,16 +522,19 @@ aws lambda update-alias --function-name postinglens --name live --function-versi
   (`aws lambda list-versions-by-function --function-name postinglens` lists them, with the
   commit in the description). Only versions whose image ECR still keeps (the 10 newest) can run.
 
-## Stopping the database when idle
+## Starting and stopping the database by hand
 
-The database is most of the cost. Stopped, only its storage and backups are billed:
+Stopped, only the database's storage and backups are billed. Step 13 stops it automatically,
+and a deploy starts it; by hand:
 
 ```powershell
-aws rds stop-db-instance --db-instance-identifier postinglens
 aws rds start-db-instance --db-instance-identifier postinglens
+aws rds stop-db-instance --db-instance-identifier postinglens
 ```
 
-AWS starts a stopped instance again by itself after 7 days. Step 3.10 makes stopping automatic.
+Starting takes 5 to 10 minutes (`aws rds wait db-instance-available --db-instance-identifier postinglens`).
+AWS starts a stopped instance again by itself after 7 days; the idle stop turns it off again
+two hours later.
 
 ## Costs
 
@@ -501,8 +550,9 @@ Rough monthly prices; they vary a little by region and are checked against the A
 | ECR, up to 10 images | < $0.50 | shared layers are stored once |
 | Lambda, S3, CloudWatch Logs | ~$0 | at demo traffic, within the free tiers |
 | CloudFront, its function, the frontend bucket | ~$0 | CloudFront's always-free tier (1 TB out, 10 M requests, 2 M function runs a month); the bucket holds under 1 MB |
+| Idle stop: its function and the 15-minute rule | ~$0 | about 2,900 runs and metric reads a month, within the Lambda and CloudWatch free tiers |
 | CloudWatch metrics, dashboard, alarm; SNS email | ~$0 | up to 8 custom metrics, 1 dashboard and 1 alarm are within the free tier (10, 3, 10); Logs Insights widgets scan a few MB per view |
-| **Total** | **~$18.50** | about $7 with the database stopped |
+| **Total** | **~$18.50** | about $7 with the database stopped, which step 13 makes the usual case |
 
 ## Teardown
 
@@ -510,6 +560,12 @@ Removes everything above, in an order where nothing is still in use when it is d
 [session variables](#0-session-variables) first.
 
 ```powershell
+aws events remove-targets --rule postinglens-db-idle-stop --ids idle-stop
+aws events delete-rule --name postinglens-db-idle-stop
+aws lambda delete-function --function-name postinglens-db-idle-stop
+aws logs delete-log-group --log-group-name /aws/lambda/postinglens-db-idle-stop
+aws iam delete-role-policy --role-name postinglens-db-idle-stop --policy-name postinglens-db-idle-stop
+aws iam delete-role --role-name postinglens-db-idle-stop
 aws iam delete-role-policy --role-name postinglens-deploy --policy-name postinglens-deploy-web
 $Dist = (aws cloudfront get-distribution-config --id $DistributionId --output json) -join "`n" | ConvertFrom-Json
 $Dist.DistributionConfig.Enabled = $false
@@ -545,6 +601,12 @@ aws ec2 delete-security-group --group-id (aws ec2 describe-security-groups --fil
 aws logs delete-log-group --log-group-name /aws/rds/instance/postinglens/postgresql
 aws ecr delete-repository --repository-name postinglens --force
 aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=postinglens --query "ResourceTagMappingList[].ResourceARN"
+aws iam list-roles --query "Roles[?contains(RoleName, 'postinglens')].RoleName"
+aws cloudfront list-distributions --query "DistributionList.Items[?contains(Origins.Items[0].DomainName, 'postinglens')].Id"
+aws cloudfront list-functions --query "FunctionList.Items[?Name=='postinglens-spa'].Name"
+aws cloudwatch list-dashboards --dashboard-name-prefix postinglens --query "DashboardEntries[].DashboardName"
+aws lambda list-functions --query "Functions[?starts_with(FunctionName, 'postinglens')].FunctionName"
+aws logs describe-log-groups --query "logGroups[?contains(logGroupName, 'postinglens')].logGroupName"
 ```
 
 - The alias, the versions, the Function URL and its permissions go with the function; the
@@ -557,5 +619,11 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=post
 - To keep the data, replace `--skip-final-snapshot` with
   `--final-db-snapshot-identifier postinglens-final` (a snapshot is billed for its storage until
   deleted).
-- The last command should print `[]`. The tagging API can lag a few minutes behind deletions,
-  so an ARN that is listed right after might still be on its way out; run it again later.
+- The last seven commands should each print `[]`. The tagging API sees only tagged resources in
+  this region; IAM, CloudFront and dashboards are global or untagged, hence the other six. The
+  tagging API can lag a few minutes behind deletions, so an ARN listed right after might still
+  be on its way out; run it again later.
+- The AWS Budget (step 0.1) is for the whole account and stays.
+- Checked without deleting anything (2026-12-14): every resource of the project
+  appears above, each command's operation and options exist in the AWS CLI, and each lookup
+  finds exactly its resource. The real run is for when the project is retired.

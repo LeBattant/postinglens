@@ -39,6 +39,15 @@
         "arn:aws:lambda:{{REGION}}:{{ACCOUNT}}:function:postinglens",
         "arn:aws:lambda:{{REGION}}:{{ACCOUNT}}:function:postinglens:*"
       ]
+    },
+    {
+      "Sid": "StartStoppedDatabase",
+      "Effect": "Allow",
+      "Action": [
+        "rds:DescribeDBInstances",
+        "rds:StartDBInstance"
+      ],
+      "Resource": "arn:aws:rds:{{REGION}}:{{ACCOUNT}}:db:postinglens"
     }
   ]
 }
