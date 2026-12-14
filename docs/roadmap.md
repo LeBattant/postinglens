@@ -516,11 +516,21 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     so each CI build gets the latest patch release
 - [ ] **3.9 Docs and README**
   - [ ] Summary + live demo link (or a 60-second GIF)
-  - [ ] Architecture diagram; `docs/architecture.md` with the request flow
-  - [ ] Eval results table (field F1, judge scores, judge-vs-human agreement, v1 vs v2)
-  - [ ] Quickstart in three commands or fewer
-  - [ ] Key decisions (link to `docs/decisions.md`), known limitations, next steps
-  - [ ] Real coverage number; line about building with Claude Code
+    - GIF only (decided 2026-12-14): no public link, since every extraction is a paid call and
+      RDS is stopped when idle. `docs/demo.gif` is referenced in the README, not recorded yet
+  - [x] Architecture diagram; `docs/architecture.md` with the request flow
+    - Mermaid diagrams (GitHub renders them): AWS, extraction as a sequence diagram; the code
+      layout; matching. A smaller diagram in the README
+  - [x] Eval results table (field F1, judge scores, judge-vs-human agreement, v1 vs v2)
+    - From 2.10: `extract_v2` vs `extract_v3`, judge scores. No human grades (decided
+      2026-12-14): the judge stays compared with a second model, listed as a known limitation
+  - [x] Quickstart in three commands or fewer: clone, copy `.env`, `make demo` (new: the
+    `make api` stack plus a seeded demo user whose key is printed)
+  - [x] Key decisions (link to `docs/decisions.md`), known limitations, next steps
+  - [x] Real coverage number; line about building with Claude Code
+    - 747 backend tests, 99% line coverage (2026-12-14); 21 frontend tests
+  - [x] `gpt-5-mini` was shut down (F24): `gpt-5.4-mini` through the Responses API (ADR-029),
+    eval run again, README results show both models
 - [ ] **3.10 Running cost:** stop RDS when idle (it restarts itself after 7 days); teardown tested
 
 ## Findings log
@@ -552,6 +562,7 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F21 | v3 (2026-11-30) | New with v3: human languages listed as nice-to-have skills when the posting offers them as alternatives ("German, French or Italian is a plus", 025, 033, 038; 1/3 to 2/3 runs). v3's alternatives rule is applied to languages. | `extract_v4` candidate: the alternatives rule is for technical skills only. A code guard (drop known language names from the skill lists) is the fallback |
 | F22 | 2026-11-30, `make judge` (2 runs, 20 pairs each) | The judge gives usefulness 5 to every explanation (40 of 40), even one where it names `internal_terms` (its rubric says 2 for several internal terms). A grade that never varies cannot tell explanations apart. Faithfulness does vary (four 3s for "strong fit" at 72-85). | 2.7 measures it against a person; `judge_v2` (stricter usefulness anchors, or grading against a list of required checks) if the person's grades differ. Better with judge_v2 and the checks in code (2026-11-30): 3 of 20 below 5, mean 4.65 against the second model's 3.70; still lenient, and never flags `no_priorities` |
 | F23 | 2026-11-30, 2.7 | The first `human_grades.json` was filled in by Claude, not by a person (every note said so). Calibration against a model would make the judge look checked when it was not. | Done: the grades file names its grader, and the report shows it; Claude's grades kept as a labelled second opinion; the person grades in a fresh file |
+| F24 | 2026-12-14, recording the demo (3.9) | Every model call failed with 404: OpenAI shut `gpt-5-mini` down on 2026-12-11. Its successors refuse function tools with reasoning on Chat Completions ("use /v1/responses or set reasoning_effort to 'none'"). | Done (ADR-029): `gpt-5.4-mini` through the Responses API, stateless, encrypted reasoning sent back. Eval (40 x 3): same skills found (`all_skills` F1 0.95), but nice-to-have F1 0.84 → 0.78 ("X or Y" back to required, F3) and title 1.00 → 0.95 (qualifiers dropped); 4.0 s per extraction instead of 9-15 s, $0.0037 instead of $0.0020. An `extract_v4` for the new model is the next prompt step; the judge's `gpt-5.1` shuts down 2027-04-01 |
 
 ## Stretch (only after v1 is deployed)
 

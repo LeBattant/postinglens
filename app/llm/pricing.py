@@ -26,6 +26,11 @@ class Price:
 
 # Checked 2026-11-27. Verify at https://developers.openai.com/api/docs/pricing when changing models.
 PRICES: dict[str, Price] = {
+    # The default chat model since gpt-5-mini was shut down (ADR-029). Checked 2026-12-14.
+    "gpt-5.4-mini": Price(
+        input=Decimal("0.75"), output=Decimal("4.50"), cached_input=Decimal("0.075")
+    ),
+    # Shut down 2026-12-11; kept so the saved eval runs that used it still get their cost.
     "gpt-5-mini": Price(
         input=Decimal("0.25"), output=Decimal("2.00"), cached_input=Decimal("0.025")
     ),

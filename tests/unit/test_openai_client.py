@@ -50,7 +50,7 @@ class FakeOpenAI:
             http_client=httpx.Client(transport=httpx.MockTransport(self.handler)),
         )
         options: dict[str, Any] = {
-            "chat_model": "gpt-5-mini",
+            "chat_model": "gpt-5.4-mini",
             "embedding_model": "text-embedding-3-small",
             "reasoning_effort": "low",
             "max_attempts": 4,
@@ -62,33 +62,66 @@ class FakeOpenAI:
 def completion(
     content: str | None = "Hello",
     *,
-    tool_calls: list[dict[str, Any]] | None = None,
+    tool_calls: list[tuple[str, str, str]] | None = None,  # (call id, name, arguments)
+    reasoning: bool = False,
     prompt_tokens: int = 100,
     completion_tokens: int = 20,
     cached_tokens: int = 0,
+    status: str = "completed",
+    incomplete_reason: str | None = None,
+    refusal: bool = False,
 ) -> httpx.Response:
-    message: dict[str, Any] = {"role": "assistant", "content": content}
-    if tool_calls:
-        message["tool_calls"] = tool_calls
+    """A Responses API reply, with its output items in the order the API sends them."""
+    output: list[dict[str, Any]] = []
+    if reasoning:
+        output.append(
+            {"type": "reasoning", "id": "rs_1", "summary": [], "encrypted_content": "opaque"}
+        )
+    for call_id, name, arguments in tool_calls or ():
+        output.append(
+            {
+                "type": "function_call",
+                "id": f"fc_{call_id}",
+                "call_id": call_id,
+                "name": name,
+                "arguments": arguments,
+                "status": "completed",
+            }
+        )
+    if content is not None or refusal:
+        part = (
+            {"type": "refusal", "refusal": "I can't help with that."}
+            if refusal
+            else {"type": "output_text", "text": content, "annotations": []}
+        )
+        output.append(
+            {
+                "type": "message",
+                "id": "msg_1",
+                "role": "assistant",
+                "status": "completed",
+                "content": [part],
+            }
+        )
     return httpx.Response(
         200,
         json={
-            "id": "chatcmpl-1",
-            "object": "chat.completion",
-            "created": 0,
-            "model": "gpt-5-mini-2025-08-07",
-            "choices": [
-                {
-                    "index": 0,
-                    "message": message,
-                    "finish_reason": "tool_calls" if tool_calls else "stop",
-                }
-            ],
+            "id": "resp_1",
+            "object": "response",
+            "created_at": 0,
+            "model": "gpt-5.4-mini",
+            "status": status,
+            "incomplete_details": {"reason": incomplete_reason} if incomplete_reason else None,
+            "output": output,
+            "parallel_tool_calls": True,
+            "tool_choice": "auto",
+            "tools": [],
             "usage": {
-                "prompt_tokens": prompt_tokens,
-                "completion_tokens": completion_tokens,
+                "input_tokens": prompt_tokens,
+                "input_tokens_details": {"cached_tokens": cached_tokens},
+                "output_tokens": completion_tokens,
+                "output_tokens_details": {"reasoning_tokens": 0},
                 "total_tokens": prompt_tokens + completion_tokens,
-                "prompt_tokens_details": {"cached_tokens": cached_tokens},
             },
         },
     )
@@ -137,22 +170,25 @@ def test_chat_returns_text_usage_and_model(recorder: InMemoryRecorder) -> None:
 
     assert response.message == Message(role="assistant", content="Hello")
     assert response.usage == Usage(input_tokens=100, output_tokens=20, cached_input_tokens=40)
-    assert response.model == "gpt-5-mini-2025-08-07"
+    assert response.model == "gpt-5.4-mini"
     assert response.finish_reason == "stop"
 
 
-def test_chat_request_has_model_messages_and_reasoning_effort(recorder: InMemoryRecorder) -> None:
+def test_chat_request_is_a_stateless_responses_call(recorder: InMemoryRecorder) -> None:
     api = FakeOpenAI(completion())
 
     _chat(api.client(recorder))
 
     (sent,) = api.requests
-    assert sent["model"] == "gpt-5-mini"
-    assert sent["messages"] == [
+    assert sent["model"] == "gpt-5.4-mini"
+    assert sent["input"] == [
         {"role": "system", "content": "You extract."},
         {"role": "user", "content": "Posting"},
     ]
-    assert sent["reasoning_effort"] == "low"
+    assert sent["reasoning"] == {"effort": "low"}
+    # Nothing is kept on OpenAI's side; the reasoning comes back encrypted instead (ADR-029).
+    assert sent["store"] is False
+    assert sent["include"] == ["reasoning.encrypted_content"]
     assert "tools" not in sent  # omitted entirely when there are none
 
 
@@ -161,7 +197,8 @@ def test_reasoning_effort_can_be_left_out(recorder: InMemoryRecorder) -> None:
 
     _chat(api.client(recorder, reasoning_effort=None))
 
-    assert "reasoning_effort" not in api.requests[0]
+    assert "reasoning" not in api.requests[0]
+    assert "include" not in api.requests[0]
 
 
 def test_tools_and_a_tool_round_trip_are_sent_in_openai_format(recorder: InMemoryRecorder) -> None:
@@ -186,43 +223,28 @@ def test_tools_and_a_tool_round_trip_are_sent_in_openai_format(recorder: InMemor
     assert sent["tools"] == [
         {
             "type": "function",
-            "function": {
-                "name": "lookup_skill_alias",
-                "description": "Normalize a skill name.",
-                "parameters": {"type": "object", "properties": {"name": {"type": "string"}}},
-                "strict": True,
-            },
+            "name": "lookup_skill_alias",
+            "description": "Normalize a skill name.",
+            "parameters": {"type": "object", "properties": {"name": {"type": "string"}}},
+            "strict": True,
         }
     ]
-    assert sent["messages"][1] == {
-        "role": "assistant",
-        "tool_calls": [
-            {
-                "id": "call_1",
-                "type": "function",
-                "function": {"name": "lookup_skill_alias", "arguments": '{"name":"pg"}'},
-            }
-        ],
+    assert sent["input"][1] == {
+        "type": "function_call",
+        "call_id": "call_1",
+        "name": "lookup_skill_alias",
+        "arguments": '{"name":"pg"}',
     }
-    assert sent["messages"][2] == {
-        "role": "tool",
-        "content": '{"canonical":"PostgreSQL"}',
-        "tool_call_id": "call_1",
+    assert sent["input"][2] == {
+        "type": "function_call_output",
+        "call_id": "call_1",
+        "output": '{"canonical":"PostgreSQL"}',
     }
 
 
 def test_tool_calls_in_the_response_are_parsed(recorder: InMemoryRecorder) -> None:
     api = FakeOpenAI(
-        completion(
-            None,
-            tool_calls=[
-                {
-                    "id": "call_9",
-                    "type": "function",
-                    "function": {"name": "lookup_skill_alias", "arguments": '{"name": "k8s"}'},
-                }
-            ],
-        )
+        completion(None, tool_calls=[("call_9", "lookup_skill_alias", '{"name": "k8s"}')])
     )
 
     response = _chat(api.client(recorder))
@@ -232,6 +254,51 @@ def test_tool_calls_in_the_response_are_parsed(recorder: InMemoryRecorder) -> No
         ToolCall(id="call_9", name="lookup_skill_alias", arguments='{"name": "k8s"}'),
     )
     assert response.finish_reason == "tool_calls"
+
+
+def test_the_models_own_items_go_back_unchanged_next_turn(recorder: InMemoryRecorder) -> None:
+    # A tool loop: the first answer (reasoning + a tool call) is part of the second request,
+    # reasoning included, exactly as the API sent it.
+    api = FakeOpenAI(
+        completion(None, reasoning=True, tool_calls=[("call_1", "lookup", "{}")]),
+        completion("done"),
+    )
+    client = api.client(recorder)
+    history = [Message.user("Posting")]
+
+    first = client.chat(history, meta=META)
+    client.chat([*history, first.message, Message.tool_result("call_1", "[]")], meta=META)
+
+    sent = api.requests[1]["input"]
+    assert sent[1] == {
+        "type": "reasoning",
+        "id": "rs_1",
+        "summary": [],
+        "encrypted_content": "opaque",
+    }
+    assert sent[2]["type"] == "function_call"
+    assert (sent[2]["call_id"], sent[2]["id"]) == ("call_1", "fc_call_1")
+    assert sent[3] == {"type": "function_call_output", "call_id": "call_1", "output": "[]"}
+
+
+def test_a_refusal_is_an_empty_answer(recorder: InMemoryRecorder) -> None:
+    api = FakeOpenAI(completion(None, refusal=True))
+
+    response = _chat(api.client(recorder))
+
+    assert response.message.content is None
+    assert response.finish_reason == "stop"
+
+
+def test_a_cut_off_answer_reports_length(recorder: InMemoryRecorder) -> None:
+    api = FakeOpenAI(
+        completion('{"title": ', status="incomplete", incomplete_reason="max_output_tokens")
+    )
+
+    response = _chat(api.client(recorder))
+
+    assert response.message.content == '{"title": '
+    assert response.finish_reason == "length"
 
 
 # --- recording -----------------------------------------------------------------------------
@@ -248,12 +315,12 @@ def test_each_call_is_recorded_with_cost_and_request_id(recorder: InMemoryRecord
     (record,) = recorder.records
     assert record.status == LLMCallStatus.OK
     assert record.meta == META
-    assert record.model == "gpt-5-mini-2025-08-07"
+    assert record.model == "gpt-5.4-mini"
     assert record.request_id == "req-123"
     assert record.error is None
     assert record.latency_ms >= 0
-    # 60 uncached x $0.25 + 40 cached x $0.025 + 20 output x $2.00, per 1M tokens
-    assert record.cost_usd == Decimal("0.000056")
+    # 60 uncached x $0.75 + 40 cached x $0.075 + 20 output x $4.50, per 1M tokens
+    assert record.cost_usd == Decimal("0.000138")
 
 
 def _llm_call_lines(caplog: pytest.LogCaptureFixture) -> list[dict[str, Any]]:
@@ -430,24 +497,28 @@ def test_client_is_built_from_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     assert built.chat_model == "gpt-5-nano"
 
 
-def test_output_schema_is_sent_as_strict_response_format(recorder: InMemoryRecorder) -> None:
+def test_output_schema_is_sent_as_a_strict_text_format(recorder: InMemoryRecorder) -> None:
     api = FakeOpenAI(completion('{"title": "x"}'))
     schema = {"type": "object", "properties": {"title": {"type": "string"}}}
 
     _chat(api.client(recorder), output=OutputSchema(name="posting_requirements", schema=schema))
 
-    assert api.requests[0]["response_format"] == {
-        "type": "json_schema",
-        "json_schema": {"name": "posting_requirements", "schema": schema, "strict": True},
+    assert api.requests[0]["text"] == {
+        "format": {
+            "type": "json_schema",
+            "name": "posting_requirements",
+            "schema": schema,
+            "strict": True,
+        }
     }
 
 
-def test_no_response_format_without_an_output_schema(recorder: InMemoryRecorder) -> None:
+def test_no_text_format_without_an_output_schema(recorder: InMemoryRecorder) -> None:
     api = FakeOpenAI(completion())
 
     _chat(api.client(recorder))
 
-    assert "response_format" not in api.requests[0]
+    assert "text" not in api.requests[0]
 
 
 def test_optional_client_is_none_without_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -470,3 +541,26 @@ def test_optional_client_is_none_without_a_key(monkeypatch: pytest.MonkeyPatch) 
         lambda: Settings(_env_file=None, openai_api_key="sk-test"),  # type: ignore[call-arg]
     )
     assert isinstance(client_module.get_optional_llm_client(), OpenAIClient)
+
+
+def test_an_assistant_message_without_provider_items_is_sent_as_text(
+    recorder: InMemoryRecorder,
+) -> None:
+    # A history built by hand or replayed from a recording has no provider items.
+    api = FakeOpenAI(completion())
+    history = [Message.user("Posting"), Message(role="assistant", content='{"title": 1}')]
+
+    api.client(recorder).chat([*history, Message.user("Fix the errors.")], meta=META)
+
+    assert api.requests[0]["input"][1] == {"role": "assistant", "content": '{"title": 1}'}
+
+
+def test_a_response_without_usage_counts_zero_tokens(recorder: InMemoryRecorder) -> None:
+    reply = completion()
+    body = reply.json()
+    del body["usage"]
+    api = FakeOpenAI(httpx.Response(200, json=body))
+
+    response = _chat(api.client(recorder))
+
+    assert response.usage == Usage()

@@ -6,7 +6,7 @@ own types. That keeps the fake client in tests tiny, and swapping providers touc
 
 import uuid
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from app.db.models import LLMCallPurpose
@@ -27,6 +27,10 @@ class Message:
     content: str | None = None
     tool_calls: tuple[ToolCall, ...] = ()  # assistant messages only
     tool_call_id: str | None = None  # tool messages only: which call this is the result of
+    # Assistant messages only: the provider's own output items, sent back unchanged on the next
+    # turn of a tool loop (with OpenAI: the encrypted reasoning, ADR-029). Opaque to the rest of
+    # the app, and left out of equality so tests and replays can compare messages without it.
+    provider_items: tuple[Mapping[str, Any], ...] = field(default=(), compare=False, repr=False)
 
     @classmethod
     def system(cls, content: str) -> "Message":
@@ -80,7 +84,7 @@ class Usage:
 class ChatResponse:
     message: Message
     usage: Usage
-    model: str  # the model that answered, e.g. "gpt-5-mini-2025-08-07"
+    model: str  # the model that answered, often a dated snapshot of the one asked for
     finish_reason: str | None
 
 

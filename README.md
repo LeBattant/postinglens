@@ -10,12 +10,81 @@ earlier postings (pgvector). Match scores are computed in code, and the model on
 explanation. An evaluation harness measures how accurate all of this is: a hand-labelled gold
 set, repeated runs, an LLM judge, and checks in code.
 
-**Status:** the backend (FastAPI, Postgres with pgvector, OpenAI) and the evaluation are done.
-Deployment on AWS and a small React frontend come next ([roadmap](docs/roadmap.md)).
+![Paste a posting, read the extracted requirements, match them against a CV](docs/demo.gif)
+
+**Status:** v1 is done and deployed on AWS: the API on Lambda, Postgres with pgvector on RDS,
+the React app on CloudFront, deployed from GitHub Actions. There is no public demo: every
+extraction is a paid model call, and the database is stopped when not in use. The recording
+above shows the deployed app.
+
+## How it works
+
+```mermaid
+flowchart LR
+    user([Browser]) --> cf[CloudFront + S3<br/>React app]
+    user --> fn[Lambda Function URL<br/>FastAPI]
+    fn --> db[(RDS Postgres<br/>pgvector)]
+    fn --> openai[OpenAI<br/>tool calls, structured output]
+    fn --> s3[(S3 uploads)]
+    gh[GitHub Actions] -->|OIDC: image, migrate, alias| fn
+```
+
+1. A posting is pasted or uploaded (PDF or text). The model reads it as data in a tagged block,
+   never as instructions, and may call two tools: canonical skill names, and a vector search over
+   the user's earlier postings.
+2. Its answer must follow a strict JSON schema generated from the Pydantic model that then
+   validates it; an invalid answer gets one repair attempt with the exact errors.
+3. A match scores the posting against a candidate profile in plain code (skills, experience,
+   languages, work mode, location, seniority). The model only writes the explanation.
+
+The request flow step by step, the AWS setup and the code layout are in
+[docs/architecture.md](docs/architecture.md); every AWS resource is created from the steps in
+[infra/README.md](infra/README.md).
+
+## Quickstart
+
+Needs Docker, GNU make, [uv](https://docs.astral.sh/uv/) and an OpenAI API key.
+
+```bash
+git clone https://github.com/LeBattant/postinglens.git && cd postinglens
+cp .env.example .env   # then set OPENAI_API_KEY in .env
+make demo              # Postgres, the API (:8000) and the app (http://localhost:5173) in Docker
+```
+
+`make demo` prints a demo API key: sign in to the app with it. One extraction costs about
+$0.004 with `gpt-5.4-mini`. `make down` stops everything; [Development](#development) has the
+setup for working on the code.
 
 ## Results
 
-### Extraction: 40 gold postings, 3 runs each, `gpt-5-mini`
+### The model changed: `gpt-5-mini` → `gpt-5.4-mini`
+
+OpenAI shut `gpt-5-mini` down on 2026-12-11. Its successor needs the Responses API for tool
+calls with reasoning, so the client moved to it ([ADR-029](docs/decisions.md)), and the same
+eval ran again: `extract_v3`, 40 gold postings, 3 runs each.
+
+| Field | Metric | `gpt-5-mini` | `gpt-5.4-mini` | Verdict |
+|---|---|---|---|---|
+| Title | accuracy | 1.00 | **0.95** | worse in every run |
+| Location | accuracy | 0.98 | 0.97 | within the spread |
+| Education | accuracy | 1.00 | 0.97 | within the spread |
+| Years of experience | accuracy | 1.00 | 0.99 | within the spread |
+| Company, work mode, seniority, deadline | accuracy | 1.00 | 1.00 | |
+| Required skills | F1 | 0.91 | 0.90 | within the spread |
+| Nice-to-have skills | F1 | 0.84 | **0.78** | worse in every run |
+| All skills, either list | F1 | 0.94 | **0.95** | better in every run |
+| Languages | F1 | 0.93 | 0.92 | within the spread |
+| Time per extraction | mean | 9.0 – 14.6 s | **4.0 s** | |
+| Cost per extraction | | $0.0020 | $0.0037 | |
+
+The new model finds the skills as well as the old one, but sorts them less well: an "X or Y"
+choice goes back to required skills in some cases (finding F3, which `extract_v3` had fixed
+for `gpt-5-mini`), and a title loses a qualifier such as "(Medior)" or "Mid-level". The prompt
+injections still have no effect. It is more than twice as fast, at about twice the price.
+`extract_v3` was tuned on `gpt-5-mini`'s errors, so a prompt version for the new model is the
+next step. [Full comparison](eval/reports/2026-12-14_compare_gpt-5-mini_vs_gpt-5.4-mini.md).
+
+### Prompts: `extract_v2` vs `extract_v3`, on `gpt-5-mini`
 
 | Field | Metric | `extract_v2` | `extract_v3` | v3, lowest – highest run |
 |---|---|---|---|---|
@@ -50,8 +119,9 @@ errors in any run ([ADR-018](docs/decisions.md)).
 
 ### Match explanations: an LLM judge, 20 pairs
 
-`gpt-5.1` (`judge_v2`) grades the explanations `gpt-5-mini` writes (`explain_v1`). Each pair is
-a gold posting and a synthetic candidate profile, with overall scores from 43 to 100.
+`gpt-5.1` (`judge_v2`) grades the explanations `gpt-5-mini` wrote (`explain_v1`; not yet
+measured with `gpt-5.4-mini`). Each pair is a gold posting and a synthetic candidate profile,
+with overall scores from 43 to 100.
 
 | | Mean (1 – 5) | Problems found |
 |---|---|---|
@@ -97,14 +167,14 @@ graded. Measuring that led to the checks in code and to `judge_v2`.
 
 | Command | What it does | Cost |
 |---|---|---|
-| `make eval` | 40 cases × 3 runs, writes a report | about $0.25 |
+| `make eval` | 40 cases × 3 runs, writes a report | about $0.45 |
 | `make compare a=... b=...` | compares two saved runs on the current labels | free |
-| `make judge` | explains 20 matches and grades them | about $0.15 |
+| `make judge` | explains 20 matches and grades them | about $0.15 (with `gpt-5-mini`) |
 | `make eval-smoke` | replays recorded answers through the whole eval; CI runs it on every push | free |
 
 `make eval` and `make judge` print an estimated cost and ask before calling the API.
 
-## Run it locally
+## Development
 
 Needs Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22.12 or newer, Docker and an
 OpenAI API key.
@@ -113,28 +183,77 @@ OpenAI API key.
 make install web-install      # Python and frontend dependencies, the pre-commit hook
 cp .env.example .env          # then set OPENAI_API_KEY
 make up migrate seed demo=1   # Postgres with pgvector, the schema, skill aliases, a demo API key
-make dev                      # the API on http://localhost:8000 (docs at /docs)
+make dev                      # the API on http://localhost:8000 (docs at /docs), hot reload
 make web                      # in a second terminal: the app on http://localhost:5173
 ```
 
-Sign in to the app with the demo API key that `seed demo=1` printed. `make test` runs the
-backend's unit and integration tests (the integration tests need Docker), `make web-check` the
-frontend's lint, type check, tests and build. `make api` runs the API from its Docker image and
-the frontend's dev server next to it, instead of `make dev` and `make web` (the same ports;
-`make down` stops them). After changing an endpoint or a model, `make types` regenerates the
-frontend's API types; CI fails until they match.
+After changing an endpoint or a model, `make types` regenerates the frontend's API types; CI
+fails until they match. `make help` lists every command.
+
+### Tests and CI
+
+- **Backend:** 747 tests, unit and integration (a real Postgres + pgvector through
+  testcontainers), **99% line coverage**. `make test`; `make test-unit` needs no Docker.
+- **Frontend:** 21 Vitest + React Testing Library tests through the real routes, with the API
+  mocked by MSW. `make web-check` runs them with ESLint, Prettier, `tsc` and the build.
+- **CI** on every push and pull request: ruff, mypy (strict), the tests, every migration up,
+  down and up again, the eval replayed from recorded answers (no API key), both Docker images
+  built and the Lambda image invoked, and `pip-audit` + `npm audit` on the lockfiles
+  (`make audit`). Dependabot proposes updates weekly.
+- **Deploy** after CI passes on `main`: a new Lambda version migrates the database before it
+  serves anything, and is rolled back if its health checks fail.
 
 ## Design decisions
 
-Every decision and its trade-offs is in [docs/decisions.md](docs/decisions.md). The main ones:
+Every decision and its trade-offs is in [docs/decisions.md](docs/decisions.md) (28 ADRs). The
+main ones:
 
 - Match scores are computed in code; the LLM only explains them, so a score never depends on the
   model ([ADR-014](docs/decisions.md)).
 - Structured outputs with strict JSON schemas generated from the Pydantic models, so the schema
   and the validation cannot disagree, plus one repair attempt with the exact errors.
-- Rate limiting per API key in Postgres, atomic under a row lock, because the API will run in
-  many short-lived Lambda containers ([ADR-015](docs/decisions.md)).
-- Untrusted text (postings, CVs) is always data in a tagged block, never instructions, and every
-  tool can only read the current user's own data ([ADR-018](docs/decisions.md)).
+- Untrusted text (postings, CVs) is always data in a tagged block with a random id per request,
+  never instructions, and every tool can only read the current user's own data
+  ([ADR-018](docs/decisions.md)).
+- Rate limiting per API key in Postgres, atomic under a row lock, because the API runs in many
+  short-lived Lambda containers ([ADR-015](docs/decisions.md)).
+- Lambda behind a Function URL, not API Gateway, whose 30 s limit is too close to the slowest
+  extractions ([ADR-022](docs/decisions.md)).
+- RDS reachable from the internet but closed by verified TLS and credentials, instead of a VPC
+  whose NAT gateway would cost more than everything else ([ADR-023](docs/decisions.md)).
+- Deploys through GitHub's OIDC token, with no AWS keys stored anywhere, and Lambda versions
+  behind an alias so a failed deploy rolls back ([ADR-024](docs/decisions.md)).
 
-Built with Claude Code as a coding assistant.
+## Known limitations
+
+- **The extraction results are optimistic.** `extract_v3` was written after reading v2's
+  errors on the same 40 postings; there is no held-out set yet. The postings are synthetic.
+- **The judge is not calibrated against a person**, only compared with a second model. Its
+  usefulness grades are lenient (see above).
+- **Demo data only on AWS.** The database is reachable from the internet (TLS and a strong
+  password close it). Real users' CVs would need private subnets first
+  ([ADR-023](docs/decisions.md)).
+- **Extraction is synchronous**: 4 s on average with `gpt-5.4-mini`, behind a spinner.
+- **The prompt was tuned for a retired model.** On `gpt-5.4-mini`, `extract_v3` sorts "X or Y"
+  skills and keeps title qualifiers less reliably than on `gpt-5-mini` (see above).
+- **Matching is text-based.** Locations have no geography (a broad region such as "Europe" is
+  not scored), and related skills come from a small hand-written map ("Amazon S3" implies
+  "AWS").
+- **No sign-up.** Users and API keys are created with a script (`make user`).
+- **AWS is set up by hand**, from documented CLI steps, not infrastructure as code.
+
+## Next steps
+
+- `extract_v4` for `gpt-5.4-mini`, measured against a held-out set of new postings; the judge
+  run again on the new model, and graded by a person.
+- `explain_v2`: explanations that say which gaps matter most (the judge's most common miss).
+- Infrastructure as code (Terraform or CDK) for what `infra/README.md` does by hand.
+- Streaming responses, and background jobs (SQS) for large uploads.
+- A skills graph for matching related skills and roles.
+
+## Built with Claude Code
+
+Built with [Claude Code](https://claude.com/claude-code) as a pair programmer: it wrote much of
+the code, tests and documentation from my plans and reviews. I made the decisions, reviewed and
+committed every change, and reviewed every case in the gold set; the findings that changed the
+plan are logged in [docs/roadmap.md](docs/roadmap.md).

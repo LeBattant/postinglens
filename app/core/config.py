@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # OpenAI. The key is optional so the API starts (and tests run) without one; endpoints that
     # need the LLM fail with 502 until it is set. SecretStr keeps it out of reprs and logs.
     openai_api_key: SecretStr | None = None
-    openai_chat_model: str = "gpt-5-mini"
+    openai_chat_model: str = "gpt-5.4-mini"
     openai_embedding_model: str = "text-embedding-3-small"
     # Reasoning effort for GPT-5-family models; None sends nothing (for models without it).
     # "low" keeps latency down: an extraction is one synchronous request (ADR-022).

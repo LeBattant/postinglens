@@ -57,7 +57,7 @@ from eval.run_eval import REPORTS_DIR, call_totals, confirm, get_eval_user, git_
 from eval.runner import run_parallel
 from scripts._checks import require_database, require_skill_aliases
 
-DEFAULT_JUDGE_MODEL = "gpt-5.1"  # larger than the explainer's gpt-5-mini, and not the same model
+DEFAULT_JUDGE_MODEL = "gpt-5.1"  # larger than the explainer's gpt-5.4-mini, and not the same model
 MAX_WORKERS = 8
 
 # For the estimate, rounded up like the extraction eval's: the explainer makes up to two calls
