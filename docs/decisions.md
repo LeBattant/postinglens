@@ -1043,3 +1043,43 @@ Template:
   - Older recordings (the eval's smoke replay) and saved runs still read: their messages have
     no provider items, and the client sends such messages as plain text.
   - The judge needs a new model before 2027-04-01.
+
+## ADR-030: The database stops itself after two idle hours; a deploy starts it
+- **Status:** Accepted
+- **Date:** 2026-12-14
+- **Context:** Step 3.10. RDS is most of the running cost: about $18.50 a month with the
+  database running, $7 with it stopped. It was stopped and started by hand, so it ran whenever
+  someone forgot, and AWS starts a stopped instance by itself after 7 days. A deploy failed at
+  its migration while the database was stopped.
+- **Decision:**
+  - **A function of its own, `postinglens-db-idle-stop`, every 15 minutes** (an EventBridge
+    rule). It stops the database once it has been running for at least `IDLE_HOURS` (2) with
+    no connection at any moment of that time.
+  - **Idle means `DatabaseConnections` at 0 for the whole window**, RDS's own metric. RDS's
+    internal sessions are not counted, so an unused database reads exactly 0, and every client
+    counts: the API, `psql`, a local script.
+  - **"Running long enough" comes from the same metric:** a stopped database publishes no
+    datapoints, so a window missing more than two of its 24 means the database was not running
+    all of it. A database just started, by hand or by a deploy, is left alone for two hours.
+  - **The deploy starts a stopped database** and waits for it (5 to 10 minutes) before
+    migrating. The deploy role may describe and start that one instance, nothing more.
+  - The rules are a pure function (`decide`) with unit tests; the handler only reads the status
+    and the metric and calls `StopDBInstance`. Deployed as a zip of one file with the runtime's
+    own boto3, not through the image pipeline.
+- **Alternatives considered:**
+  - *A nightly stop (EventBridge Scheduler calling `rds:StopDBInstance`, no code):* simpler, but
+    the database would run all day after any use, up to about 24 hours.
+  - *Idle from the API's invocations:* misses direct use of the database, and a warm Lambda
+    container's open connection is a truer sign of use than a past request.
+  - *Aurora Serverless v2 scaling to zero:* the right tool for this, but a migration of the
+    database and its setup, and a different price model.
+  - *A deploy that fails with "start the database":* one permission fewer, but merges would
+    keep failing on a database that is usually stopped.
+- **Consequences:**
+  - The usual monthly cost is about $7 plus the hours of actual use.
+  - Requests that need the database fail after a stop (`/ready` answers 503) until
+    someone starts the database: a demo starts with `start-db-instance` and a few minutes'
+    wait. A request to a stopped database can also set off the 5xx alarm.
+  - A warm Lambda container keeps its pooled connection open, so the two hours start when
+    Lambda drops the container, usually minutes after the last request.
+  - A deploy of an image change takes up to 10 minutes longer when the database was stopped.

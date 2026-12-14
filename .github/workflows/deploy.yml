@@ -86,6 +86,25 @@ jobs:
           fi
           echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
 
+      # The database stops itself when idle (step 3.10, ADR-030), and the migration below needs
+      # it: start it if it is stopped, wait for one that is stopping or starting. A database
+      # started here is left running for at least two hours before the idle stop may act.
+      - name: Start the database if it is stopped
+        if: steps.changes.outputs.deploy == 'true'
+        env:
+          DB: postinglens
+        run: |
+          for i in $(seq 1 90); do
+            status=$(aws rds describe-db-instances --db-instance-identifier "$DB" --query "DBInstances[0].DBInstanceStatus" --output text)
+            case "$status" in
+              available) echo "Database available"; exit 0 ;;
+              stopped) echo "Database stopped: starting it"; aws rds start-db-instance --db-instance-identifier "$DB" --query DBInstance.DBInstanceStatus --output text ;;
+              *) echo "Database $status: waiting" ;;
+            esac
+            sleep 20
+          done
+          echo "The database is still not available after 30 minutes"; exit 1
+
       # Tags are immutable (one tag per commit), so a re-run reuses the image it pushed before.
       - name: Build and push the Lambda image
         if: steps.changes.outputs.deploy == 'true'

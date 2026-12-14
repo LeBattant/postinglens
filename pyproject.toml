@@ -54,7 +54,8 @@ select = [
 
 [tool.mypy]
 strict = true
-packages = ["app", "scripts", "eval"]
+# The idle-stop function is deployed on its own (infra/idle_stop, ADR-030), but checked the same.
+files = ["app", "scripts", "eval", "infra/idle_stop/handler.py"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
