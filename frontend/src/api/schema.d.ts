@@ -248,6 +248,7 @@ export interface components {
         Body_upload_posting_postings_upload_post: {
             /**
              * File
+             * Format: binary
              * @description A PDF or UTF-8 text file.
              */
             file: string;
