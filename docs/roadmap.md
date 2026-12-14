@@ -12,7 +12,7 @@ Build plan for v1, in order. A step is ticked when its work is merged to `main`
 | 0 | Housekeeping: tooling, CI, ADR log | ✅ 6 / 6 |
 | 1 | Local backend core (week 1) | ✅ 11 / 11 |
 | 2 | Matching and evaluation (week 2) | ✅ 10 / 10 |
-| 3 | Ship on AWS and frontend (week 3) | 9 / 10 |
+| 3 | Ship on AWS and frontend (week 3) | ✅ 10 / 10 |
 | S | Stretch goals (only after v1 is deployed) | 0 / 4 |
 
 ---
@@ -532,7 +532,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     - 747 backend tests, 99% line coverage (2026-12-14); 21 frontend tests
   - [x] `gpt-5-mini` was shut down (F24): `gpt-5.4-mini` through the Responses API (ADR-029),
     eval run again, README results show both models
-- 🔄 **3.10 Running cost:** stop RDS when idle (it restarts itself after 7 days); teardown tested
+- [x] **3.10 Running cost:** stop RDS when idle (it restarts itself after 7 days); teardown tested
   (ADR-030, `infra/README.md` step 13)
   - [x] Idle stop: `postinglens-db-idle-stop` every 15 minutes stops the database after 2 hours
     with `DatabaseConnections` at 0 (`infra/idle_stop/handler.py`, 13 unit tests). Idle instead
