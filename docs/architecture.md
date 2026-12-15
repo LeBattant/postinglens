@@ -152,7 +152,7 @@ output path as above), against the posting's latest extraction.
 ## Evaluation
 
 The `eval/` harness runs the real extraction (prompt, tool loop, validation, normalization) on
-40 hand-labelled postings, 3 runs each, and scores each field; a separate run has an LLM judge
+40 human-reviewed postings, 3 runs each, and scores each field; a separate run has an LLM judge
 grade match explanations, with rule checks in code. Results are in the README. In CI,
 `eval-smoke` replays recorded model answers through the whole harness, so a change that moves
 any score fails without an API key or cost.
