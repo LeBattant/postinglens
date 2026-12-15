@@ -366,7 +366,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
     after instructions (F7, then fixed in code); no generic concepts, domains or gender markers
     (F11, F15); qualifiers are not skills (F6)
   - Later, not needed for 2.8:
-    - 🔄 `extract_v4`: languages never in the skill lists (F21), "good English" keeps its level
+    - [x] `extract_v4`: languages never in the skill lists (F21), "good English" keeps its level
       (F18), alternatives in the task description (037), and the X-or-Y side effect of ADR-018
       - [ ] Held-out set: 15 synthetic postings in `eval/holdout` (101-115), 13 with an "X or Y"
         choice, never used to write a prompt (`eval/LABELLING.md`)
