@@ -9,6 +9,7 @@ import pytest
 from app.llm.prompts import load_prompt
 from eval.gold import load_gold
 from eval.run_eval import (
+    SETS,
     confirm,
     estimate_eval_cost,
     parse_args,
@@ -24,6 +25,13 @@ def test_defaults() -> None:
 
     assert (args.prompt_version, args.runs, args.workers) == ("extract_v3", 3, 4)
     assert (args.model, args.limit, args.cases, args.yes) == (None, None, None, False)
+    assert args.case_set == "gold"
+
+
+def test_the_held_out_set_is_only_used_when_asked_for() -> None:
+    assert parse_args(["--set", "holdout"]).case_set == "holdout"
+    assert not any(c.held_out for c in load_gold(SETS["gold"]))
+    assert all(c.held_out for c in load_gold(SETS["holdout"]))
 
 
 @pytest.mark.parametrize(
@@ -36,6 +44,7 @@ def test_defaults() -> None:
         ["--workers", "9"],
         ["--cases", "3,8"],
         ["--reasoning-effort", "extreme"],
+        ["--set", "test"],
     ],
 )
 def test_bad_options_are_refused(argv: list[str]) -> None:

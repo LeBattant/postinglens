@@ -1,0 +1,56 @@
+{
+  "id": "112",
+  "name": "Human languages listed between optional tools",
+  "tags": [
+    "optional-language",
+    "onsite"
+  ],
+  "checks": [
+    "Spanish and Italian sit in the same list as GraphQL and Zapier: they are languages, not skills (rule 7, F21).",
+    "Spanish is optional with a level: 'conversational', required false.",
+    "No choice anywhere in this posting: the required list stays required.",
+    "Title keeps ', Integrations'."
+  ],
+  "reviewed": true,
+  "text": "Support Engineer, Integrations\nPaloma Ledger - Málaga, Spain\n\nPaloma Ledger is accounting software for small hotels. When a hotel's booking system stops talking to\nours, the integrations desk finds out why.\n\nMust have\n- JavaScript\n- REST APIs\n- SQL\n- Postman\n- Excellent English\n\nNice to have\n- GraphQL\n- Conversational Spanish\n- Zapier\n- Italian\n\nThis is an office-based role in Málaga, in shifts between 8:00 and 18:00.",
+  "expected": {
+    "title": "Support Engineer, Integrations",
+    "company": "Paloma Ledger",
+    "location": "Málaga, Spain",
+    "work_mode": "onsite",
+    "seniority": null,
+    "required_skills": [
+      "JavaScript",
+      "REST APIs",
+      "SQL",
+      "Postman"
+    ],
+    "nice_to_have_skills": [
+      "GraphQL",
+      "Zapier"
+    ],
+    "years_of_experience": {
+      "min": null,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "excellent",
+        "required": true
+      },
+      {
+        "language": "Spanish",
+        "level": "conversational",
+        "required": false
+      },
+      {
+        "language": "Italian",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

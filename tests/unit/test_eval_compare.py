@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from eval.compare import compare_markdown, main, verdict
-from eval.gold import GoldCase, load_gold
+from eval.gold import HOLDOUT_DIR, GoldCase, load_gold
 from eval.metrics import Spread
 from eval.report import EvalRun, Scores, from_json, to_json
 from eval.runner import Attempt
@@ -112,3 +112,30 @@ def test_main_writes_the_comparison(tmp_path: Path) -> None:
 
     [written] = tmp_path.glob("*_compare_extract_v2_vs_extract_v3.md")
     assert written.read_text(encoding="utf-8").startswith("# Comparison:")
+
+
+def test_held_out_runs_compare_without_naming_cases(tmp_path: Path) -> None:
+    case = load_gold(HOLDOUT_DIR)[0]
+    paths = []
+    for prompt, wrong in (("extract_v3", {(case.id, 1)}), ("extract_v4", set())):
+        path = tmp_path / f"{prompt}.json"
+        path.write_text(json.dumps(to_json(run_of(prompt, [case], wrong))))
+        paths.append(str(path))
+
+    main([*paths, "--out", str(tmp_path)])
+
+    [written] = tmp_path.glob("*_compare_holdout_extract_v3_vs_extract_v4.md")
+    text = written.read_text(encoding="utf-8")
+    assert "1 better, 0 worse, 0 unchanged." in text
+    assert case.name not in text
+
+
+def test_a_gold_run_is_not_compared_with_a_held_out_run(tmp_path: Path) -> None:
+    paths = []
+    for case in (BY_ID["001"], load_gold(HOLDOUT_DIR)[0]):
+        path = tmp_path / f"{case.id}.json"
+        path.write_text(json.dumps(to_json(run_of("extract_v3", [case], set()))))
+        paths.append(str(path))
+
+    with pytest.raises(SystemExit):
+        main([*paths, "--out", str(tmp_path)])

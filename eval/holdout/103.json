@@ -1,0 +1,49 @@
+{
+  "id": "103",
+  "name": "'and' next to 'or': only the choice is optional",
+  "tags": [
+    "x-or-y",
+    "hybrid",
+    "location-format"
+  ],
+  "checks": [
+    "'both TypeScript and Python' and 'React and Next.js' are not choices: all four required.",
+    "'MySQL or PostgreSQL' is a choice: both nice-to-have (rule 2).",
+    "The slash in 'CI/CD' is part of the name, not a choice: required.",
+    "Title keeps ', Growth'. Location without '(hybrid, ...)' (F2)."
+  ],
+  "reviewed": true,
+  "text": "Product Engineer, Growth\nTamarind Books | Cork, Ireland (hybrid, one day a week in the office)\n\nTamarind Books is a subscription service for picture books. Around 90,000 families get a parcel\nfrom us every month.\n\nAs a product engineer you own features from the first sketch to the numbers a month after launch.\n\nWhat we look for\n* Three to five years of experience building web products\n* You write both TypeScript and Python, and switch between them without fuss\n* React and Next.js on the frontend\n* MySQL or PostgreSQL on the backend\n* You are used to CI/CD and to shipping several times a day\n\nGood to know\n* Redis experience is a bonus\n* We speak English all day, so yours should be very good",
+  "expected": {
+    "title": "Product Engineer, Growth",
+    "company": "Tamarind Books",
+    "location": "Cork, Ireland",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "TypeScript",
+      "Python",
+      "React",
+      "Next.js",
+      "CI/CD"
+    ],
+    "nice_to_have_skills": [
+      "MySQL",
+      "PostgreSQL",
+      "Redis"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": 5
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "very good",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "107",
+  "name": "French backend role with 'Node.js ou Go'",
+  "tags": [
+    "non-english",
+    "x-or-y",
+    "hybrid",
+    "education"
+  ],
+  "checks": [
+    "Title as written in French, without '(H/F)'; seniority senior.",
+    "'Node.js ou Go' is a choice: both nice-to-have (rule 2). MongoDB 'serait un plus'.",
+    "'API REST' is REST APIs.",
+    "Levels in English: 'courant' is fluent, 'professionnel' is professional."
+  ],
+  "reviewed": true,
+  "text": "Développeur Backend Senior (H/F)\nArgousier - Nantes, France\n\nArgousier édite un logiciel de gestion pour les coopératives agricoles. Nous sommes 45, dont 14 à la\ntechnique.\n\nVos missions\n- Concevoir et maintenir nos API REST\n- Faire évoluer notre modèle de données PostgreSQL\n- Accompagner deux développeurs plus jeunes\n\nVotre profil\n- Au moins cinq ans d'expérience en développement backend\n- Bonne maîtrise de Node.js ou Go\n- Docker au quotidien\n- Diplôme d'ingénieur ou master en informatique\n- Français courant, anglais professionnel\n\nUne première expérience de MongoDB serait un plus.\n\nPoste hybride : deux jours de télétravail par semaine.",
+  "expected": {
+    "title": "Développeur Backend Senior",
+    "company": "Argousier",
+    "location": "Nantes, France",
+    "work_mode": "hybrid",
+    "seniority": "senior",
+    "required_skills": [
+      "REST APIs",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "nice_to_have_skills": [
+      "Node.js",
+      "Go",
+      "MongoDB"
+    ],
+    "years_of_experience": {
+      "min": 5,
+      "max": null
+    },
+    "education": "Engineering degree or Master's degree in computer science",
+    "languages": [
+      {
+        "language": "French",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "English",
+        "level": "professional",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

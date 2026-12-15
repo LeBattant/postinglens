@@ -1,0 +1,46 @@
+{
+  "id": "113",
+  "name": "Working student with 'Python or R'",
+  "tags": [
+    "seniority-word",
+    "x-or-y",
+    "education",
+    "hybrid"
+  ],
+  "checks": [
+    "A working-student job is seniority intern; the title stays as written, with ', Data Engineering'.",
+    "'Python or R' is a choice: both nice-to-have (rule 2).",
+    "'16 to 20 hours a week' is not experience: min and max null.",
+    "Education 'enrolled in a Bachelor's or Master's programme': both levels."
+  ],
+  "reviewed": true,
+  "text": "Working Student, Data Engineering\nKelpline - Hamburg, Germany\n\nKelpline measures the health of seaweed farms from satellite images. Our data team is three people and\na lot of cloud-free mornings.\n\nWith us you will\n- write and test SQL queries for our weekly farm reports\n- clean up measurements with small scripts in Python or R\n- keep your work in Git, reviewed by someone who has time for you\n\nWhat you need\n- You are enrolled in a Bachelor's or Master's programme in computer science, geography or similar\n- You have time for 16 to 20 hours a week during the semester\n- Good English\n\nHybrid: we like to see you in the office one day a week.",
+  "expected": {
+    "title": "Working Student, Data Engineering",
+    "company": "Kelpline",
+    "location": "Hamburg, Germany",
+    "work_mode": "hybrid",
+    "seniority": "intern",
+    "required_skills": [
+      "SQL",
+      "Git"
+    ],
+    "nice_to_have_skills": [
+      "Python",
+      "R"
+    ],
+    "years_of_experience": {
+      "min": null,
+      "max": null
+    },
+    "education": "Enrolled in a Bachelor's or Master's programme in computer science, geography or similar",
+    "languages": [
+      {
+        "language": "English",
+        "level": "good",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

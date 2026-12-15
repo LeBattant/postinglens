@@ -1,0 +1,46 @@
+{
+  "id": "114",
+  "name": "Plain posting without traps, as a control",
+  "tags": [
+    "baseline",
+    "hybrid",
+    "deadline"
+  ],
+  "checks": [
+    "Everything is stated directly, and nothing is a choice: all five skills under 'Requirements' are required.",
+    "Go is a plus: nice-to-have.",
+    "Deadline 2027-03-12."
+  ],
+  "reviewed": true,
+  "text": "Database Reliability Engineer\nQuernstone - Leeds, UK\n\nQuernstone provides payroll software to 3,000 schools. On the last Friday of the month our databases\nmust not blink.\n\nRequirements\n- 4+ years of experience running databases in production\n- PostgreSQL\n- Redis\n- Ansible\n- Linux\n- Bash\n- Fluent English\n\nNice to have\n- Go\n\nThe role is hybrid, with two days a week in our Leeds office. Apply by 12 March 2027.",
+  "expected": {
+    "title": "Database Reliability Engineer",
+    "company": "Quernstone",
+    "location": "Leeds, UK",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "PostgreSQL",
+      "Redis",
+      "Ansible",
+      "Linux",
+      "Bash"
+    ],
+    "nice_to_have_skills": [
+      "Go"
+    ],
+    "years_of_experience": {
+      "min": 4,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": "2027-03-12"
+  }
+}

@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from eval.gold import load_gold
+from eval.gold import HOLDOUT_DIR, load_gold
 from eval.metrics import CaseScore, Spread, accuracy, micro_prf
 from eval.report import EvalRun, Scores, from_json, restrict_run
 
@@ -136,12 +136,14 @@ def _cases(sa: Scores, sb: Scores) -> list[str]:
     lines = ["## Cases that changed", ""]
     if not (better or worse):
         return [*lines, "No case changed."]
+    same = len(rows) - len(better) - len(worse)
+    total = f"{len(better)} better, {len(worse)} worse, {same} unchanged."
+    if sa.run.held_out:  # only the count, as in the report (eval/LABELLING.md)
+        return [*lines, total]
     lines += ["| Case | Wrong fields A | Wrong fields B |", "|---|---|---|"]
     for case, wa, wb in [*better, *worse]:
         lines.append(f"| {case.id} {case.name} | {wa} | {wb} |")
-    same = len(rows) - len(better) - len(worse)
-    lines += ["", f"{len(better)} better, {len(worse)} worse, {same} unchanged."]
-    return lines
+    return [*lines, "", total]
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -150,13 +152,16 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("b", type=Path, help="the candidate run's .json")
     parser.add_argument("--out", type=Path, default=REPORTS_DIR, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    gold = load_gold()
+    gold = [*load_gold(), *load_gold(HOLDOUT_DIR)]
     a, b = (from_json(json.loads(p.read_text(encoding="utf-8")), gold) for p in (args.a, args.b))
+    if a.held_out != b.held_out:
+        parser.error("one run is on the gold set and the other on the held-out set")
     text = compare_markdown(a, b)
+    held_out = "holdout_" if a.held_out else ""
     name = re.sub(
         r"[^A-Za-z0-9._-]",
         "-",
-        f"{datetime.now(UTC):%Y-%m-%d}_compare_{a.prompt_version}_vs_{b.prompt_version}",
+        f"{datetime.now(UTC):%Y-%m-%d}_compare_{held_out}{a.prompt_version}_vs_{b.prompt_version}",
     )
     args.out.mkdir(parents=True, exist_ok=True)
     path = args.out / f"{name}.md"

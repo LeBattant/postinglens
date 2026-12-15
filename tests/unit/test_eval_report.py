@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from eval.gold import GoldCase, load_gold
+from eval.gold import HOLDOUT_DIR, GoldCase, load_gold
 from eval.report import CallTotals, EvalRun, Scores, render_markdown, summary, to_json
 from eval.runner import Attempt
 
@@ -143,3 +143,15 @@ def test_spellings_that_differ_only_in_case_are_counted_together() -> None:
     report = render_markdown(run)
 
     assert '- `nice_to_have_skills`: extra "healthcare software" (3/3)' in report
+
+
+def test_a_held_out_report_has_scores_but_no_errors_by_case() -> None:
+    case = load_gold(HOLDOUT_DIR)[0]
+    wrong = case.expected.model_copy(update={"title": "Something else"})
+
+    report = render_markdown(make_run([case], [Attempt(case.id, 1, wrong, 5.0)]))
+
+    assert "> **Held-out set:**" in report
+    assert "| `title` | accuracy | **0.00** |" in report
+    assert "Left out on purpose" in report
+    assert "Something else" not in report and case.name not in report

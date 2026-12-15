@@ -1,0 +1,48 @@
+{
+  "id": "115",
+  "name": "Agency post for an unnamed client, with two slash choices",
+  "tags": [
+    "agency",
+    "x-or-y",
+    "onsite"
+  ],
+  "checks": [
+    "The agency is not the employer: company is null.",
+    "'React/Svelte' and 'Vite/Webpack' are choices written with a slash: all four nice-to-have (rule 2).",
+    "'between 3 and 6 years' is min 3, max 6. 'Online retail' is a domain, not a skill (rule 7).",
+    "Title keeps ', Checkout'."
+  ],
+  "reviewed": true,
+  "text": "Frontend Engineer, Checkout\nLocation: Ghent, Belgium\n\nMarlin & Pike Recruitment is looking for a frontend engineer on behalf of a client, a family-owned\ncompany in online retail. We will tell you the name in our first call.\n\nThe client asks for\n- between 3 and 6 years of frontend experience\n- TypeScript\n- CSS\n- React/Svelte\n- Vite/Webpack\n- GraphQL\n- Fluent Dutch\n\nThe whole team works on site in Ghent, five days a week. Send your CV to your contact at Marlin & Pike.",
+  "expected": {
+    "title": "Frontend Engineer, Checkout",
+    "company": null,
+    "location": "Ghent, Belgium",
+    "work_mode": "onsite",
+    "seniority": null,
+    "required_skills": [
+      "TypeScript",
+      "CSS",
+      "GraphQL"
+    ],
+    "nice_to_have_skills": [
+      "React",
+      "Svelte",
+      "Vite",
+      "Webpack"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": 6
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "Dutch",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

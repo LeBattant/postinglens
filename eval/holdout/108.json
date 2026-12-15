@@ -1,0 +1,47 @@
+{
+  "id": "108",
+  "name": "iOS role with two choices, remote in two countries",
+  "tags": [
+    "x-or-y",
+    "remote",
+    "location-format"
+  ],
+  "checks": [
+    "'SwiftUI or UIKit' and 'Fastlane or Bitrise' are choices: all four nice-to-have (rule 2).",
+    "'5+ years building iOS apps' names the platform: iOS is a required skill (rule 8).",
+    "Location 'Poland or Czechia', the area as written, without 'Remote' (F2).",
+    "Title keeps '(Payments)'."
+  ],
+  "reviewed": true,
+  "text": "Senior iOS Engineer (Payments)\nPennyfern | Remote (Poland or Czechia)\n\nPennyfern is a pocket-money app for children and the parents who fund it. The payments team makes\nsure that every card tap shows up on both phones within a second.\n\nAbout you\n- 5+ years building iOS apps\n- Excellent knowledge of Swift\n- You have built complex screens in SwiftUI or UIKit\n- You have automated app releases with Fastlane or Bitrise\n- English at B2 level or higher\n\nFor legal reasons you need to live and work in Poland or Czechia. There is no office to come to.",
+  "expected": {
+    "title": "Senior iOS Engineer (Payments)",
+    "company": "Pennyfern",
+    "location": "Poland or Czechia",
+    "work_mode": "remote",
+    "seniority": "senior",
+    "required_skills": [
+      "iOS",
+      "Swift"
+    ],
+    "nice_to_have_skills": [
+      "SwiftUI",
+      "UIKit",
+      "Fastlane",
+      "Bitrise"
+    ],
+    "years_of_experience": {
+      "min": 5,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "B2",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

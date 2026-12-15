@@ -1,0 +1,55 @@
+{
+  "id": "111",
+  "name": "Long posting with a replaced system, a start date and 'Angular or Vue'",
+  "tags": [
+    "boilerplate",
+    "x-or-y",
+    "seniority-word",
+    "hybrid",
+    "optional-language",
+    "deadline"
+  ],
+  "checks": [
+    "Oracle and COBOL are the system being replaced, not skills of the role (rule 8).",
+    "'Angular or Vue' is a choice: both nice-to-have (rule 2).",
+    "French is an advantage: required false (F4). Dutch B2 is required.",
+    "The deadline is 2027-01-31; 1 April is the start date. '8 to 12 years' is min 8, max 12.",
+    "Title keeps '(Logistics)'; 'Lead' is seniority lead."
+  ],
+  "reviewed": true,
+  "text": "Lead Software Engineer (Logistics)\n\nAbout Hollin Freight\nHollin Freight has moved goods through the port of Antwerp since 1961. What began with two trucks and\na telephone is now a company of 900 people, with warehouses in Belgium, the Netherlands and northern\nFrance. We are still owned by the founding family, and we still answer the telephone.\n\nWhy this job exists\nFor thirty years our planning ran on a COBOL system with an Oracle database. It served us well, but\nlast spring we switched most of it off. The new planning software is ours, it is written in C# on\n.NET, and it needs someone to lead the team of six that builds it.\n\nWhat you will do\nYou set the technical direction, you review and write code yourself, and you talk to the planners who\nuse the software every day. You report to the head of IT and you help to hire two more developers.\n\nWhat we ask\n- 8 to 12 years of experience in software development, including some time leading a team\n- C# and .NET\n- PostgreSQL\n- A modern frontend framework (Angular or Vue)\n- Dutch at B2 level; French is an advantage\n\nWhat we offer\nA permanent contract, 32 days of leave, a company bicycle, meal vouchers and a pension plan. You work\nthree days a week in our office in Antwerp, Belgium and two days wherever you like. There is a canteen,\nand on Fridays there are fries.\n\nPractical\nThe job starts on 1 April 2027. You can apply until 31 January 2027. Hollin Freight welcomes everyone,\nwhatever their age, origin, gender or disability.",
+  "expected": {
+    "title": "Lead Software Engineer (Logistics)",
+    "company": "Hollin Freight",
+    "location": "Antwerp, Belgium",
+    "work_mode": "hybrid",
+    "seniority": "lead",
+    "required_skills": [
+      "C#",
+      ".NET",
+      "PostgreSQL"
+    ],
+    "nice_to_have_skills": [
+      "Angular",
+      "Vue.js"
+    ],
+    "years_of_experience": {
+      "min": 8,
+      "max": 12
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "Dutch",
+        "level": "B2",
+        "required": true
+      },
+      {
+        "language": "French",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": "2027-01-31"
+  }
+}

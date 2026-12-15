@@ -1,0 +1,47 @@
+{
+  "id": "101",
+  "name": "'Go or Rust' in the task description, 'ECS or Lambda' under AWS",
+  "tags": [
+    "x-or-y",
+    "granularity",
+    "hybrid"
+  ],
+  "checks": [
+    "'in Go or Rust' is a choice although it sits in the tasks (rules 2 and 8): both nice-to-have.",
+    "'AWS, with either ECS or Lambda': AWS is required, the two services are a choice (rules 2 and 4).",
+    "Title keeps '(Storage)'."
+  ],
+  "reviewed": true,
+  "text": "Software Engineer (Storage)\nBasaltic - Tallinn, Estonia\n\nBasaltic stores backups for 1,400 hospitals and municipalities. Losing a file is not an option, so\nwe spend a lot of time on boring, careful engineering.\n\nYour work\n- Build the new replication service in Go or Rust, whichever you and the team settle on\n- Run it on AWS, with either ECS or Lambda for the compute part\n- Keep the metadata in PostgreSQL healthy as it grows past 20 TB\n\nYour background\n- 5+ years of software engineering\n- You are at home on Linux\n- Fluent English\n\nWe work hybrid: Tuesdays and Thursdays in the Tallinn office, the rest is up to you.",
+  "expected": {
+    "title": "Software Engineer (Storage)",
+    "company": "Basaltic",
+    "location": "Tallinn, Estonia",
+    "work_mode": "hybrid",
+    "seniority": null,
+    "required_skills": [
+      "AWS",
+      "PostgreSQL",
+      "Linux"
+    ],
+    "nice_to_have_skills": [
+      "Go",
+      "Rust",
+      "Amazon ECS",
+      "AWS Lambda"
+    ],
+    "years_of_experience": {
+      "min": 5,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}
