@@ -23,7 +23,7 @@ GOLD = load_gold()
 def test_defaults() -> None:
     args = parse_args([])
 
-    assert (args.prompt_version, args.runs, args.workers) == ("extract_v3", 3, 4)
+    assert (args.prompt_version, args.runs, args.workers) == ("extract_v4", 3, 4)
     assert (args.model, args.limit, args.cases, args.yes) == (None, None, None, False)
     assert args.case_set == "gold"
 

@@ -52,10 +52,34 @@ make demo              # Postgres, the API (:8000) and the app (http://localhost
 ```
 
 `make demo` prints a demo API key: sign in to the app with it. One extraction costs about
-$0.004 with `gpt-5.4-mini`. `make down` stops everything; [Development](#development) has the
+$0.006 with `gpt-5.4-mini`. `make down` stops everything; [Development](#development) has the
 setup for working on the code.
 
 ## Results
+
+### Prompts: `extract_v3` vs `extract_v4`, on `gpt-5.4-mini`
+
+`extract_v4` was written from v3's errors on the 40 gold postings. The fair test is the
+**held-out set**: 15 new postings that no prompt was tuned on, scored once, after the prompt was
+committed. 3 runs each.
+
+| Field | Metric | Held-out: v3 | Held-out: v4 | Gold: v3 | Gold: v4 |
+|---|---|---|---|---|---|
+| Title | accuracy | 0.89 | **1.00** | 0.95 | **1.00** |
+| Required skills | F1 | 0.86 | **0.98** | 0.90 | **0.96** |
+| Nice-to-have skills | F1 | 0.81 | **0.99** | 0.78 | **0.94** |
+| All skills, either list | F1 | 0.99 | 1.00 | 0.95 | **0.98** |
+| Languages | F1 | 0.81 | 0.94 | 0.92 | 0.95 |
+| The other seven fields | accuracy | 1.00 | 1.00 | 0.97 – 1.00 | 0.97 – 1.00 |
+
+Bold: better in every run than every v3 run. v4 decides the list of each skill in a fixed order
+(one of several alternatives, optional, otherwise required), keeps human languages out of the
+skill lists, and says which parts of a title to keep ([ADR-031](docs/decisions.md)). Still wrong
+at times: choices written with a slash ("GitHub Actions/GitLab CI"), and level words in French
+postings left untranslated. The prompt is longer: about $0.0055 per extraction instead of
+$0.005, before OpenAI's discount for repeated prompt text.
+Full comparisons: [held-out](eval/reports/2026-12-15_compare_holdout_extract_v3_vs_extract_v4.md),
+[gold](eval/reports/2026-12-15_compare_extract_v3_vs_extract_v4.md).
 
 ### The model changed: `gpt-5-mini` → `gpt-5.4-mini`
 
@@ -81,8 +105,8 @@ The new model finds the skills as well as the old one, but sorts them less well:
 choice goes back to required skills in some cases (finding F3, which `extract_v3` had fixed
 for `gpt-5-mini`), and a title loses a qualifier such as "(Medior)" or "Mid-level". The prompt
 injections still have no effect. It is more than twice as fast, at about twice the price.
-`extract_v3` was tuned on `gpt-5-mini`'s errors, so a prompt version for the new model is the
-next step. [Full comparison](eval/reports/2026-12-14_compare_gpt-5-mini_vs_gpt-5.4-mini.md).
+`extract_v3` was tuned on `gpt-5-mini`'s errors; `extract_v4` (above) is the prompt for the new
+model. [Full comparison](eval/reports/2026-12-14_compare_gpt-5-mini_vs_gpt-5.4-mini.md).
 
 ### Prompts: `extract_v2` vs `extract_v3`, on `gpt-5-mini`
 
@@ -152,10 +176,14 @@ graded. Measuring that led to the checks in code and to `judge_v2`.
   platform vs service ("AWS (Lambda, S3)"), qualifiers, postings in German, French and Dutch, prompt injections,
   agency postings, sparse postings. Drafted with Claude; every case reviewed by me.
 - **Three runs per case.** The same posting can give a different answer (no `temperature` on
-  this model). "Better in every run" means every v3 run beat every v2 run.
-- **Optimistic for v3.** `extract_v3` was written after reading v2's errors on these same 40
-  cases. Its examples are not taken from the gold postings, but a new set of unseen postings
-  would be the fair test.
+  this model). "Better in every run" means every run of the new prompt beat every run of the
+  old one.
+- **Optimistic on the gold set.** v3 and v4 were each written after reading the previous
+  prompt's errors on these same 40 cases.
+- **The held-out set** (`eval/holdout`) is for measuring only: its reports leave out the errors by
+  case. It is small (15 synthetic postings, 13 with an "X or Y" choice), weighted towards what v3
+  got wrong, and was drafted with Claude, which also wrote the prompts; I reviewed every case. It
+  shows that v4 is better than v3, not how well v4 does on real postings.
 - **Scoring.** Exact match for single values (ignoring case and spacing; `null` only matches
   `null`); education only has to agree on the degree level; skills and languages get
   micro-averaged precision, recall and F1 after skill-name normalization. A failed extraction
@@ -205,7 +233,7 @@ fails until they match. `make help` lists every command.
 
 ## Design decisions
 
-Every decision and its trade-offs is in [docs/decisions.md](docs/decisions.md) (28 ADRs). The
+Every decision and its trade-offs is in [docs/decisions.md](docs/decisions.md) (31 ADRs). The
 main ones:
 
 - Match scores are computed in code; the LLM only explains them, so a score never depends on the
@@ -226,16 +254,14 @@ main ones:
 
 ## Known limitations
 
-- **The extraction results are optimistic.** `extract_v3` was written after reading v2's
-  errors on the same 40 postings; there is no held-out set yet. The postings are synthetic.
+- **The extraction is only measured on synthetic postings.** The prompts were tuned on the gold
+  set, and the held-out set is small (see above).
 - **The judge is not calibrated against a person**, only compared with a second model. Its
   usefulness grades are lenient (see above).
 - **Demo data only on AWS.** The database is reachable from the internet (TLS and a strong
   password close it). Real users' CVs would need private subnets first
   ([ADR-023](docs/decisions.md)).
-- **Extraction is synchronous**: 4 s on average with `gpt-5.4-mini`, behind a spinner.
-- **The prompt was tuned for a retired model.** On `gpt-5.4-mini`, `extract_v3` sorts "X or Y"
-  skills and keeps title qualifiers less reliably than on `gpt-5-mini` (see above).
+- **Extraction is synchronous**: about 3 s on average with `gpt-5.4-mini`, behind a spinner.
 - **Matching is text-based.** Locations have no geography (a broad region such as "Europe" is
   not scored), and related skills come from a small hand-written map ("Amazon S3" implies
   "AWS").
@@ -244,8 +270,7 @@ main ones:
 
 ## Next steps
 
-- `extract_v4` for `gpt-5.4-mini`, measured against a held-out set of new postings; the judge
-  run again on the new model, and graded by a person.
+- The judge run again on `gpt-5.4-mini`'s explanations, and graded by a person.
 - `explain_v2`: explanations that say which gaps matter most (the judge's most common miss).
 - Infrastructure as code (Terraform or CDK) for what `infra/README.md` does by hand.
 - Streaming responses, and background jobs (SQS) for large uploads.
