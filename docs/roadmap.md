@@ -374,7 +374,9 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         - [x] Review (person): all 15 reviewed (2026-12-15), no label changed
         - [x] `make eval args="--set holdout"`: reports without errors by case, so the prompt
           cannot be tuned on them; `make compare` refuses to mix the two sets
-        - [ ] Baseline: `extract_v3` on the held-out set, before v4 is written
+        - [x] Baseline: `extract_v3` on the held-out set, before v4 is written (2026-12-15, 45/45,
+          $0.16): title 0.89, required F1 0.86, nice-to-have F1 0.81 (precision 1.00, recall 0.68),
+          all_skills F1 0.99, languages F1 0.81, the other fields 1.00
     - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure: "strong
       fit" below 80 (4 of 20), field names (3 of 20), unranked lists of gaps
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
