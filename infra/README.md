@@ -298,7 +298,7 @@ aws iam put-role-policy --role-name postinglens-deploy --policy-name postinglens
 Remove-Item $DeployPolicy
 $DeployRoleArn = aws iam get-role --role-name postinglens-deploy --query Role.Arn --output text
 gh variable set AWS_REGION --body $Region
-gh variable set AWS_DEPLOY_ROLE_ARN --body $DeployRoleArn
+gh secret set AWS_DEPLOY_ROLE_ARN --body $DeployRoleArn
 ```
 
 - The trust policy names the repository the way its tokens do. This one uses GitHub's
@@ -309,8 +309,9 @@ gh variable set AWS_DEPLOY_ROLE_ARN --body $DeployRoleArn
   already exists, another project made it: use it as it is (the teardown then leaves it).
 - If the AWS CLI asks for `--thumbprint-list`, it is older than IAM's current behaviour (AWS
   checks GitHub's certificate itself); update the CLI.
-- The two values are repository *variables*, not secrets: neither is secret, and the workflow
-  log shows them. Without `gh`: Settings → Secrets and variables → Actions → Variables.
+- The region is a repository *variable*. The role's ARN (like the bucket and the distribution in
+  step 12) is a *secret*: not a credential, but a public repository's workflow logs are public,
+  and GitHub masks secrets in them. Without `gh`: Settings → Secrets and variables → Actions.
 - The deploy needs the database running: the new version migrates before it serves. A stopped
   database (step 13) is started by the deploy, which waits for it (5 to 10 minutes).
 - After a change to `deploy-permissions.json`, apply it again with the four `$DeployPolicy`
@@ -425,8 +426,8 @@ $DeployWeb = Join-Path $env:TEMP "postinglens-deploy-web.json"
 [IO.File]::WriteAllText($DeployWeb, (Get-Content infra/policies/deploy-web-permissions.json -Raw).Replace("{{BUCKET}}", $WebBucket).Replace("{{ACCOUNT}}", $Account).Replace("{{DISTRIBUTION_ID}}", $DistributionId))
 aws iam put-role-policy --role-name postinglens-deploy --policy-name postinglens-deploy-web --policy-document "file://$DeployWeb"
 Remove-Item $DeployWeb
-gh variable set WEB_BUCKET --body $WebBucket
-gh variable set WEB_DISTRIBUTION_ID --body $DistributionId
+gh secret set WEB_BUCKET --body $WebBucket
+gh secret set WEB_DISTRIBUTION_ID --body $DistributionId
 aws cloudfront wait distribution-deployed --id $DistributionId
 "https://$WebDomain"
 ```

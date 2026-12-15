@@ -12,6 +12,10 @@ name: Deploy
 # AWS access is a role assumed through GitHub's OIDC token; there are no AWS keys in GitHub.
 # The role trusts this repository's main branch only (infra/policies/deploy-trust.json), so a
 # run started from any other branch cannot get credentials. Setup: infra/README.md, step 10.
+#
+# The logs of a public repository are public. The role's ARN, the bucket and the distribution
+# are secrets so that GitHub masks them, and the account ID and the API's address are masked
+# here. None of them is a credential, but a log should not advertise them.
 
 on:
   workflow_run:
@@ -51,8 +55,9 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
 
       - name: Image name
         run: |
@@ -154,9 +159,10 @@ jobs:
         if: steps.changes.outputs.deploy == 'true'
         run: |
           url=$(aws lambda get-function-url-config --function-name "$FUNCTION" --qualifier "$ALIAS" --query FunctionUrl --output text)
+          host=${url#https://}; echo "::add-mask::${host%/}"
           curl -sSf --retry 3 --retry-all-errors --max-time 30 "${url}health"; echo
           curl -sSf --retry 3 --retry-all-errors --max-time 30 "${url}ready"; echo
-          echo "Deployed \`$TAG\` as version $VERSION (was $PREVIOUS): $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployed \`$TAG\` as version $VERSION (was $PREVIOUS)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Roll back the alias
         if: failure() && env.SWITCHED == 'true'
@@ -174,8 +180,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-      BUCKET: ${{ vars.WEB_BUCKET }}
-      DISTRIBUTION_ID: ${{ vars.WEB_DISTRIBUTION_ID }}
+      BUCKET: ${{ secrets.WEB_BUCKET }}
+      DISTRIBUTION_ID: ${{ secrets.WEB_DISTRIBUTION_ID }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -184,8 +190,9 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
 
       # The live build's commit is stored on index.html (metadata "commit"); none yet means
       # this is the first deploy.
@@ -224,7 +231,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           api=$(aws lambda get-function-url-config --function-name postinglens --qualifier live --query FunctionUrl --output text)
-          echo "API: $api"
+          host=${api#https://}; echo "::add-mask::${host%/}"
           VITE_API_URL="$api" npm run build
 
       # Hashed assets first, cached for a year (a new build has new names), then index.html,
@@ -244,5 +251,4 @@ jobs:
         run: |
           id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths /index.html --query Invalidation.Id --output text)
           aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$id"
-          domain=$(aws cloudfront get-distribution --id "$DISTRIBUTION_ID" --query Distribution.DomainName --output text)
-          echo "Frontend \`$TAG\` deployed: https://$domain" >> "$GITHUB_STEP_SUMMARY"
+          echo "Frontend \`$TAG\` deployed" >> "$GITHUB_STEP_SUMMARY"

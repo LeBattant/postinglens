@@ -7,7 +7,7 @@ nice-to-have), years of experience, languages, location, work mode, seniority, e
 deadline. It then matches them against a candidate profile and explains the fit. Extraction uses
 OpenAI function calling: the model looks up canonical skill names and can search the user's
 earlier postings (pgvector). Match scores are computed in code, and the model only writes the
-explanation. An evaluation harness measures how accurate all of this is: a hand-labelled gold
+explanation. An evaluation harness measures how accurate all of this is: a human-reviewed gold
 set, repeated runs, an LLM judge, and checks in code.
 
 ![Paste a posting, read the extracted requirements, match them against a CV](docs/demo.gif)
