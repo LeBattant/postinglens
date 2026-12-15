@@ -192,7 +192,7 @@ fails until they match. `make help` lists every command.
 
 ### Tests and CI
 
-- **Backend:** 747 tests, unit and integration (a real Postgres + pgvector through
+- **Backend:** 828 tests, unit and integration (a real Postgres + pgvector through
   testcontainers), **99% line coverage**. `make test`; `make test-unit` needs no Docker.
 - **Frontend:** 21 Vitest + React Testing Library tests through the real routes, with the API
   mocked by MSW. `make web-check` runs them with ESLint, Prettier, `tsc` and the build.

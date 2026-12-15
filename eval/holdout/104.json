@@ -1,0 +1,48 @@
+{
+  "id": "104",
+  "name": "A skill offered as a choice and then required outright",
+  "tags": [
+    "x-or-y",
+    "both-lists",
+    "remote",
+    "location-format"
+  ],
+  "checks": [
+    "'Ruby or Elixir' is a choice, but 'every service is written in Elixir' requires it: Elixir is required only (rule 9), Ruby stays nice-to-have.",
+    "'one of NATS, RabbitMQ or Amazon SQS': all three nice-to-have (rule 2).",
+    "Location 'EU', not 'Remote (EU)' (F2). Title keeps '(Elixir)'."
+  ],
+  "reviewed": true,
+  "text": "Senior Backend Engineer (Elixir)\nLanternfish - Remote (EU)\n\nLanternfish helps wind farms predict when a turbine needs repair. Twelve engineers, no offices.\n\nYou bring\n- 6+ years of backend development in Ruby or Elixir\n- Solid experience with Phoenix and gRPC\n- Experience with a message broker: one of NATS, RabbitMQ or Amazon SQS\n- Strong English\n\nHow we work\nEvery service is written in Elixir, and that is what you will write from your first day. We release\ndaily and take turns being on call, one week in seven, paid.\n\nYou can live anywhere in the EU.",
+  "expected": {
+    "title": "Senior Backend Engineer (Elixir)",
+    "company": "Lanternfish",
+    "location": "EU",
+    "work_mode": "remote",
+    "seniority": "senior",
+    "required_skills": [
+      "Elixir",
+      "Phoenix",
+      "gRPC"
+    ],
+    "nice_to_have_skills": [
+      "Ruby",
+      "NATS",
+      "RabbitMQ",
+      "Amazon SQS"
+    ],
+    "years_of_experience": {
+      "min": 6,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "strong",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

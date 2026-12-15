@@ -1,4 +1,5 @@
-"""The gold dataset: hand-checked postings with their correct requirements (eval/LABELLING.md)."""
+"""The gold dataset and the held-out set: postings with their correct requirements, checked by a
+person (eval/LABELLING.md)."""
 
 from pathlib import Path
 from typing import Literal
@@ -8,6 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.services.requirements import PostingRequirements
 
 GOLD_DIR = Path(__file__).resolve().parent / "gold"
+# Never used to write a prompt, only to measure one (eval/LABELLING.md, "The held-out set").
+HOLDOUT_DIR = Path(__file__).resolve().parent / "holdout"
+FIRST_HOLDOUT_ID = "101"
 
 # Kinds of case, so the eval can report scores per kind. Findings refer to the roadmap's log.
 Tag = Literal[
@@ -43,6 +47,10 @@ class GoldCase(BaseModel):
     reviewed: bool  # set by a person after checking every label
     text: str = Field(min_length=1)
     expected: PostingRequirements
+
+    @property
+    def held_out(self) -> bool:
+        return self.id >= FIRST_HOLDOUT_ID
 
 
 def load_gold(directory: Path = GOLD_DIR) -> list[GoldCase]:

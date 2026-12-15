@@ -4,6 +4,7 @@
     make eval args="--runs 1 --limit 3"             a cheap check
     make eval args="--prompt-version extract_v1"    another prompt
     make eval args="--model gpt-5-nano"             another model
+    make eval args="--set holdout"                  the held-out set (eval/holdout)
 
 Needs OPENAI_API_KEY and the database (make up migrate seed). Prints the estimated cost and asks
 before calling the API. Writes eval/reports/<date>_<prompt>_<model>.md, and a .json file with
@@ -40,7 +41,7 @@ from app.llm.prompts import load_prompt
 from app.llm.tools import ToolContext
 from app.llm.types import Usage
 from app.services.extraction import DEFAULT_PROMPT, ExtractionResult, extract_requirements
-from eval.gold import GoldCase, load_gold
+from eval.gold import GOLD_DIR, HOLDOUT_DIR, GoldCase, load_gold
 from eval.replay import Recording, ReplayLLMClient, differences, field_means
 from eval.report import CallTotals, EvalRun, Scores, render_markdown, summary, to_json
 from eval.runner import Attempt, Extract, run_attempts
@@ -48,6 +49,7 @@ from scripts._checks import require_database, require_skill_aliases
 
 EVAL_USER = "eval"
 REPORTS_DIR = Path(__file__).resolve().parent / "reports"
+SETS = {"gold": GOLD_DIR, "holdout": HOLDOUT_DIR}
 MAX_WORKERS = 8  # each worker holds a database connection; the pool has 5 + 10 overflow
 
 # For the cost estimate, from the llm_calls rows of the extraction demos (2026-11-27/28): two
@@ -67,6 +69,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--reasoning-effort",
         choices=["minimal", "low", "medium", "high", "none"],
         help='default: OPENAI_REASONING_EFFORT; "none" for models without reasoning',
+    )
+    parser.add_argument(
+        "--set",
+        dest="case_set",
+        choices=SETS,
+        default="gold",
+        help="holdout: the postings no prompt was written from",
     )
     parser.add_argument("--runs", type=_positive, default=3, help="extractions per case")
     parser.add_argument("--limit", type=_positive, help="only the first N cases")
@@ -216,7 +225,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     configure_logging("WARNING")
     try:
         cases = select_cases(
-            load_gold(),
+            load_gold(SETS[args.case_set]),
             ids=args.cases,
             limit=args.limit,
             include_unreviewed=args.include_unreviewed,
@@ -261,6 +270,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     print(
         f"{len(cases)} case(s) x {args.runs} run(s) = {extractions} extractions with "
         f"{prompt.version} on {model} (reasoning effort: {settings.openai_reasoning_effort})"
+        + (", held-out set" if args.case_set == "holdout" else "")
         + (f", {unreviewed} unreviewed" if unreviewed else "")
     )
     print(
@@ -367,7 +377,8 @@ def execute(
         replayed_from=replayed_from,
     )
     out.mkdir(parents=True, exist_ok=True)
-    md_path, json_path = report_paths(out, started_at, prompt_version, model)
+    name = f"holdout_{prompt_version}" if run.held_out else prompt_version
+    md_path, json_path = report_paths(out, started_at, name, model)
     md_path.write_text(render_markdown(run), encoding="utf-8")
     json_path.write_text(
         json.dumps(to_json(run), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

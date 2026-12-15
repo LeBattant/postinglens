@@ -1,0 +1,53 @@
+{
+  "id": "106",
+  "name": "Choices hidden in prose, and a language that is not needed",
+  "tags": [
+    "x-or-y",
+    "prose",
+    "onsite",
+    "education",
+    "optional-language"
+  ],
+  "checks": [
+    "'in PyTorch or JAX, depending on the team' is a choice: both nice-to-have (rule 2).",
+    "Python, machine learning and Docker are required, each named in a sentence.",
+    "Portuguese is named as not needed: listed, required false, no level (F16).",
+    "Title keeps ', Speech'. Education names two levels."
+  ],
+  "reviewed": true,
+  "text": "Machine Learning Engineer, Speech\nSongthrush Audio, Porto, Portugal\n\nSongthrush Audio makes hearing aids that can pick one voice out of a crowded room. The speech team\ntrains the models that do the picking, and we are looking for a fourth person to join it.\n\nPython is a must, and so is a solid grounding in machine learning. Our models are trained in PyTorch\nor JAX, depending on the team, and everything that leaves the lab is packaged with Docker. You have\nspent three years or more doing this kind of work in industry, and you hold a Master's or PhD in a\nrelated subject.\n\nWe test on real devices in our own sound lab, so this is an on-site job in Porto. The team speaks\nEnglish, and yours should be fluent. Portuguese will help you at the bakery but is not needed for\nthe job.",
+  "expected": {
+    "title": "Machine Learning Engineer, Speech",
+    "company": "Songthrush Audio",
+    "location": "Porto, Portugal",
+    "work_mode": "onsite",
+    "seniority": null,
+    "required_skills": [
+      "Python",
+      "Machine learning",
+      "Docker"
+    ],
+    "nice_to_have_skills": [
+      "PyTorch",
+      "JAX"
+    ],
+    "years_of_experience": {
+      "min": 3,
+      "max": null
+    },
+    "education": "Master's degree or PhD in a related subject",
+    "languages": [
+      {
+        "language": "English",
+        "level": "fluent",
+        "required": true
+      },
+      {
+        "language": "Portuguese",
+        "level": null,
+        "required": false
+      }
+    ],
+    "deadline": null
+  }
+}

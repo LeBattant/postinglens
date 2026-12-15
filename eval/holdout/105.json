@@ -1,0 +1,43 @@
+{
+  "id": "105",
+  "name": "'Mid-level' analyst with a preferred degree and SQL qualifiers",
+  "tags": [
+    "x-or-y",
+    "seniority-word",
+    "qualifiers",
+    "education",
+    "hybrid"
+  ],
+  "checks": [
+    "Title keeps 'Mid-level' and ', Pricing'; seniority is mid.",
+    "'Power BI or Tableau' is a choice: both nice-to-have (rule 2).",
+    "Window functions and query tuning are qualifiers of SQL (rule 5).",
+    "The degree is preferred: '(preferred)' stays. 'At least two years' is min 2."
+  ],
+  "reviewed": true,
+  "text": "Mid-level Data Analyst, Pricing\nHarrowgate Rail, York, UK\n\nWe run regional trains across the north of England, and the pricing team decides what a ticket\ncosts. You would be the second analyst in a team of five.\n\nEssential\n- At least two years as a data analyst\n- SQL, including window functions and query tuning\n- dbt\n- Building dashboards in Power BI or Tableau\n- Excel, because the finance team lives in it\n\nDesirable\n- Looker\n- A degree in a numerate subject is preferred, but we care more about what you can do\n\nHybrid working, with two days a week in York.",
+  "expected": {
+    "title": "Mid-level Data Analyst, Pricing",
+    "company": "Harrowgate Rail",
+    "location": "York, UK",
+    "work_mode": "hybrid",
+    "seniority": "mid",
+    "required_skills": [
+      "SQL",
+      "dbt",
+      "Excel"
+    ],
+    "nice_to_have_skills": [
+      "Power BI",
+      "Tableau",
+      "Looker"
+    ],
+    "years_of_experience": {
+      "min": 2,
+      "max": null
+    },
+    "education": "Degree in a numerate subject (preferred)",
+    "languages": [],
+    "deadline": null
+  }
+}

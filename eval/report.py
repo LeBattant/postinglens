@@ -54,6 +54,10 @@ class EvalRun:
     def unreviewed(self) -> int:
         return sum(not c.reviewed for c in self.cases)
 
+    @property
+    def held_out(self) -> bool:
+        return any(c.held_out for c in self.cases)
+
 
 @dataclass(frozen=True, slots=True)
 class FieldSummary:
@@ -121,6 +125,12 @@ def render_markdown(run: EvalRun) -> str:
         lines += [
             f"> **Replayed from `{run.replayed_from}`:** recorded answers, no model was called. "
             "A check of the eval pipeline, not a measurement of the model.",
+            "",
+        ]
+    if run.held_out:
+        lines += [
+            "> **Held-out set:** postings no prompt was written from (eval/LABELLING.md). Compare "
+            "prompts on it; its scores are not comparable with the gold set's.",
             "",
         ]
     if run.unreviewed:
@@ -287,6 +297,9 @@ def _tags_table(scores: Scores) -> list[str]:
 
 def _errors(scores: Scores) -> list[str]:
     lines = ["## Errors by case", ""]
+    if scores.run.held_out:
+        # Reading them and fixing the prompt would turn the set into a second tuning set.
+        return [*lines, "Left out on purpose: the held-out set is not for writing prompts."]
     clean = []
     for case in scores.run.cases:
         attempts = [a for a in scores.run.attempts if a.case_id == case.id]

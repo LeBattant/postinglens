@@ -80,6 +80,22 @@ service or practice ("Python", "PostgreSQL", "AWS Lambda", "CI/CD", "Microservic
 `tags` come from a fixed list (`eval/gold.py`), so the eval can report scores per kind of case.
 `checks` say what a reviewer should look at first.
 
+## The held-out set
+
+`eval/holdout/NNN.json` (ids from 101) has the same format and the same rules, with one more: **it
+is never used to write a prompt.** `extract_v3` was written after reading the errors on the 40 gold
+postings, so its scores there are optimistic. The held-out set measures a prompt on postings it was
+not tuned on.
+
+- Write the prompt from the errors on the gold set only, then score it on the held-out set.
+- Decide from the scores. Reading the held-out errors case by case and changing the prompt for them
+  turns the set into a second tuning set; new held-out cases are needed after that.
+- Prompt examples must not come from either set.
+- `make eval args="--set holdout"` scores it. Its report has no errors by case, and `make compare`
+  on two such runs gives only how many cases changed, so the rule does not depend on memory.
+- It is weighted towards what `extract_v3` gets wrong on `gpt-5.4-mini` ("X or Y" skills, details in
+  titles), so compare prompts on it; do not compare its scores with the gold set's.
+
 ## Reviewing a case
 
 1. Read the posting as if it were real.

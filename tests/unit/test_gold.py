@@ -1,7 +1,8 @@
-"""The gold dataset follows eval/LABELLING.md. A label that breaks a rule fails here, not as a
-mysterious model error in every eval run."""
+"""The gold dataset and the held-out set follow eval/LABELLING.md. A label that breaks a rule fails
+here, not as a mysterious model error in every eval run."""
 
 import json
+from pathlib import Path
 from typing import get_args
 
 import pytest
@@ -9,9 +10,11 @@ import pytest
 from app.services.seed import alias_rows
 from app.services.skills import normalize_key
 from app.services.uploads import MAX_TEXT_CHARS
-from eval.gold import GOLD_DIR, GoldCase, Tag, load_gold
+from eval.gold import GOLD_DIR, HOLDOUT_DIR, GoldCase, Tag, load_gold
 
-CASES = load_gold()
+GOLD = load_gold()
+HOLDOUT = load_gold(HOLDOUT_DIR)
+CASES = [*GOLD, *HOLDOUT]
 CANONICAL = {row["alias"]: row["canonical"] for row in alias_rows()}
 
 
@@ -19,16 +22,30 @@ def _skills(case: GoldCase) -> list[str]:
     return [*case.expected.required_skills, *case.expected.nice_to_have_skills]
 
 
-def test_every_file_is_a_valid_case_named_after_its_id() -> None:
-    files = sorted(GOLD_DIR.glob("*.json"))
+@pytest.mark.parametrize(
+    ("directory", "cases", "first"), [(GOLD_DIR, GOLD, 1), (HOLDOUT_DIR, HOLDOUT, 101)]
+)
+def test_every_file_is_a_valid_case_named_after_its_id(
+    directory: Path, cases: list[GoldCase], first: int
+) -> None:
+    files = sorted(directory.glob("*.json"))
 
-    assert [p.stem for p in files] == [c.id for c in CASES]
-    assert [c.id for c in CASES] == [f"{n:03d}" for n in range(1, len(CASES) + 1)]  # no gaps
+    assert cases
+    assert [p.stem for p in files] == [c.id for c in cases]
+    assert [c.id for c in cases] == [f"{first + n:03d}" for n in range(len(cases))]  # no gaps
+    assert {c.held_out for c in cases} == {directory == HOLDOUT_DIR}
+
+
+def test_the_held_out_set_shares_no_posting_with_the_gold_set() -> None:
+    for field in ("title", "company"):
+        gold = {getattr(c.expected, field) for c in GOLD} - {None}
+        holdout = {getattr(c.expected, field) for c in HOLDOUT} - {None}
+        assert gold & holdout == set(), field
 
 
 def test_files_are_stored_as_the_loader_reads_them() -> None:
     # Stable formatting keeps review diffs readable: 2-space indent, UTF-8, trailing newline.
-    for path in sorted(GOLD_DIR.glob("*.json")):
+    for path in sorted([*GOLD_DIR.glob("*.json"), *HOLDOUT_DIR.glob("*.json")]):
         raw = path.read_text(encoding="utf-8")
         assert raw.endswith("\n"), path.name
         assert json.loads(raw)["id"] == path.stem
@@ -79,6 +96,6 @@ def test_sparse_cases_really_are_sparse(case: GoldCase) -> None:
 
 
 def test_every_tag_is_covered() -> None:
-    used = {tag for case in CASES for tag in case.tags}
+    used = {tag for case in GOLD for tag in case.tags}
 
     assert set(get_args(Tag)) - used == set()

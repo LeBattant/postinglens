@@ -1,0 +1,52 @@
+{
+  "id": "110",
+  "name": "'Staff' platform role: Google Cloud services, then two choices",
+  "tags": [
+    "granularity",
+    "x-or-y",
+    "seniority-word",
+    "qualifiers",
+    "hybrid",
+    "deadline"
+  ],
+  "checks": [
+    "Google Cloud, Cloud Run and Pub/Sub are three required skills (rule 4): the list is not a choice.",
+    "'Argo CD or Flux' and 'GitLab CI or Jenkins' are choices: all four nice-to-have (rule 2).",
+    "Network policies and autoscaling are qualifiers of Kubernetes (rule 5).",
+    "Title keeps ', Developer Experience'; 'Staff' is lead. The deadline has no year: null."
+  ],
+  "reviewed": true,
+  "text": "Staff Platform Engineer, Developer Experience\nOystercatcher\nCopenhagen, Denmark · Hybrid\n\nOystercatcher builds scheduling software for ferries and harbours. Forty developers will use what you\nbuild, and they will tell you what they think of it.\n\nYou will\n- Own our platform on Google Cloud (Cloud Run, Pub/Sub)\n- Move our deployments over to Argo CD or Flux\n- Cut the time from merge to production from 40 minutes to 10\n\nYou have\n- 8+ years in software or infrastructure engineering\n- Deep knowledge of Kubernetes, including network policies and autoscaling\n- Built pipelines in GitLab CI or Jenkins\n- Excellent written and spoken English\n\nPlease apply by 20 March.",
+  "expected": {
+    "title": "Staff Platform Engineer, Developer Experience",
+    "company": "Oystercatcher",
+    "location": "Copenhagen, Denmark",
+    "work_mode": "hybrid",
+    "seniority": "lead",
+    "required_skills": [
+      "Google Cloud",
+      "Google Cloud Run",
+      "Google Cloud Pub/Sub",
+      "Kubernetes"
+    ],
+    "nice_to_have_skills": [
+      "Argo CD",
+      "Flux",
+      "GitLab CI",
+      "Jenkins"
+    ],
+    "years_of_experience": {
+      "min": 8,
+      "max": null
+    },
+    "education": null,
+    "languages": [
+      {
+        "language": "English",
+        "level": "excellent",
+        "required": true
+      }
+    ],
+    "deadline": null
+  }
+}

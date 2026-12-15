@@ -1,0 +1,55 @@
+{
+  "id": "102",
+  "name": "German cloud role with a slash in the title, 'oder' twice",
+  "tags": [
+    "non-english",
+    "x-or-y",
+    "onsite",
+    "education",
+    "deadline"
+  ],
+  "checks": [
+    "Title keeps '(Azure/Google Cloud)' but not the gender marker '(m/w/d)'.",
+    "'Azure oder Google Cloud' and 'Python oder Bash' are choices: all four nice-to-have (rule 2).",
+    "Education: vocational training or a Bachelor's degree, in English.",
+    "'fließend (mindestens C1)' is C1; 'gute Englischkenntnisse' is good. 'vor Ort' is onsite."
+  ],
+  "reviewed": true,
+  "text": "Junior Cloud Engineer (Azure/Google Cloud) (m/w/d)\nTalbrück Systemhaus GmbH, Kassel\n\nWir betreuen die IT von rund 200 mittelständischen Betrieben in Nordhessen. Für unser Cloud-Team\nsuchen wir Verstärkung.\n\nDeine Aufgaben\n- Du richtest neue Kundenumgebungen mit Terraform ein\n- Du automatisierst wiederkehrende Aufgaben mit Python oder Bash\n- Du unterstützt die Kollegen im Betrieb der Linux-Server\n\nDein Profil\n- Abgeschlossene Ausbildung zum Fachinformatiker oder ein Bachelor in Informatik\n- Erste Kenntnisse in Azure oder Google Cloud\n- Sicherer Umgang mit Git\n- Deutsch fließend (mindestens C1), gute Englischkenntnisse\n\nDu arbeitest vor Ort in Kassel; Homeoffice ist in dieser Stelle leider nicht möglich.\nBewerbungsfrist: 28. Februar 2027.",
+  "expected": {
+    "title": "Junior Cloud Engineer (Azure/Google Cloud)",
+    "company": "Talbrück Systemhaus GmbH",
+    "location": "Kassel",
+    "work_mode": "onsite",
+    "seniority": "junior",
+    "required_skills": [
+      "Terraform",
+      "Linux",
+      "Git"
+    ],
+    "nice_to_have_skills": [
+      "Python",
+      "Bash",
+      "Azure",
+      "Google Cloud"
+    ],
+    "years_of_experience": {
+      "min": null,
+      "max": null
+    },
+    "education": "Completed vocational training in IT or Bachelor's degree in computer science",
+    "languages": [
+      {
+        "language": "German",
+        "level": "C1",
+        "required": true
+      },
+      {
+        "language": "English",
+        "level": "good",
+        "required": true
+      }
+    ],
+    "deadline": "2027-02-28"
+  }
+}
