@@ -21,8 +21,8 @@ from app.services.skills import clean_skill_list, normalize_skills
 
 logger = logging.getLogger(__name__)
 
-# extract_v3 won the comparison of 2026-11-30 (ADR-017, eval/reports/*_compare_*).
-DEFAULT_PROMPT = "extract_v3"
+# extract_v4 won on the gold set and on the held-out set (ADR-031, eval/reports/*_compare_*).
+DEFAULT_PROMPT = "extract_v4"
 MAX_TOOL_ROUNDS = 3
 OUTPUT = output_schema("posting_requirements", PostingRequirements)
 INVALID_DETAIL = "The model did not return a valid extraction. Please try again."

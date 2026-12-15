@@ -1083,3 +1083,41 @@ Template:
   - A warm Lambda container keeps its pooled connection open, so the two hours start when
     Lambda drops the container, usually minutes after the last request.
   - A deploy of an image change takes up to 10 minutes longer when the database was stopped.
+
+## ADR-031: `extract_v4` as the default extraction prompt, decided on a held-out set
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Context:** On `gpt-5.4-mini` (ADR-029), `extract_v3` found the skills but filed them wrongly:
+  "X or Y" alternatives went back to required (F3), titles lost their level or specialisation,
+  and human languages showed up as skills (F21). One of its own examples caused errors: after
+  `"strong written English" is "strong"`, the model answered "strong" for other words. And v3's
+  scores were optimistic, since it was tuned on the 40 cases it was scored on.
+- **Decision:**
+  - **A held-out set** (`eval/holdout`, 15 postings, ids from 101) that no prompt is written from.
+    Its reports leave out the errors by case, so the rule does not depend on memory
+    (`eval/LABELLING.md`).
+  - **`extract_v4`**, written from v3's errors on the gold set: one ordered decision per skill
+    (alternative, optional, required) with its reason and worked examples, a section for human
+    languages, what to keep in a title, and a check list at the end.
+  - **The order of work:** v3 scored on the held-out set before v4 was written; v4 tuned on the
+    gold set (two runs); v4 committed; then one held-out run, with the rule for adopting it set
+    beforehand: better on both skill lists in every run, no field clearly worse.
+  - It met the rule, so `extract_v4` is the default. Held-out: required F1 0.86 → 0.98,
+    nice-to-have F1 0.81 → 0.99, title 0.89 → 1.00, languages F1 0.81 → 0.94 (within the spread).
+    Gold: 0.90 → 0.96, 0.78 → 0.94, 0.95 → 1.00, 0.92 → 0.95 (within the spread).
+- **Alternatives considered:**
+  - *Changing the reminder after the posting (ADR-018)*, which may pull attention from the rules:
+    left alone, so the runs measure the prompt only. Not needed so far.
+  - *A list of alternatives in the schema*, so "X or Y" is stored as a choice: the honest model of
+    the data, but it changes the API, the stored rows, the matcher and the frontend.
+  - *Splitting the gold set in two:* no new labelling, but every gold case had already been read
+    while writing v3.
+- **Consequences:**
+  - About 22% more input tokens per call: about $0.0055 per extraction instead of $0.005 at full
+    price. Both eval runs of v4 cost less than v3's because nearly every call got OpenAI's discount
+    for repeated prompt text; a single extraction in the app may not.
+  - Left: slash alternatives (019, 3/3 runs), French level words kept in French (013, 2/3), and on
+    the held-out set the non-English cases' languages F1 fell from 0.92 to 0.67 (two cases).
+  - The held-out set has now been used for one decision. Each further prompt chosen on it makes it
+    less independent; new cases are needed after a few.
+  - The CI replay (ADR-021) keeps its `extract_v3` recording: it checks the pipeline, not the prompt.

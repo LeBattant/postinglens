@@ -78,7 +78,7 @@ reload, or from the image), and Vite's dev server; uploads go to a folder instea
 | `app/llm` | Provider-neutral LLM layer: client interface (OpenAI behind it), tool loop, tools, structured output with repair, prompt loading, call recording |
 | `app/db` | SQLAlchemy models, sessions, Alembic migrations, the Lambda "migrate" mode |
 | `app/core` | Settings, logging, request IDs, errors as problem+json, API keys, rate limiting |
-| `prompts/` | Versioned prompt files (`extract_v3.md`, `explain_v1.md`, ...) |
+| `prompts/` | Versioned prompt files (`extract_v4.md`, `explain_v1.md`, ...) |
 | `eval/` | Gold set, scoring, judge, calibration, reports |
 | `frontend/` | React app; its API types are generated from the backend's OpenAPI schema |
 | `infra/` | AWS setup steps and teardown (`infra/README.md`), IAM policies, dashboard, CloudFront files |
@@ -102,7 +102,7 @@ sequenceDiagram
     B->>A: POST /postings/{id}/extractions (X-API-Key)
     A->>P: key hash → user, then take 10 tokens from the key's bucket (row lock)
     A->>P: load the posting, scoped to this user
-    A->>M: prompt extract_v3 + posting in a tagged block with a random id
+    A->>M: prompt extract_v4 + posting in a tagged block with a random id
     loop until the model answers (bounded)
         M-->>A: tool call: lookup_skill_aliases / search_similar_postings
         A->>P: skill aliases / vector search over this user's earlier postings
