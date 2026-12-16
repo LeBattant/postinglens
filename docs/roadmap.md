@@ -368,7 +368,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
   - Later, not needed for 2.8:
     - [x] `extract_v4`: languages never in the skill lists (F21), "good English" keeps its level
       (F18), alternatives in the task description (037), and the X-or-Y side effect of ADR-018
-      - [ ] Held-out set: 15 synthetic postings in `eval/holdout` (101-115), 13 with an "X or Y"
+      - [x] Held-out set: 15 synthetic postings in `eval/holdout` (101-115), 13 with an "X or Y"
         choice, never used to write a prompt (`eval/LABELLING.md`)
         - [x] Drafted with Claude, labels fixed by the guide's rules; validation tests
         - [x] Review (person): all 15 reviewed (2026-12-15), no label changed
@@ -394,6 +394,11 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         nice-to-have F1 (0.81 → 0.99); languages F1 0.81 → 0.94, within the spread; no clear loss.
         12 cases better, 1 worse
       - [x] `extract_v4` is the default (ADR-031)
+    - [ ] A judge to replace `gpt-5.1` (shuts down 2027-04-01): `gpt-6.2-sol`, OpenAI's replacement
+      - [x] Price, and `make compare-judges a=... b=...`: two judges on the same explanations
+      - [ ] `gpt-6.2-sol` on the 20 saved `gpt-5-mini` explanations, against `gpt-5.1`
+      - [ ] The explanations of `gpt-5.4-mini`, graded by both judges
+      - [ ] Decide the default judge (ADR)
     - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure: "strong
       fit" below 80 (4 of 20), field names (3 of 20), unranked lists of gaps
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses

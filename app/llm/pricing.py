@@ -36,6 +36,10 @@ PRICES: dict[str, Price] = {
     ),
     # The judge's default (eval/run_judge.py). Checked 2026-11-30.
     "gpt-5.1": Price(input=Decimal("1.25"), output=Decimal("10.00"), cached_input=Decimal("0.125")),
+    # The candidate to replace gpt-5.1, the judge, which shuts down 2027-04-01. Checked 2026-12-16.
+    "gpt-6.2-sol": Price(
+        input=Decimal("2.00"), output=Decimal("10.00"), cached_input=Decimal("0.10")
+    ),
     "gpt-5-nano": Price(
         input=Decimal("0.05"), output=Decimal("0.40"), cached_input=Decimal("0.005")
     ),
