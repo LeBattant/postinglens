@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev test lint format typecheck check up down logs db-shell db-reset \
-	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge grading-sheet calibration eval-smoke eval-smoke-record api images \
+	migrate migration db-downgrade db-check test-unit test-integration user llm-smoke extract-demo profile-demo match-demo seed eval compare judge compare-judges grading-sheet calibration eval-smoke eval-smoke-record api images \
 	web web-install web-check types audit demo
 
 help:
@@ -42,6 +42,7 @@ help:
 	@echo "eval       score extraction against eval/gold; asks before spending: make eval args=\"--runs 1\""
 	@echo "compare    compare two eval runs from their .json, no API calls: make compare a=... b=..."
 	@echo "judge      explain the judge set's matches and grade them; asks before spending"
+	@echo "compare-judges  two judges on the same explanations, no API calls: make compare-judges a=... b=..."
 	@echo "grading-sheet  sheet + grades file to grade a judge run by hand: make grading-sheet run=..."
 	@echo "calibration  agreement of the judge with your grades, no API calls: make calibration run=..."
 	@echo "eval-smoke  replay recorded answers through the eval, no API key, no cost (CI runs it)"
@@ -176,6 +177,10 @@ compare:
 # Real API calls (explainer and judge): prints the estimated cost and asks first.
 judge:
 	uv run python -m eval.run_judge $(args)
+
+# Free: two judges on the same explanations.
+compare-judges:
+	uv run python -m eval.judge_compare $(a) $(b)
 
 # Judge calibration (step 2.7), no API calls.
 grading-sheet:

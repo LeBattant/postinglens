@@ -12,6 +12,7 @@ from app.llm.types import Usage
         ("gpt-5-mini", "gpt-5-mini"),
         ("gpt-5-mini-2025-08-07", "gpt-5-mini"),  # dated snapshot names from responses
         ("gpt-5-nano-2025-08-07", "gpt-5-nano"),
+        ("gpt-6.2-sol", "gpt-6.2-sol"),
         ("text-embedding-3-small", "text-embedding-3-small"),
     ],
 )

@@ -12,6 +12,7 @@ from eval.explanation_checks import (
     check,
     final_grades,
     sentences,
+    verdict_word,
 )
 from eval.judge import JudgeVerdict, Problem
 from eval.judge_set import TODAY, load_pairs, load_profiles, postings
@@ -86,6 +87,41 @@ def test_only_the_first_sentence_carries_the_verdict() -> None:
     text = "You are a moderate fit (60). Your strong Python skills stand out."
 
     assert Problem.VERDICT_MISMATCH not in problems(text, scores(60))
+
+
+@pytest.mark.parametrize(
+    ("first", "word"),
+    [
+        # gpt-5.4-mini's: "strong" is about something else than the fit (F25)
+        (
+            "You look like a solid but not complete fit for this Site Reliability Engineer role, "
+            "with strong experience overall and several core matches.",
+            "solid",
+        ),
+        (
+            "You have a moderate fit for this Data Platform Engineer role: your experience and "
+            "language alignment are strong, but several core requirements are missing.",
+            "moderate",
+        ),
+        (
+            "You are a decent fit for this Data Scientist role, with strong alignment on the core "
+            "technical requirements and a few important gaps.",
+            "decent",
+        ),
+        ("You are a strong technical match for this role, with solid overall fit.", "solid"),
+        ("You are a moderate fit, with a strong match on Python.", "moderate"),
+        # and the ways a verdict is written
+        ("You look like a strong overall fit for this Junior Java role.", "strong"),
+        ("You are a strong fit overall (72%) for this Principal Engineer role.", "strong"),
+        ("Your overall fit is 76%, a strong match for this role.", "strong"),
+        ("Your overall fit for this Backend Engineer role is very strong (94%).", "strong"),
+        ("Your overall fit for this role is 72, which indicates a solid match.", "solid"),
+        ("Your overall fit for this role is 60%.", None),
+        ("You are not a strong fit for this role.", None),
+    ],
+)
+def test_the_verdict_is_the_word_for_the_fit_itself(first: str, word: str | None) -> None:
+    assert verdict_word(first) == word
 
 
 def test_the_evidence_says_why() -> None:

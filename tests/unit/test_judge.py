@@ -227,7 +227,7 @@ def test_defaults() -> None:
     args = parse_args([])
 
     assert (args.judge_model, args.judge_prompt, args.explain_prompt) == (
-        "gpt-5.1",
+        "gpt-6.2-sol",
         "judge_v2",
         "explain_v1",
     )

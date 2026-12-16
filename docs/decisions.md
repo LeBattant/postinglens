@@ -1121,3 +1121,48 @@ Template:
   - The held-out set has now been used for one decision. Each further prompt chosen on it makes it
     less independent; new cases are needed after a few.
   - The CI replay (ADR-021) keeps its `extract_v3` recording: it checks the pipeline, not the prompt.
+
+## ADR-032: `gpt-6.2-sol` as the judge
+- **Status:** Accepted
+- **Date:** 2026-12-16
+- **Context:** OpenAI shuts `gpt-5.1`, the judge since ADR-019, down on 2027-04-01 and names
+  `gpt-6.2-sol` as its replacement. Grades by different judges are not comparable, so the change
+  has to be measured while both still answer. `gpt-5.1` also had a known weakness: usefulness 5
+  for nearly everything (F22).
+- **Decision:**
+  - **Both judges grade the same 40 explanations** with the same prompt (`judge_v2`): the 20 saved
+    ones by `gpt-5-mini`, and 20 new ones by the current explainer, `gpt-5.4-mini`.
+    `make compare-judges` refuses two runs whose explanations differ.
+  - **The rule was set before the first run:** all 20 saved explanations graded; faithfulness
+    within 1 point of `gpt-5.1` on at least 18; at least 3 of the 4 proven verdict mismatches
+    named; not nearly every usefulness grade a 5.
+  - It met the rule, so `gpt-6.2-sol` is the default:
+
+    | | `gpt-5.1` | `gpt-6.2-sol` |
+    |---|---|---|
+    | Faithfulness within 1 point of each other, saved / new | | 18 / 20 of 20 |
+    | Verdict mismatches named, saved / new | 3 / 4 of 4 | 4 / 4 of 4 |
+    | Usefulness mean, saved / new | 4.85 / 4.90 | 3.65 / 3.70 |
+    | Exact agreement with Claude's grades (saved), faithfulness / usefulness | 75% / 5% | 75% / 95% |
+    | The same after the checks in code | 80% / 20% | 75% / 95% |
+    | Cost of 20 grades | $0.15 | $0.08 |
+
+  - **The verdict check in code (ADR-020) was fixed on the way** (F25): on the new explanations it
+    called 8 verdicts proven mismatches, and 4 were not. The fix came after the grades were seen,
+    but changes nothing in this table: means are of the judges' own grades, and on the saved
+    explanations the check's results are the same before and after.
+- **Alternatives considered:**
+  - *`gpt-5.4`:* $2.50 / $15 per 1M tokens, dearer, and the same generation as the explainer.
+  - *`gpt-6.1-terra`:* half the price, but a judge run costs cents, and it is not the replacement
+    OpenAI names.
+  - *Staying on `gpt-5.1` until April:* nothing gained, and later grades could not be compared with
+    earlier ones.
+- **Consequences:**
+  - Faithfulness met the rule with nothing to spare on the saved set (18 of 20). The new judge is
+    stricter: it names small unsupported claims that `gpt-5.1` let pass.
+  - Earlier judge numbers are not comparable with new ones. The baseline for `explain_v2` is the
+    new judge on `gpt-5.4-mini`'s explanations: faithfulness 4.25, usefulness 3.70.
+  - Still no calibration against a person. Agreement with Claude's grades is agreement between
+    two models.
+  - `gpt-6.2-sol` has no dated snapshot, so OpenAI could change the model behind the name.
+    Re-judging a saved run (`--from`) shows whether the grades moved.
