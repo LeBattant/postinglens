@@ -41,9 +41,23 @@ jobs:
       - name: Unit tests
         run: uv run pytest tests/unit
 
-      # testcontainers starts Postgres + pgvector through the runner's Docker.
+      # Docker Hub sometimes refuses a pull from a shared runner (401, 429), and testcontainers
+      # tries only once (finding F26). The tag is POSTGRES_IMAGE in tests/integration/conftest.py.
+      - name: Pull the database image
+        run: |
+          for wait in 10 20 40 80 0; do
+            docker pull --quiet pgvector/pgvector:0.8.0-pg17 && exit 0
+            echo "Pull failed; waiting ${wait} s"
+            sleep "$wait"
+          done
+          exit 1
+
+      # testcontainers starts Postgres + pgvector through the runner's Docker. Its cleanup helper
+      # (ryuk) is off: one image less from Docker Hub, and the runner is thrown away anyway.
       # --cov-append adds to the unit coverage, so the report below covers both.
       - name: Integration tests
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: "true"
         run: uv run pytest tests/integration --cov-append
 
   frontend:
