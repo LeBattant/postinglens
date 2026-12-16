@@ -143,31 +143,33 @@ errors in any run ([ADR-018](docs/decisions.md)).
 
 ### Match explanations: an LLM judge, 20 pairs
 
-`gpt-5.1` (`judge_v2`) grades the explanations `gpt-5-mini` wrote (`explain_v1`; not yet
-measured with `gpt-5.4-mini`). Each pair is a gold posting and a synthetic candidate profile,
-with overall scores from 43 to 100.
+`gpt-6.2-sol` (`judge_v2`) grades the explanations `gpt-5.4-mini` wrote (`explain_v1`). Each
+pair is a gold posting and a synthetic candidate profile, with overall scores from 43 to 100.
 
 | | Mean (1 – 5) | Problems found |
 |---|---|---|
-| Faithfulness | 4.50 | "strong fit" for a score that does not support it: 4 of 20 |
-| Usefulness | 4.65 | internal field names such as "work_mode" in the text: 3 of 20 |
+| Faithfulness | 4.25 | a claim the match data does not support: 5 of 20; "strong fit" for a score that does not support it: 4 of 20 |
+| Usefulness | 3.70 | gaps listed without saying which matter most: 4 of 20; an internal field name ("work_mode") in the text: 1 of 20 |
 
 Some rules have an exact answer: field names in the text, and a verdict word that has to fit
 the score. Those are checked in code, and a proven violation lowers the judge's grade to what
 its rubric says ([ADR-020](docs/decisions.md)).
 
 **How far the judge can be trusted.** The judge is **not** calibrated against a person. Its
-grades were compared with those of a second model (Claude Opus 5.5) on the same 20 explanations:
+grades, after the checks in code, were compared with those of a second model (Claude Opus 5.5) on
+20 earlier explanations, written by `gpt-5-mini`:
 
 | | Exact | Within 1 point | Weighted kappa |
 |---|---|---|---|
-| Faithfulness | 80% | 100% | 0.85 |
-| Usefulness | 20% | 85% | 0.28 |
+| Faithfulness | 75% | 95% | 0.69 |
+| Usefulness | 95% | 100% | 0.91 |
 
-So the judge can be relied on for faithfulness. For usefulness it is about one point more
-lenient than the second model, and it never notices an explanation that lists every gap without
-saying which matter most. The first judge prompt gave usefulness 5 to all 40 explanations it
-graded. Measuring that led to the checks in code and to `judge_v2`.
+Two models agreeing does not show that either is right. The previous judge, `gpt-5.1`, shuts down
+in April 2027. It agreed a little better on faithfulness (80% exact) but gave nearly every
+explanation a 5 for usefulness (20% exact), and never noticed an unranked list of gaps. Both judges
+graded the same 40 explanations, and the rule for switching was set before the first run
+([ADR-032](docs/decisions.md)). Grades by different judges are not comparable: `gpt-5.1` gives
+the explanations in the first table 4.55 and 4.80.
 
 ### How the numbers were made, and what they do not show
 
@@ -197,7 +199,7 @@ graded. Measuring that led to the checks in code and to `judge_v2`.
 |---|---|---|
 | `make eval` | 40 cases × 3 runs, writes a report | about $0.45 |
 | `make compare a=... b=...` | compares two saved runs on the current labels | free |
-| `make judge` | explains 20 matches and grades them | about $0.15 (with `gpt-5-mini`) |
+| `make judge` | explains 20 matches and grades them | about $0.11 |
 | `make eval-smoke` | replays recorded answers through the whole eval; CI runs it on every push | free |
 
 `make eval` and `make judge` print an estimated cost and ask before calling the API.
@@ -220,7 +222,7 @@ fails until they match. `make help` lists every command.
 
 ### Tests and CI
 
-- **Backend:** 828 tests, unit and integration (a real Postgres + pgvector through
+- **Backend:** 847 tests, unit and integration (a real Postgres + pgvector through
   testcontainers), **99% line coverage**. `make test`; `make test-unit` needs no Docker.
 - **Frontend:** 21 Vitest + React Testing Library tests through the real routes, with the API
   mocked by MSW. `make web-check` runs them with ESLint, Prettier, `tsc` and the build.
@@ -233,7 +235,7 @@ fails until they match. `make help` lists every command.
 
 ## Design decisions
 
-Every decision and its trade-offs is in [docs/decisions.md](docs/decisions.md) (31 ADRs). The
+Every decision and its trade-offs is in [docs/decisions.md](docs/decisions.md) (32 ADRs). The
 main ones:
 
 - Match scores are computed in code; the LLM only explains them, so a score never depends on the
@@ -256,8 +258,8 @@ main ones:
 
 - **The extraction is only measured on synthetic postings.** The prompts were tuned on the gold
   set, and the held-out set is small (see above).
-- **The judge is not calibrated against a person**, only compared with a second model. Its
-  usefulness grades are lenient (see above).
+- **The judge is not calibrated against a person**, only compared with a second model
+  (see above).
 - **Demo data only on AWS.** The database is reachable from the internet (TLS and a strong
   password close it). Real users' CVs would need private subnets first
   ([ADR-023](docs/decisions.md)).
@@ -270,8 +272,9 @@ main ones:
 
 ## Next steps
 
-- The judge run again on `gpt-5.4-mini`'s explanations, and graded by a person.
-- `explain_v2`: explanations that say which gaps matter most (the judge's most common miss).
+- Some of the explanations graded by a person, to calibrate the judge.
+- `explain_v2`: a verdict that fits the score, no unsupported claims, and the gaps that matter most
+  first.
 - Infrastructure as code (Terraform or CDK) for what `infra/README.md` does by hand.
 - Streaming responses, and background jobs (SQS) for large uploads.
 - A skills graph for matching related skills and roles.

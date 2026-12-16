@@ -394,13 +394,24 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         nice-to-have F1 (0.81 → 0.99); languages F1 0.81 → 0.94, within the spread; no clear loss.
         12 cases better, 1 worse
       - [x] `extract_v4` is the default (ADR-031)
-    - [ ] A judge to replace `gpt-5.1` (shuts down 2027-04-01): `gpt-6.2-sol`, OpenAI's replacement
+    - [x] A judge to replace `gpt-5.1` (shuts down 2027-04-01): `gpt-6.2-sol`, OpenAI's replacement
       - [x] Price, and `make compare-judges a=... b=...`: two judges on the same explanations
-      - [ ] `gpt-6.2-sol` on the 20 saved `gpt-5-mini` explanations, against `gpt-5.1`
-      - [ ] The explanations of `gpt-5.4-mini`, graded by both judges
-      - [ ] Decide the default judge (ADR)
-    - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure: "strong
-      fit" below 80 (4 of 20), field names (3 of 20), unranked lists of gaps
+      - [x] The rule, set before the first run: all 20 graded, faithfulness within 1 point of
+        `gpt-5.1` on at least 18 of 20, at least 3 of the 4 proven verdict mismatches named, and
+        not nearly every usefulness grade a 5
+      - [x] `gpt-6.2-sol` on the 20 saved `gpt-5-mini` explanations, against `gpt-5.1` (2026-12-16,
+        20/20, $0.08): faithfulness within 1 point on 18 of 20, 4 of 4 mismatches named,
+        usefulness 3.65 with no 5s (`gpt-5.1`: 4.85). Against Claude's grades, after the
+        checks: usefulness 95% exact (`gpt-5.1`: 20%), faithfulness 75% (80%)
+      - [x] The explanations of `gpt-5.4-mini`, graded by both judges (2026-12-16, 20/20 each,
+        $0.26): faithfulness within 1 point on 20 of 20 (4.25, `gpt-5.1` 4.55), usefulness 3.70
+        (`gpt-5.1` 4.90, 4.80 after the checks)
+      - [x] The verdict check in code fixed (F25); the two reports above re-rendered with it
+      - [x] `gpt-6.2-sol` is the default judge (ADR-032)
+    - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure. On
+      `gpt-5.4-mini` (2026-12-16): "strong fit" below 80 or with a missing required skill (4 of
+      20), unsupported claims (5), unranked gaps (4), field names (1). It also never read the
+      candidate's profile (20 calls for 20 explanations, no tool use); `gpt-5-mini` did at most once
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
   - [x] Recording `eval/fixtures/smoke_extract_v3.json`: real `extract_v3` answers for 001
@@ -609,6 +620,7 @@ Observations from real runs that change the plan. Each one says where it is deal
 | F22 | 2026-11-30, `make judge` (2 runs, 20 pairs each) | The judge gives usefulness 5 to every explanation (40 of 40), even one where it names `internal_terms` (its rubric says 2 for several internal terms). A grade that never varies cannot tell explanations apart. Faithfulness does vary (four 3s for "strong fit" at 72-85). | 2.7 measures it against a person; `judge_v2` (stricter usefulness anchors, or grading against a list of required checks) if the person's grades differ. Better with judge_v2 and the checks in code (2026-11-30): 3 of 20 below 5, mean 4.65 against the second model's 3.70; still lenient, and never flags `no_priorities` |
 | F23 | 2026-11-30, 2.7 | The first `human_grades.json` was filled in by Claude, not by a person (every note said so). Calibration against a model would make the judge look checked when it was not. | Done: the grades file names its grader, and the report shows it; Claude's grades kept as a labelled second opinion; the person grades in a fresh file |
 | F24 | 2026-12-14, recording the demo (3.9) | Every model call failed with 404: OpenAI shut `gpt-5-mini` down on 2026-12-11. Its successors refuse function tools with reasoning on Chat Completions ("use /v1/responses or set reasoning_effort to 'none'"). | Done (ADR-029): `gpt-5.4-mini` through the Responses API, stateless, encrypted reasoning sent back. Eval (40 x 3): same skills found (`all_skills` F1 0.95), but nice-to-have F1 0.84 → 0.78 ("X or Y" back to required, F3) and title 1.00 → 0.95 (qualifiers dropped); 4.0 s per extraction instead of 9-15 s, $0.0037 instead of $0.0020. An `extract_v4` for the new model is the next prompt step; the judge's `gpt-5.1` shuts down 2027-04-01 |
+| F25 | 2026-12-16, `make judge` on `gpt-5.4-mini` | The verdict check in code called 8 of 20 verdicts too positive; 4 of them were not. It took any "strong" in the first sentence for the verdict, also in "a moderate fit: your experience is strong". `gpt-5-mini` never wrote that, so it did not show before. Both judges named exactly the 4 real ones. | Done (2026-12-16): only the word that describes the fit or match itself counts, the first one in the sentence. The November results do not change |
 
 ## Stretch (only after v1 is deployed)
 
