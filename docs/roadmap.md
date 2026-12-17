@@ -421,7 +421,14 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
       - [x] First draft, written from `explain_v1`'s 20 explanations on `pairs.json`: the verdict
         from a list by score and missing required skills, ranked gaps with a reason for the first,
         the profile read every time
-      - [ ] Run on `pairs.json` (tuning), and revise if needed
+      - [x] `explain_v1` on the held-out pairs (2026-12-17, 20/20, $0.11), the baseline: faithfulness
+        4.40, usefulness 3.60; unsupported claims 3, proven verdict mismatches 3, unranked gaps 5
+      - [x] First draft on `pairs.json` (2026-12-17, 20/20, $0.14), against v1: usefulness 3.70 → 4.05,
+        no proven verdict mismatch and no unranked gaps, but unsupported claims 5 → 13 and
+        faithfulness 4.25 → 3.80. The draft caused most of them: its example credited one project
+        with every matched skill, and it asked for a reason for the first gap where the posting
+        gives none. Both rules rewritten
+      - [ ] Second draft on `pairs.json`
       - [ ] Both prompts on the held-out pairs, then decide the default (ADR)
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
