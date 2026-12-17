@@ -408,10 +408,46 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         (`gpt-5.1` 4.90, 4.80 after the checks)
       - [x] The verdict check in code fixed (F25); the two reports above re-rendered with it
       - [x] `gpt-6.2-sol` is the default judge (ADR-032)
-    - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure. On
+    - [x] `explain_v2`: the F13 failures the judge and the checks in code now measure. On
       `gpt-5.4-mini` (2026-12-16): "strong fit" below 80 or with a missing required skill (4 of
       20), unsupported claims (5), unranked gaps (4), field names (1). It also never read the
       candidate's profile (20 calls for 20 explanations, no tool use); `gpt-5-mini` did at most once
+      - [x] 20 held-out pairs (`holdout_pairs.json`, J21-J40) and `make judge args="--set holdout"`,
+        whose report leaves the explanations out
+      - [x] The rule for adopting it, set before any run. On the held-out pairs, against
+        `explain_v1`, grades after the checks in code: all 20 explained and graded; at most 1 proven
+        verdict mismatch and no field names; faithfulness mean not lower and no more unsupported
+        claims; usefulness mean at least 0.2 higher
+      - [x] First draft, written from `explain_v1`'s 20 explanations on `pairs.json`: the verdict
+        from a list by score and missing required skills, ranked gaps with a reason for the first,
+        the profile read every time
+      - [x] `explain_v1` on the held-out pairs (2026-12-17, 20/20, $0.11), the baseline: faithfulness
+        4.40, usefulness 3.60; unsupported claims 3, proven verdict mismatches 3, unranked gaps 5
+      - [x] First draft on `pairs.json` (2026-12-17, 20/20, $0.14), against v1: usefulness 3.70 → 4.05,
+        no proven verdict mismatch and no unranked gaps, but unsupported claims 5 → 13 and
+        faithfulness 4.25 → 3.80. The draft caused most of them: its example credited one project
+        with every matched skill, and it asked for a reason for the first gap where the posting
+        gives none. Both rules rewritten
+      - [x] Second draft on `pairs.json` (2026-12-17, 20/20, $0.15), against v1: faithfulness 4.25 →
+        4.40, usefulness 3.70 → 3.95, no proven verdict mismatch, unsupported claims 5 → 6, unranked
+        gaps 4 → 2. Left: skills credited to the wrong job or tied to a project, a wrong reason for
+        the first gap, all gaps listed. Rules for these four tightened
+      - [x] Third draft on `pairs.json` (2026-12-17, 20/20, $0.15): faithfulness 4.35, usefulness 3.90,
+        unsupported claims 6, one proven verdict mismatch, unranked gaps 2. It missed the gate set
+        before the run (faithfulness 4.25, usefulness 3.90, at most 5 unsupported claims, no proven
+        mismatch), so the held-out pairs were not used. The errors left break rules the prompt states:
+        "strong" with a required skill missing (J08), a skill "named in the title" that is not (J18)
+      - [x] The verdict word and the order of the gaps decided in code (`app/services/match_facts.py`,
+        2026-12-17), with the reason for the first gap: the title names it, or other missing skills
+        belong to it. The prompt only writes the text around them, and is shorter. `explain_v1` and
+        the judge keep the input they had, so the numbers stay comparable
+      - [x] Fourth version on `pairs.json` (2026-12-17, 20/20, $0.14), same gate as the third: passed.
+        Faithfulness 4.85, usefulness 3.95, unsupported claims 1, no proven verdict mismatch
+      - [x] On the held-out pairs (2026-12-17, 20/20, $0.15), against v1: faithfulness 4.40 → 4.60,
+        proven verdict mismatches 3 → 0, unsupported claims 3 → 3, but usefulness 3.60 → 3.40 and
+        unranked gaps 5 → 7. The rule is missed
+      - [x] `explain_v1` stays the default (ADR-033)
+    - [ ] A next explanation prompt: an honest order for required gaps that the posting does not rank
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
   - [x] Recording `eval/fixtures/smoke_extract_v3.json`: real `extract_v3` answers for 001

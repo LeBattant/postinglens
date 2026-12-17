@@ -5,6 +5,7 @@ import logging
 import time
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
 from pydantic import Field
 from sqlalchemy import func, select
@@ -29,6 +30,7 @@ from app.llm.toolbox import matching_tools
 from app.llm.tools import ToolContext
 from app.llm.types import CallMeta, Message
 from app.services.candidate_profile import CandidateProfile
+from app.services.match_facts import match_facts
 from app.services.matching import MatchScores, score_match
 from app.services.requirements import PostingRequirements
 
@@ -137,11 +139,21 @@ class ExplanationResult:
 
 
 def match_data(requirements: PostingRequirements, scores: MatchScores) -> str:
-    """The JSON the explainer reads; the judge (eval/judge.py) reads the same."""
-    return json.dumps(
-        {"posting": requirements.model_dump(mode="json"), "match": scores.model_dump(mode="json")},
-        ensure_ascii=False,
-    )
+    """The requirements and the scores as JSON: what `explain_v1` reads."""
+    return json.dumps(_match_fields(requirements, scores), ensure_ascii=False)
+
+
+def match_data_with_facts(requirements: PostingRequirements, scores: MatchScores) -> str:
+    """The same, with the verdict and the ranked gaps (from `explain_v2` on)."""
+    facts = match_facts(requirements, scores).model_dump(mode="json")
+    return json.dumps({"facts": facts, **_match_fields(requirements, scores)}, ensure_ascii=False)
+
+
+def _match_fields(requirements: PostingRequirements, scores: MatchScores) -> dict[str, Any]:
+    return {
+        "posting": requirements.model_dump(mode="json"),
+        "match": scores.model_dump(mode="json"),
+    }
 
 
 def explain_match(
@@ -154,6 +166,8 @@ def explain_match(
     """Explain without storing anything. Used by create_match and by the judge eval. The context
     needs profile_id for get_profile_section."""
     prompt = load_prompt(prompt_version)
+    # explain_v1 keeps the input it was measured with.
+    data = match_data if prompt_version == "explain_v1" else match_data_with_facts
     # Our own data, but built from untrusted text (skill names, titles come from the posting and
     # the CV), so it is wrapped like any untrusted input.
     result = run_structured(
@@ -162,7 +176,7 @@ def explain_match(
         [
             Message.system(prompt.text),
             Message.user(
-                wrap_untrusted("match", match_data(requirements, scores), "Explain this match.")
+                wrap_untrusted("match", data(requirements, scores), "Explain this match.")
             ),
         ],
         meta=CallMeta(LLMCallPurpose.EXPLAIN, prompt.version, context.user.id),

@@ -40,6 +40,10 @@ class JudgeRun:
     totals: CallTotals | None = None
     explanations_from: str | None = None  # a saved run whose explanations were re-judged
 
+    @property
+    def held_out(self) -> bool:
+        return any(i.pair.held_out for i in self.items)
+
 
 def render_markdown(run: JudgeRun) -> str:
     judged = [i for i in run.items if i.verdict is not None]
@@ -67,7 +71,11 @@ def render_markdown(run: JudgeRun) -> str:
         lines += _grades(judged)
     else:
         lines.append("No verdicts.")
-    lines += ["", "## Problems found", "", *_problems(judged), "", "## By pair", ""]
+    lines += ["", "## Problems found", "", *_problems(judged), ""]
+    if run.held_out:
+        lines += ["## By pair", "", "Left out on purpose: no prompt is written from these pairs."]
+        return "\n".join(lines) + "\n"
+    lines += ["## By pair", ""]
     lines += [
         "Grades are the judge's; an arrow shows where a check in code lowered one (ADR-020).",
         "",

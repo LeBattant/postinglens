@@ -3,6 +3,7 @@ real get_profile_section tool on Postgres and a scripted fake model."""
 
 import json
 import uuid
+from datetime import date
 from typing import Any
 
 import pytest
@@ -25,6 +26,7 @@ from app.llm.errors import LLMError
 from app.llm.prompts import load_prompt
 from app.services.api_keys import create_user_with_key
 from app.services.candidate_profile import CandidateProfile
+from app.services.matches import create_match
 from app.services.postings import create_text_posting
 from app.services.profiles import create_profile
 from app.services.seed import seed_skill_aliases
@@ -194,12 +196,32 @@ def test_the_explanation_request(
     data = json.loads(untrusted_block(content, "match"))
     assert data["posting"]["required_skills"] == ["Python", "PostgreSQL", "AWS"]
     assert data["match"]["overall"] == 90
+    assert "facts" not in data  # explain_v1 keeps the input it was measured with
     assert [t.name for t in request.tools] == ["lookup_skill_aliases", "get_profile_section"]
     assert request.output is not None and request.output.name == "match_explanation"
     assert (request.meta.purpose, request.meta.prompt_version) == (
         LLMCallPurpose.EXPLAIN,
         "explain_v1",
     )
+
+
+def test_explain_v2_also_gets_the_facts_decided_in_code(
+    db: Session, ada: tuple[User, dict[str, str]], posting: Posting, profile: Profile
+) -> None:
+    _extraction(db, posting)
+    llm = FakeLLMClient([answer({"explanation": EXPLANATION})])
+
+    match = create_match(
+        db, llm, ada[0], posting, profile, today=date(2026, 12, 17), prompt_version="explain_v2"
+    )
+
+    assert match.prompt_version == "explain_v2"
+    data = json.loads(untrusted_block(llm.chat_requests[0].messages[1].content or "", "match"))
+    assert data["facts"]["verdict"] == "a strong fit"
+    assert data["facts"]["gaps"] == [
+        {"name": "Kubernetes", "kind": "optional skill", "reason": None}
+    ]
+    assert data["match"] == match.scores
 
 
 def test_the_latest_successful_extraction_is_used(

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "J21",
+    "posting": "006",
+    "profile": "backend_python",
+    "note": "Good score with two required skills missing"
+  },
+  {
+    "id": "J22",
+    "posting": "010",
+    "profile": "backend_python",
+    "note": "Machine learning role for a backend engineer"
+  },
+  {
+    "id": "J23",
+    "posting": "024",
+    "profile": "backend_python",
+    "note": "High score, but one required skill missing"
+  },
+  {
+    "id": "J24",
+    "posting": "034",
+    "profile": "backend_python",
+    "note": "Security role for a backend engineer"
+  },
+  {
+    "id": "J25",
+    "posting": "038",
+    "profile": "backend_python",
+    "note": "Customer-facing role for a backend engineer"
+  },
+  {
+    "id": "J26",
+    "posting": "018",
+    "profile": "backend_python",
+    "note": "Strong fit with alternatives as nice-to-have"
+  },
+  {
+    "id": "J27",
+    "posting": "008",
+    "profile": "data_engineer",
+    "note": "Neighbouring role: business intelligence"
+  },
+  {
+    "id": "J28",
+    "posting": "019",
+    "profile": "data_engineer",
+    "note": "Platform role for a data engineer: poor fit"
+  },
+  {
+    "id": "J29",
+    "posting": "036",
+    "profile": "data_engineer",
+    "note": "Student job for an experienced engineer"
+  },
+  {
+    "id": "J30",
+    "posting": "035",
+    "profile": "data_engineer",
+    "note": "Embedded role: unrelated skills"
+  },
+  {
+    "id": "J31",
+    "posting": "017",
+    "profile": "data_engineer",
+    "note": "Developer relations role for a data engineer"
+  },
+  {
+    "id": "J32",
+    "posting": "013",
+    "profile": "frontend_junior",
+    "note": "Full-stack role, French posting"
+  },
+  {
+    "id": "J33",
+    "posting": "017",
+    "profile": "frontend_junior",
+    "note": "Developer relations role for a junior"
+  },
+  {
+    "id": "J34",
+    "posting": "025",
+    "profile": "frontend_junior",
+    "note": "Internship, nothing required is missing"
+  },
+  {
+    "id": "J35",
+    "posting": "031",
+    "profile": "frontend_junior",
+    "note": "Test automation role for a frontend developer"
+  },
+  {
+    "id": "J36",
+    "posting": "032",
+    "profile": "frontend_junior",
+    "note": "Mobile role with no required skill matched"
+  },
+  {
+    "id": "J37",
+    "posting": "007",
+    "profile": "java_backend",
+    "note": "Platform role for a Java engineer"
+  },
+  {
+    "id": "J38",
+    "posting": "025",
+    "profile": "java_backend",
+    "note": "Internship for a senior: overqualified"
+  },
+  {
+    "id": "J39",
+    "posting": "028",
+    "profile": "java_backend",
+    "note": "Backend role on another stack"
+  },
+  {
+    "id": "J40",
+    "posting": "029",
+    "profile": "java_backend",
+    "note": "Operations role for a Java engineer"
+  }
+]

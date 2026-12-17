@@ -1,5 +1,6 @@
 """The judge (eval/judge.py), its set of pairs (eval/judge_data) and its report, with fakes."""
 
+import dataclasses
 import json
 import re
 from datetime import UTC, datetime
@@ -31,7 +32,14 @@ from eval.judge_report import (
     summary,
     to_json,
 )
-from eval.judge_set import TODAY, load_pairs, load_profiles, postings
+from eval.judge_set import (
+    FIRST_HOLDOUT_PAIR,
+    HOLDOUT_PAIRS_FILE,
+    TODAY,
+    load_pairs,
+    load_profiles,
+    postings,
+)
 from eval.report import CallTotals
 from eval.run_judge import estimate_judge_cost, parse_args
 from tests.fakes import FakeLLMClient, answer, untrusted_block
@@ -61,6 +69,19 @@ def test_pairs_are_numbered_and_point_at_reviewed_postings_and_existing_profiles
     assert [p.id for p in PAIRS] == [f"J{n:02d}" for n in range(1, len(PAIRS) + 1)]
     assert all(p.posting in reviewed for p in PAIRS)
     assert {p.profile for p in PAIRS} == set(PROFILES)  # every profile is used
+
+
+def test_held_out_pairs_are_numbered_on_and_share_no_pair_with_the_others() -> None:
+    held_out = load_pairs(HOLDOUT_PAIRS_FILE)
+    reviewed = {c.id for c in load_gold() if c.reviewed}
+
+    assert [p.id for p in held_out] == [f"J{n}" for n in range(21, 41)]
+    assert held_out[0].id == FIRST_HOLDOUT_PAIR and all(p.held_out for p in held_out)
+    assert not any(p.held_out for p in PAIRS)
+    assert all(p.posting in reviewed for p in held_out)
+    assert {p.profile for p in held_out} == set(PROFILES)
+    pairs = [(p.posting, p.profile) for p in [*PAIRS, *held_out]]
+    assert len(set(pairs)) == len(pairs)
 
 
 @pytest.mark.parametrize("name", sorted(PROFILES))
@@ -226,11 +247,27 @@ def test_bad_options_are_refused(argv: list[str]) -> None:
 def test_defaults() -> None:
     args = parse_args([])
 
+    assert args.pair_set == "tuning"
     assert (args.judge_model, args.judge_prompt, args.explain_prompt) == (
         "gpt-6.2-sol",
         "judge_v2",
         "explain_v1",
     )
+
+
+def test_a_held_out_report_leaves_the_explanations_out() -> None:
+    run = make_run()
+    held_out = [
+        dataclasses.replace(item, pair=item.pair.model_copy(update={"id": f"J{n}"}))
+        for n, item in enumerate(run.items, 21)
+    ]
+
+    report = render_markdown(dataclasses.replace(run, items=held_out))
+
+    assert "| faithfulness | 5.00 |" in report and "`no_priorities`" in report  # the totals
+    assert "Left out on purpose" in report
+    assert "Explanation 0." not in report and "Lists everything." not in report
+    assert "J21" not in report
 
 
 def test_the_terminal_summary_has_the_grades_and_the_problems() -> None:

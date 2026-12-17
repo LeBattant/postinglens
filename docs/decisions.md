@@ -1166,3 +1166,47 @@ Template:
     two models.
   - `gpt-6.2-sol` has no dated snapshot, so OpenAI could change the model behind the name.
     Re-judging a saved run (`--from`) shows whether the grades moved.
+
+## ADR-033: `explain_v1` stays the default; `explain_v2` missed the rule on held-out pairs
+- **Status:** Accepted
+- **Date:** 2026-12-17
+- **Context:** On `gpt-5.4-mini`, the judge (ADR-032) found in `explain_v1`'s 20 explanations: "strong
+  fit" where the score or a missing required skill does not allow it (4), unsupported claims (5), and
+  gaps listed without saying which matter most (4). `explain_v2` was written to fix these.
+- **Decision:**
+  - **20 held-out pairs** (`eval/judge_data/holdout_pairs.json`), as for the extraction (ADR-031):
+    the prompt is written from the explanations of the original pairs, and reports on the held-out
+    ones leave the explanations out.
+  - **The rule was set before any run.** On the held-out pairs, against v1: all 20 graded, at most 1
+    proven verdict mismatch and no field names, faithfulness not lower, no more unsupported claims,
+    and usefulness at least 0.2 higher.
+  - **Three drafts with every rule in the prompt were not enough.** The model broke rules it had been
+    given, on different pairs each time. The third missed the gate on the original pairs.
+  - **The fourth version gets the verdict and the ranked gaps from code** (`app/services/match_facts.py`).
+    It passed the gate and then missed the rule, on usefulness:
+
+    | | v1, original | v2, original | v1, held-out | v2, held-out |
+    |---|---|---|---|---|
+    | Faithfulness | 4.25 | 4.85 | 4.40 | 4.60 |
+    | Usefulness | 3.70 | 3.95 | 3.60 | **3.40** |
+    | Unsupported claims | 5 | 1 | 3 | 3 |
+    | Proven verdict mismatches | 4 | 0 | 3 | 0 |
+    | Unranked gaps | 4 | 2 | 5 | 7 |
+
+  - So `explain_v1` stays the default.
+- **Why it is probably less useful on new pairs:** code ranks a gap only when the title names the
+  skill or other missing skills belong to it. Otherwise the prompt says not to rank, because a made-up
+  reason is an unsupported claim. Several required skills are missing with no such reason in 3 of the
+  original pairs, but in 9 of the held-out ones. The original pairs hid the weakness.
+- **Alternatives considered:**
+  - *Adopting v2 for its faithfulness:* it is better there, and the verdict mismatches are gone. But
+    usefulness was part of the rule, and changing a rule after seeing the result makes it worthless.
+  - *Reading the held-out explanations and fixing v2:* turns the held-out pairs into tuning pairs.
+- **Consequences:**
+  - The live app is unchanged. `match_facts.py` is used by `explain_v2` only, through `make judge`.
+  - What carries over to a next version: facts with an exact answer belong in code, not in a prompt.
+    Left to solve: an honest order for required gaps that the posting does not rank.
+  - v2 makes two model calls per explanation instead of one, to read the profile, and costs about
+    twice as much ($0.0035 instead of $0.0015).
+  - The held-out pairs have been used for one decision, and only their totals were read. One run per
+    prompt, 20 pairs: a difference of 0.2 is four grades.

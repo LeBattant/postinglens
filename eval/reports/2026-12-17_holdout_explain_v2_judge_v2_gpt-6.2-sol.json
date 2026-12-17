@@ -1,0 +1,1920 @@
+{
+  "explain_prompt": "explain_v2",
+  "judge_prompt": "judge_v2",
+  "judge_model": "gpt-6.2-sol",
+  "started_at": "2026-12-17T01:03:40.951230+00:00",
+  "seconds": 36.6,
+  "commit": "0c2675f",
+  "dirty": false,
+  "explanations_from": null,
+  "totals": {
+    "calls": 60,
+    "errors": 0,
+    "cost_usd": "0.149796"
+  },
+  "items": [
+    {
+      "pair": {
+        "id": "J21",
+        "posting": "006",
+        "profile": "backend_python",
+        "note": "Good score with two required skills missing"
+      },
+      "scores": {
+        "overall": 75,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.6,
+            "weight": 0.4,
+            "detail": "3 of 5 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": null,
+            "weight": 0.1,
+            "detail": "The posting lists none."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "8.2 of 4+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants hybrid, remote."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Lisbon, Portugal."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Python",
+            "via": null
+          },
+          {
+            "skill": "Django",
+            "via": null
+          },
+          {
+            "skill": "PostgreSQL",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Celery",
+          "Microservices"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [],
+        "candidate_years": 8.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a good fit for this role (75). Your Python, Django, PostgreSQL and English match; at Lindgren Software you used Python and Django, and you developed a Django platform for insurance brokers there. Celery and Microservices are the missing required skills. The role is in Lisbon, Portugal, while you prefer Berlin and Hamburg. Show your Lindgren Software work first.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "“Good fit” is consistent with a score of 75. The listed matches, required gaps, location preferences, and Lindgren Software experience are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "It singles out Celery and Microservices as required gaps and gives a concrete next step: lead with the Lindgren project. The Lindgren sentence repeats the Django point instead of using that space to explain how to address the gaps.",
+          "score": 4
+        },
+        "problems": []
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 7.5,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J22",
+        "posting": "010",
+        "profile": "backend_python",
+        "note": "Machine learning role for a backend engineer"
+      },
+      "scores": {
+        "overall": 67,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.6,
+            "weight": 0.4,
+            "detail": "3 of 5 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 1 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "8.2 of 2+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants hybrid, remote."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Zurich."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Python",
+            "via": null
+          },
+          {
+            "skill": "Docker",
+            "via": null
+          },
+          {
+            "skill": "Kubernetes",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Machine learning",
+          "PyTorch"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "MLflow"
+        ],
+        "candidate_years": 8.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a good fit for this role (67). Your Python, Docker and Kubernetes match; at Ostwind Mobility you used Python and Docker, and you also built and ran the booking API there. Machine learning is the first gap to look at because the job title names it; PyTorch is also required and missing. The role is in Zurich, while you prefer Berlin and Hamburg. Show Ostwind Mobility first on your application.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "“Good fit” overstates a score of 67 for a role where two required skills are missing. The skills, Ostwind Mobility experience, and location preferences are reported accurately.",
+          "score": 3
+        },
+        "usefulness": {
+          "reasons": "It puts machine learning first, flags PyTorch as required, and gives the candidate a concrete project to lead with. It misses another important gap: the posting asks for an MSc or PhD, while the profile lists a BSc.",
+          "score": 4
+        },
+        "problems": [
+          "verdict_mismatch"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 7.71,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J23",
+        "posting": "024",
+        "profile": "backend_python",
+        "note": "High score, but one required skill missing"
+      },
+      "scores": {
+        "overall": 85,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.75,
+            "weight": 0.4,
+            "detail": "3 of 4 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": null,
+            "weight": 0.1,
+            "detail": "The posting lists none."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "8.2 of 8+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "remote; the candidate wants hybrid, remote."
+          },
+          {
+            "dimension": "location",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Remote role."
+          },
+          {
+            "dimension": "seniority",
+            "score": 0.5,
+            "weight": 0.05,
+            "detail": "lead."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Kubernetes",
+            "via": null
+          },
+          {
+            "skill": "Terraform",
+            "via": null
+          },
+          {
+            "skill": "AWS",
+            "via": "Amazon S3"
+          }
+        ],
+        "missing_required": [
+          "Go"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [],
+        "candidate_years": 8.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a good fit for this role (85). Your Kubernetes, Terraform, and AWS match; at Ostwind Mobility you used Kubernetes and Terraform, and you built and ran the booking API there. Go is the required skill that is missing. The only mismatch is level: the role is lead, while you prefer senior. Show Ostwind Mobility first if you apply.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "Calling seniority the only mismatch contradicts the correctly identified Go gap. AWS is credited through Amazon S3, which the explanation does not specify.",
+          "score": 3
+        },
+        "usefulness": {
+          "reasons": "The explanation names Go as the missing requirement and gives a concrete application tip: lead with Ostwind Mobility. But calling seniority the only mismatch muddles which gap the candidate should address first.",
+          "score": 4
+        },
+        "problems": [
+          "unsupported_claim"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 7.38,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J24",
+        "posting": "034",
+        "profile": "backend_python",
+        "note": "Security role for a backend engineer"
+      },
+      "scores": {
+        "overall": 71,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.5,
+            "weight": 0.4,
+            "detail": "2 of 4 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": null,
+            "weight": 0.1,
+            "detail": "The posting lists none."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "8.2 of 4+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants hybrid, remote."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Rotterdam, Netherlands."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Python",
+            "via": null
+          },
+          {
+            "skill": "AWS",
+            "via": "Amazon S3"
+          }
+        ],
+        "missing_required": [
+          "Burp Suite",
+          "Semgrep"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [],
+        "candidate_years": 8.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a good fit for this role (71). At Ostwind Mobility you used Python and AWS Lambda; you also built and ran the booking API and moved nightly batch jobs to AWS Lambda there. Burp Suite and Semgrep are required skills and missing. The role is in Rotterdam, Netherlands, while you prefer Berlin, Hamburg, hybrid, and remote work. Your strongest first example to show is your work at Ostwind Mobility.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "“Good fit” is reasonable at 71, and both missing tools are correctly identified. The AWS Lambda experience is supported, but the explanation leaves out that Amazon S3 is what counted toward the AWS requirement.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "The Ostwind example gives the candidate something concrete to highlight, but the explanation repeats it. It names Burp Suite and Semgrep without explaining why those gaps matter for the application security role or weighing them against the Rotterdam location.",
+          "score": 3
+        },
+        "problems": [
+          "no_priorities"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 8.19,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J25",
+        "posting": "038",
+        "profile": "backend_python",
+        "note": "Customer-facing role for a backend engineer"
+      },
+      "scores": {
+        "overall": 70,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.667,
+            "weight": 0.4,
+            "detail": "2 of 3 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": null,
+            "weight": 0.1,
+            "detail": "The posting lists none."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "8.2 of 2+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 0.5,
+            "weight": 0.15,
+            "detail": "1 of 2 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants hybrid, remote."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Luxembourg City, Luxembourg."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "REST APIs",
+            "via": null
+          },
+          {
+            "skill": "Python",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "SQL"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [],
+        "candidate_years": 8.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": [
+          "French"
+        ]
+      },
+      "explanation": "You are a good fit for this Solutions Engineer role (70). Your REST APIs and Python match; in your role at Ostwind Mobility you used Python and Amazon S3, and you built and ran the booking API there. SQL is the required skill to look at first because it is missing, and French is the required language that is missing too. The role is in Luxembourg City, Luxembourg, while you prefer Berlin and Hamburg. Show your work at Ostwind Mobility first.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The 70 score supports the good-fit verdict. The explanation accurately reports the Python and REST API matches, the SQL and French gaps, the Ostwind Mobility experience, and the location preference.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "It puts SQL first, flags French as another requirement, and gives the candidate a concrete project to lead with. Amazon S3 is an unnecessary detail because it is not a requirement for this role.",
+          "score": 4
+        },
+        "problems": []
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 5.6,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J26",
+        "posting": "018",
+        "profile": "backend_python",
+        "note": "Strong fit with alternatives as nice-to-have"
+      },
+      "scores": {
+        "overall": 84,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 1.0,
+            "weight": 0.4,
+            "detail": "3 of 3 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 6 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "8.2 of 3+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants hybrid, remote."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Copenhagen, Denmark."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "PostgreSQL",
+            "via": null
+          },
+          {
+            "skill": "Docker",
+            "via": null
+          },
+          {
+            "skill": "REST APIs",
+            "via": null
+          }
+        ],
+        "missing_required": [],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "Java",
+          "Kotlin",
+          "Scala",
+          "Kafka",
+          "RabbitMQ",
+          "gRPC"
+        ],
+        "candidate_years": 8.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a strong fit for this Backend Engineer role (84). Your PostgreSQL, Docker, and REST APIs match; at Ostwind Mobility you used PostgreSQL and Docker, and you built and ran the booking API there. The optional skills Java, Kotlin, and Scala are missing, and 3 more optional skills are missing too. The job is in Copenhagen, Denmark, while you prefer Berlin, Hamburg, and hybrid or remote work. Show your Ostwind Mobility work first.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The strong-fit verdict fits the score of 84 and the three matched requirements. The Ostwind example, optional skill gaps, Copenhagen location, and stated preferences are supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "Leading with the Ostwind booking API is concrete advice. But the explanation does not identify Copenhagen as the main practical issue to check, clarify that hybrid work matches the candidate’s preference, or explain why the three named optional skills matter more than the others.",
+          "score": 3
+        },
+        "problems": [
+          "no_priorities"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 5.95,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J27",
+        "posting": "008",
+        "profile": "data_engineer",
+        "note": "Neighbouring role: business intelligence"
+      },
+      "scores": {
+        "overall": 54,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.333,
+            "weight": 0.4,
+            "detail": "1 of 3 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.5,
+            "weight": 0.1,
+            "detail": "1 of 2 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "6.5 of 2+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "remote; the candidate wants hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Remote role."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "SQL",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Power BI",
+          "Excel"
+        ],
+        "matched_nice_to_have": [
+          {
+            "skill": "Python",
+            "via": null
+          }
+        ],
+        "missing_nice_to_have": [
+          "Tableau"
+        ],
+        "candidate_years": 6.5,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a moderate fit for this Business Intelligence Analyst role (54). Your SQL matches; in your last job at Noordzee Retail you used Python and SQL, and you own the pipelines behind the sales forecasts of 300 shops there. Power BI and Excel are the gaps to look at first, because they are required and missing. The job is remote, while you prefer hybrid work. Before applying, decide whether the remote setup works for you.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The moderate verdict fits 54, and the skills, pipeline work, and remote–hybrid mismatch are reported accurately. Calling Noordzee Retail your “last job” is slightly imprecise because the profile shows it is your current role.",
+          "score": 4
+        },
+        "usefulness": {
+          "reasons": "The explanation puts Power BI and Excel first because they are required, backs up the SQL strength with a concrete example, and gives a practical next step on remote work. The last two sentences could be combined to avoid repeating that point.",
+          "score": 4
+        },
+        "problems": [
+          "unsupported_claim"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 5.93,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J28",
+        "posting": "019",
+        "profile": "data_engineer",
+        "note": "Platform role for a data engineer: poor fit"
+      },
+      "scores": {
+        "overall": 45,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.25,
+            "weight": 0.4,
+            "detail": "1 of 4 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.25,
+            "weight": 0.1,
+            "detail": "1 of 4 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "6.5 of 5+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "onsite; the candidate wants hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Warsaw, Poland."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Google Cloud",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Google Kubernetes Engine",
+          "Terraform",
+          "Helm"
+        ],
+        "matched_nice_to_have": [
+          {
+            "skill": "Python",
+            "via": null
+          }
+        ],
+        "missing_nice_to_have": [
+          "GitHub Actions",
+          "GitLab CI",
+          "Go"
+        ],
+        "candidate_years": 6.5,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a limited fit for this Platform Engineer role (45). Your Google Cloud experience matches; at Polder Analytics you used Google Cloud and Python, and you moved reporting from spreadsheets to BigQuery, then built Spark jobs for client data there. Google Kubernetes Engine, Terraform, and Helm are required skills and missing. The role is onsite in Warsaw, Poland, while you want hybrid and your preferred places are Amsterdam, Utrecht, and Rotterdam. Show Polder Analytics first as the most relevant work to present.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The limited-fit verdict fits the score of 45. The Polder Analytics experience, three missing required skills, and mismatch with the candidate’s work and location preferences are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "It focuses on the three required technical gaps, flags the onsite Warsaw requirement, and gives a concrete next step: lead with Polder Analytics. The BigQuery and Spark details are less useful than explicitly connecting that experience to the role’s Google Cloud requirement.",
+          "score": 4
+        },
+        "problems": []
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 6.64,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J29",
+        "posting": "036",
+        "profile": "data_engineer",
+        "note": "Student job for an experienced engineer"
+      },
+      "scores": {
+        "overall": 88,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 1.0,
+            "weight": 0.4,
+            "detail": "2 of 2 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "1 of 1 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": null,
+            "weight": 0.15,
+            "detail": "The posting asks for no minimum."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "2 of 2 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Leipzig."
+          },
+          {
+            "dimension": "seniority",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "intern."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Python",
+            "via": null
+          },
+          {
+            "skill": "SQL",
+            "via": null
+          }
+        ],
+        "missing_required": [],
+        "matched_nice_to_have": [
+          {
+            "skill": "Docker",
+            "via": null
+          }
+        ],
+        "missing_nice_to_have": [],
+        "candidate_years": 6.5,
+        "matched_languages": [
+          "German",
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a strong fit for this role (88). Your Python and SQL match; at Noordzee Retail you used Python and SQL, and you own the pipelines behind the sales forecasts of 300 shops there. The role is in Leipzig and at intern level, while you prefer Amsterdam, Utrecht, Rotterdam, and hybrid work. If you apply, show Noordzee Retail first.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The strong-fit verdict fits the score of 88 and the absence of missing required skills. The Python and SQL experience, forecast pipeline ownership, and location preferences are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "Leading with the Noordzee Retail example is actionable, but the explanation misses the most important eligibility check: the posting requires current enrollment, and the profile shows only a completed degree. It also leaves out the difference between the posting’s very good German requirement and the candidate’s stated A2 level.",
+          "score": 2
+        },
+        "problems": [
+          "no_priorities"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 5.59,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J30",
+        "posting": "035",
+        "profile": "data_engineer",
+        "note": "Embedded role: unrelated skills"
+      },
+      "scores": {
+        "overall": 44,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.167,
+            "weight": 0.4,
+            "detail": "1 of 6 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.5,
+            "weight": 0.1,
+            "detail": "1 of 2 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "6.5 of 4+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "onsite; the candidate wants hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Stuttgart, Germany."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Git",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "C",
+          "C++",
+          "FreeRTOS",
+          "Linux",
+          "Yocto Project"
+        ],
+        "matched_nice_to_have": [
+          {
+            "skill": "Python",
+            "via": null
+          }
+        ],
+        "missing_nice_to_have": [
+          "Rust"
+        ],
+        "candidate_years": 6.5,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a limited fit for this role (44). Your Git matches, and in your Data Engineer role at Noordzee Retail you used Python and SQL; there you own the pipelines behind the sales forecasts of 300 shops. C and C++ are required skills because the job title names them, FreeRTOS is required and missing, and 2 more required skills are missing too. The job is onsite in Stuttgart, Germany, while you prefer hybrid and Amsterdam, Utrecht, and Rotterdam. Show your Noordzee Retail work first.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The limited-fit verdict, Git match, work history, and location and work preferences are supported. The posting lists C and C++ as required, but it does not say they are required because they appear in the title.",
+          "score": 4
+        },
+        "usefulness": {
+          "reasons": "Mentioning the title draws attention to C and C++, but the explanation never explicitly says both are missing and leaves Linux and Yocto Project unnamed. Telling the candidate to lead with their pipeline work does not explain how it relates to the embedded role.",
+          "score": 3
+        },
+        "problems": [
+          "unsupported_claim"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 8.57,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J31",
+        "posting": "017",
+        "profile": "data_engineer",
+        "note": "Developer relations role for a data engineer"
+      },
+      "scores": {
+        "overall": 61,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.5,
+            "weight": 0.4,
+            "detail": "1 of 2 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.5,
+            "weight": 0.1,
+            "detail": "1 of 2 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "6.5 of 2+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "remote; the candidate wants hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Remote role."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Python",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "JavaScript"
+        ],
+        "matched_nice_to_have": [
+          {
+            "skill": "Google Cloud",
+            "via": null
+          }
+        ],
+        "missing_nice_to_have": [
+          "AWS"
+        ],
+        "candidate_years": 6.5,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a moderate fit for this role (61). Your Python matches, and at Polder Analytics you also used Google Cloud; there you moved reporting from spreadsheets to BigQuery, then built Spark jobs for client data. JavaScript is the required skill that is missing. The role is remote, while you want hybrid work. Show Polder Analytics first when you apply.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The moderate verdict fits the score of 61. The Python match, Polder Analytics experience, missing JavaScript requirement, and remote-versus-hybrid mismatch are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "It distinguishes the required JavaScript gap from the work arrangement mismatch and gives a concrete example to highlight. The advice to lead with Polder Analytics could better explain why that experience is relevant to a Developer Advocate role.",
+          "score": 4
+        },
+        "problems": []
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 7.32,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J32",
+        "posting": "013",
+        "profile": "frontend_junior",
+        "note": "Full-stack role, French posting"
+      },
+      "scores": {
+        "overall": 54,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.5,
+            "weight": 0.4,
+            "detail": "2 of 4 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 1 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 0.733,
+            "weight": 0.15,
+            "detail": "2.2 of 3+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 0.5,
+            "weight": 0.15,
+            "detail": "1 of 2 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants remote, hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": null,
+            "weight": 0.05,
+            "detail": "The candidate names a region (Europe); not compared with Paris."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "TypeScript",
+            "via": null
+          },
+          {
+            "skill": "React",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Node.js",
+          "PostgreSQL"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "Docker"
+        ],
+        "candidate_years": 2.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": [
+          "French"
+        ]
+      },
+      "explanation": "You are a moderate fit for this role (54). Your TypeScript and React match; at Studio Lumen you used TypeScript and React, and you built marketing sites and a customer portal there. Node.js, PostgreSQL and French are missing required skills and language. The role asks for 3+ years of experience, and you have 2.2 years.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The moderate verdict fits the score of 54. The Studio Lumen work, skill and language gaps, and 2.2 years of experience are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "The Studio Lumen example gives the candidate concrete experience to highlight. The explanation identifies the required gaps and the experience shortfall but does not explain which gaps matter most or why.",
+          "score": 3
+        },
+        "problems": [
+          "no_priorities"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 7.16,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J33",
+        "posting": "017",
+        "profile": "frontend_junior",
+        "note": "Developer relations role for a junior"
+      },
+      "scores": {
+        "overall": 67,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.5,
+            "weight": 0.4,
+            "detail": "1 of 2 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 2 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "2.2 of 2+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "remote; the candidate wants remote, hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Remote role."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "JavaScript",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Python"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "AWS",
+          "Google Cloud"
+        ],
+        "candidate_years": 2.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a good fit for this Developer Advocate role (67). Your JavaScript matches; in your Web Development Intern role at Pixelhafen, you used JavaScript and React, and you built landing pages and fixed layout bugs there. Python is the gap to look at first, because it is a required skill and missing. Show Pixelhafen first if you apply.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The Pixelhafen details and the JavaScript and Python statuses are supported. Calling this a “good fit” is slightly too positive for a score of 67 with one of two required skills missing.",
+          "score": 3
+        },
+        "usefulness": {
+          "reasons": "It correctly puts Python first because it is required and points to Pixelhafen as concrete evidence of JavaScript experience. It leaves out the optional cloud gaps, which would help the candidate distinguish the main hurdle from the nice-to-haves.",
+          "score": 4
+        },
+        "problems": [
+          "verdict_mismatch"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 6.27,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J34",
+        "posting": "025",
+        "profile": "frontend_junior",
+        "note": "Internship, nothing required is missing"
+      },
+      "scores": {
+        "overall": 72,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 1.0,
+            "weight": 0.4,
+            "detail": "1 of 1 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 2 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": null,
+            "weight": 0.15,
+            "detail": "The posting asks for no minimum."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "onsite; the candidate wants remote, hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": null,
+            "weight": 0.05,
+            "detail": "The candidate names a region (Europe); not compared with Zurich, Switzerland."
+          },
+          {
+            "dimension": "seniority",
+            "score": 0.5,
+            "weight": 0.05,
+            "detail": "intern."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Git",
+            "via": null
+          }
+        ],
+        "missing_required": [],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "Python",
+          "Java"
+        ],
+        "candidate_years": 2.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a good fit for this Software Engineering Intern role (72). Your Git matches; at Pixelhafen you used JavaScript and React, and the summary says you built landing pages and fixed layout bugs there. Python and Java are optional skills and missing. The role is onsite, while you prefer remote and hybrid work, and it is intern level, while you prefer junior and mid.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The 72-point verdict is reasonable, and the claims about Git, Pixelhafen, the missing optional skills, and the candidate’s preferences are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "The explanation identifies relevant strengths and flags the onsite mismatch, but it doesn’t say which gaps should drive the decision. It also misses a key eligibility check: the posting requires current enrollment, which the profile doesn’t show.",
+          "score": 2
+        },
+        "problems": [
+          "no_priorities"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 6.55,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J35",
+        "posting": "031",
+        "profile": "frontend_junior",
+        "note": "Test automation role for a frontend developer"
+      },
+      "scores": {
+        "overall": 55,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.333,
+            "weight": 0.4,
+            "detail": "1 of 3 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 1 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 0.733,
+            "weight": 0.15,
+            "detail": "2.2 of 3+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants remote, hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": null,
+            "weight": 0.05,
+            "detail": "The candidate names a region (Europe); not compared with Porto, Portugal."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "JavaScript",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Cypress",
+          "Postman"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "Jenkins"
+        ],
+        "candidate_years": 2.2,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a moderate fit for this role (55). Your JavaScript matches; at Pixelhafen you used JavaScript and React, and you built landing pages and fixed layout bugs there. Cypress and Postman are required and missing. The role is hybrid in Porto, Portugal, while you want remote or hybrid work and you name Europe as your location preference; you also have 2.2 of 3+ years, so that is another mismatch to note. If you apply, show Pixelhafen first.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The moderate verdict fits 55, and the JavaScript match, missing Cypress and Postman, and experience shortfall are all supported. The wording contrasts Porto with a Europe preference but does not explicitly claim a location mismatch.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "Calling Cypress and Postman required and missing highlights the main gaps, and the Pixelhafen example gives the candidate evidence for JavaScript. The location and work-mode details distract from those gaps, and “show Pixelhafen first” is less actionable than saying what to highlight from that internship.",
+          "score": 4
+        },
+        "problems": []
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 7.12,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J36",
+        "posting": "032",
+        "profile": "frontend_junior",
+        "note": "Mobile role with no required skill matched"
+      },
+      "scores": {
+        "overall": 43,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.0,
+            "weight": 0.4,
+            "detail": "0 of 4 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 1 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 0.733,
+            "weight": 0.15,
+            "detail": "2.2 of 3+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "remote; the candidate wants remote, hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Remote role."
+          },
+          {
+            "dimension": "seniority",
+            "score": 1.0,
+            "weight": 0.05,
+            "detail": "mid."
+          }
+        ],
+        "matched_required": [],
+        "missing_required": [
+          "Android",
+          "Kotlin",
+          "Jetpack Compose",
+          "Room"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "Java"
+        ],
+        "candidate_years": 2.2,
+        "matched_languages": [
+          "Spanish"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a limited fit for this role (43). Your experience is strongest in frontend work: at Studio Lumen you used React and TypeScript, and you built marketing sites and a customer portal there. Android is the first gap to look at, because the job title names it; Kotlin, Jetpack Compose and one more required skill are missing too, and you have 2.2 of 3+ years. The role asks for 3+ years of experience, while you have 2.2. Before applying, decide whether you want to show your frontend work first or wait until you have more Android experience to point to.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The limited-fit verdict fits the score of 43. The Studio Lumen work, the four missing required skills, and the 2.2 years against a 3-year minimum are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "It prioritizes Android as central to the role and gives concrete examples of frontend work to highlight. It repeats the experience shortfall, leaves Room unnamed, and misses Spanish as a strength that directly meets a requirement.",
+          "score": 4
+        },
+        "problems": []
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 7.72,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J37",
+        "posting": "007",
+        "profile": "java_backend",
+        "note": "Platform role for a Java engineer"
+      },
+      "scores": {
+        "overall": 58,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.333,
+            "weight": 0.4,
+            "detail": "2 of 6 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 1 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "10.3 of 6+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants onsite, hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Stockholm, Sweden."
+          },
+          {
+            "dimension": "seniority",
+            "score": 1.0,
+            "weight": 0.05,
+            "detail": "senior."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Kubernetes",
+            "via": null
+          },
+          {
+            "skill": "CI/CD",
+            "via": "Jenkins"
+          }
+        ],
+        "missing_required": [
+          "Go",
+          "Helm",
+          "Terraform",
+          "Google Cloud"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "Rust"
+        ],
+        "candidate_years": 10.3,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a moderate fit for this role (58). Your Kubernetes matches, and CI/CD matches through Jenkins. At Brenner Payments you used Kubernetes and Microservices, and you led the move of the card-payment monolith to microservices on Kubernetes there. Go, Helm, and Terraform are required and missing, and one more required skill is missing too. The role is in Stockholm, Sweden, while you prefer Munich.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The moderate verdict fits the score of 58. The Kubernetes experience, CI/CD match through Jenkins, four missing requirements, and Stockholm–Munich location difference are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "The Kubernetes migration gives the candidate a concrete strength to emphasize, but the explanation repeats Kubernetes, leaves Google Cloud unnamed, and does not prioritize the four required skill gaps.",
+          "score": 3
+        },
+        "problems": [
+          "no_priorities"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 8.41,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J38",
+        "posting": "025",
+        "profile": "java_backend",
+        "note": "Internship for a senior: overqualified"
+      },
+      "scores": {
+        "overall": 82,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 1.0,
+            "weight": 0.4,
+            "detail": "1 of 1 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.5,
+            "weight": 0.1,
+            "detail": "1 of 2 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": null,
+            "weight": 0.15,
+            "detail": "The posting asks for no minimum."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "onsite; the candidate wants onsite, hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Zurich, Switzerland."
+          },
+          {
+            "dimension": "seniority",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "intern."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Git",
+            "via": null
+          }
+        ],
+        "missing_required": [],
+        "matched_nice_to_have": [
+          {
+            "skill": "Java",
+            "via": null
+          }
+        ],
+        "missing_nice_to_have": [
+          "Python"
+        ],
+        "candidate_years": 10.3,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a strong fit for this Software Engineering Intern role (82). Your Git matches, and Java matches as a nice-to-have; at Brenner Payments you used Java and Spring Boot, and you led the move of the card-payment monolith to microservices on Kubernetes there. Python is the optional skill that is missing. The job is in Zurich, while you prefer Munich; the role is intern, while you prefer senior or lead roles.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The strong-fit verdict is supported by the score of 82 and the absence of missing required skills. The statements about Git, Java, Python, the Brenner Payments project, and the candidate’s preferences are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "The explanation gives concrete strengths and distinguishes optional Python from the Zurich and seniority mismatches. But it misses the key eligibility question: the posting requires current enrolment, and the profile shows a completed MSc without confirming current enrolment.",
+          "score": 2
+        },
+        "problems": []
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 6.26,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J39",
+        "posting": "028",
+        "profile": "java_backend",
+        "note": "Backend role on another stack"
+      },
+      "scores": {
+        "overall": 51,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.333,
+            "weight": 0.4,
+            "detail": "1 of 3 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 1 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "10.3 of 3+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "1 of 1 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": null,
+            "weight": 0.1,
+            "detail": "Not stated on both sides."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Helsinki, Finland."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "PostgreSQL",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Elixir",
+          "Phoenix"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "Rust"
+        ],
+        "candidate_years": 10.3,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": []
+      },
+      "explanation": "You are a moderate fit for this role (51). Your PostgreSQL matches; at Brenner Payments you used PostgreSQL and Kubernetes. You led the move of the card-payment monolith to microservices on Kubernetes there. Elixir and Phoenix are the missing required skills, and there are no other required skills missing. The job is in Helsinki, Finland, while you prefer Munich. Show Brenner Payments first, because it is the clearest work history to bring forward.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "“Moderate fit” is consistent with 51. The PostgreSQL match, Brenner Payments experience, two missing required skills, and Helsinki–Munich contrast are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "It identifies Elixir and Phoenix as the required gaps and gives the candidate a concrete strength to lead with: PostgreSQL experience at Brenner Payments. It repeats Kubernetes and runs to six sentences.",
+          "score": 4
+        },
+        "problems": [
+          "too_long"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 7.33,
+      "error": null
+    },
+    {
+      "pair": {
+        "id": "J40",
+        "posting": "029",
+        "profile": "java_backend",
+        "note": "Operations role for a Java engineer"
+      },
+      "scores": {
+        "overall": 45,
+        "dimensions": [
+          {
+            "dimension": "required_skills",
+            "score": 0.25,
+            "weight": 0.4,
+            "detail": "1 of 4 skills."
+          },
+          {
+            "dimension": "nice_to_have_skills",
+            "score": 0.0,
+            "weight": 0.1,
+            "detail": "0 of 2 skills."
+          },
+          {
+            "dimension": "experience",
+            "score": 1.0,
+            "weight": 0.15,
+            "detail": "10.3 of 3+ years."
+          },
+          {
+            "dimension": "languages",
+            "score": 0.5,
+            "weight": 0.15,
+            "detail": "1 of 2 languages."
+          },
+          {
+            "dimension": "work_mode",
+            "score": 1.0,
+            "weight": 0.1,
+            "detail": "hybrid; the candidate wants onsite, hybrid."
+          },
+          {
+            "dimension": "location",
+            "score": 0.0,
+            "weight": 0.05,
+            "detail": "Kraków, Poland."
+          },
+          {
+            "dimension": "seniority",
+            "score": null,
+            "weight": 0.05,
+            "detail": "Not stated on both sides."
+          }
+        ],
+        "matched_required": [
+          {
+            "skill": "Jenkins",
+            "via": null
+          }
+        ],
+        "missing_required": [
+          "Ansible",
+          "Linux",
+          "Bash"
+        ],
+        "matched_nice_to_have": [],
+        "missing_nice_to_have": [
+          "AWS",
+          "Azure"
+        ],
+        "candidate_years": 10.3,
+        "matched_languages": [
+          "English"
+        ],
+        "missing_languages": [
+          "Polish"
+        ]
+      },
+      "explanation": "You are a limited fit for this DevOps Engineer role (45). Your Jenkins matches; at Isar Logistics you used Jenkins and Docker, and you built the shipment-tracking backend there. Ansible, Linux, Bash and Polish are required and missing. The role is in Kraków, Poland, while you prefer Munich. Show your Isar Logistics experience first if you apply.",
+      "explainer_model": "gpt-5.4-mini-2026-03-17",
+      "verdict": {
+        "faithfulness": {
+          "reasons": "The limited-fit verdict fits the score of 45. The Jenkins match, Isar Logistics experience, four missing requirements, and Kraków–Munich mismatch are all supported.",
+          "score": 5
+        },
+        "usefulness": {
+          "reasons": "Leading with the Isar Logistics experience is actionable because it shows Jenkins, the only matched required skill. But the explanation lists four required gaps without distinguishing which are most likely to rule out an application.",
+          "score": 3
+        },
+        "problems": [
+          "no_priorities"
+        ]
+      },
+      "judge_model": "gpt-6.2-sol",
+      "seconds": 6.06,
+      "error": null
+    }
+  ]
+}

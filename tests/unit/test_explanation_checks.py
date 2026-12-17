@@ -124,6 +124,23 @@ def test_the_verdict_is_the_word_for_the_fit_itself(first: str, word: str | None
     assert verdict_word(first) == word
 
 
+@pytest.mark.parametrize(
+    ("verdict_phrase", "s"),
+    [
+        ("a limited fit", scores(49)),
+        ("a moderate fit", scores(50)),
+        ("a good fit", scores(79)),
+        ("a good fit", scores(90, ["Vue.js"])),
+        ("a strong fit", scores(80)),
+    ],
+)
+def test_the_verdicts_from_the_code_are_read_back(verdict_phrase: str, s: MatchScores) -> None:
+    text = f"You are {verdict_phrase} for this role ({s.overall})."
+
+    assert verdict_word(text) == verdict_phrase.split()[1]
+    assert check(text, s) == []
+
+
 def test_the_evidence_says_why() -> None:
     assert problems("A strong fit.", scores(72))[Problem.VERDICT_MISMATCH] == (
         '"strong" with overall 72'

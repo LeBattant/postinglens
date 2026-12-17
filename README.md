@@ -171,6 +171,11 @@ graded the same 40 explanations, and the rule for switching was set before the f
 ([ADR-032](docs/decisions.md)). Grades by different judges are not comparable: `gpt-5.1` gives
 the explanations in the first table 4.55 and 4.80.
 
+**A second prompt that was not adopted.** `explain_v2` gets the verdict and the order of the gaps from
+code. On 20 held-out pairs it was more faithful than v1 (4.60 against 4.40, no wrong verdicts instead
+of 3) but less useful (3.40 against 3.60), where the rule set beforehand asked for at least 0.2 more.
+So v1 is still the default ([ADR-033](docs/decisions.md)).
+
 ### How the numbers were made, and what they do not show
 
 - **The gold set.** 40 synthetic postings (no copied text), labelled to the rules in
@@ -199,7 +204,7 @@ the explanations in the first table 4.55 and 4.80.
 |---|---|---|
 | `make eval` | 40 cases × 3 runs, writes a report | about $0.45 |
 | `make compare a=... b=...` | compares two saved runs on the current labels | free |
-| `make judge` | explains 20 matches and grades them | about $0.11 |
+| `make judge` | explains 20 matches and grades them (`args="--set holdout"`: the held-out pairs) | about $0.11 |
 | `make eval-smoke` | replays recorded answers through the whole eval; CI runs it on every push | free |
 
 `make eval` and `make judge` print an estimated cost and ask before calling the API.
@@ -222,7 +227,7 @@ fails until they match. `make help` lists every command.
 
 ### Tests and CI
 
-- **Backend:** 847 tests, unit and integration (a real Postgres + pgvector through
+- **Backend:** 882 tests, unit and integration (a real Postgres + pgvector through
   testcontainers), **99% line coverage**. `make test`; `make test-unit` needs no Docker.
 - **Frontend:** 21 Vitest + React Testing Library tests through the real routes, with the API
   mocked by MSW. `make web-check` runs them with ESLint, Prettier, `tsc` and the build.
@@ -235,7 +240,7 @@ fails until they match. `make help` lists every command.
 
 ## Design decisions
 
-Every decision and its trade-offs is in [docs/decisions.md](docs/decisions.md) (32 ADRs). The
+Every decision and its trade-offs is in [docs/decisions.md](docs/decisions.md) (33 ADRs). The
 main ones:
 
 - Match scores are computed in code; the LLM only explains them, so a score never depends on the
@@ -273,8 +278,8 @@ main ones:
 ## Next steps
 
 - Some of the explanations graded by a person, to calibrate the judge.
-- `explain_v2`: a verdict that fits the score, no unsupported claims, and the gaps that matter most
-  first.
+- Better match explanations: keep the faithfulness of `explain_v2`, and say which gaps matter most
+  when the posting does not rank them.
 - Infrastructure as code (Terraform or CDK) for what `infra/README.md` does by hand.
 - Streaming responses, and background jobs (SQS) for large uploads.
 - A skills graph for matching related skills and roles.

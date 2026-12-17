@@ -95,6 +95,17 @@ def test_pairs_without_two_verdicts_are_left_out() -> None:
         compare_judges_markdown(a, b)
 
 
+def test_held_out_explanations_are_not_shown() -> None:
+    a, b = run("old", [(5, 5), (4, 4)]), run("new", [(3, 5), (4, 4)])
+    for data in (a, b):
+        for n, item in enumerate(data["items"], 21):
+            item["pair"]["id"] = f"J{n}"
+
+    different = compare_judges_markdown(a, b).split("## Different grades")[1]
+
+    assert different.strip().startswith("1. Left out on purpose") and "> " not in different
+
+
 def test_the_command_writes_the_report(tmp_path: Path) -> None:
     for name in ("old", "new"):
         (tmp_path / f"{name}.json").write_text(json.dumps(run(name, [(5, 5), (4, 4)])))
