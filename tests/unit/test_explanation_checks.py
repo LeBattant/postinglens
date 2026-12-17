@@ -4,7 +4,6 @@ from typing import Any
 
 import pytest
 
-from app.llm.prompts import load_prompt
 from app.services.matching import MatchScores, score_match
 from eval.explanation_checks import (
     FIELD_NAMES,
@@ -135,8 +134,7 @@ def test_the_verdict_is_the_word_for_the_fit_itself(first: str, word: str | None
         ("a strong fit", scores(80)),
     ],
 )
-def test_the_verdicts_of_explain_v2_pass_the_check(verdict_phrase: str, s: MatchScores) -> None:
-    assert f'"{verdict_phrase}"' in load_prompt("explain_v2").text
+def test_the_verdicts_from_the_code_are_read_back(verdict_phrase: str, s: MatchScores) -> None:
     text = f"You are {verdict_phrase} for this role ({s.overall})."
 
     assert verdict_word(text) == verdict_phrase.split()[1]

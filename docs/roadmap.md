@@ -437,7 +437,12 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         before the run (faithfulness 4.25, usefulness 3.90, at most 5 unsupported claims, no proven
         mismatch), so the held-out pairs were not used. The errors left break rules the prompt states:
         "strong" with a required skill missing (J08), a skill "named in the title" that is not (J18)
-      - [ ] Decide: the verdict word and the order of the gaps computed in code, or keep `explain_v1`
+      - [x] The verdict word and the order of the gaps decided in code (`app/services/match_facts.py`,
+        2026-12-17), with the reason for the first gap: the title names it, or other missing skills
+        belong to it. The prompt only writes the text around them, and is shorter. `explain_v1` and
+        the judge keep the input they had, so the numbers stay comparable
+      - [ ] Fourth version on `pairs.json`, with the same gate as the third. If it misses, `explain_v1`
+        stays
       - [ ] Both prompts on the held-out pairs, then decide the default (ADR)
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
