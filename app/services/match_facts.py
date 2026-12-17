@@ -3,6 +3,8 @@ gaps come first. Pure functions on the scores; the LLM writes the text around th
 
 The prompt alone did not hold: with the rules written out, `gpt-5.4-mini` still called a match
 with a missing required skill "strong", and said that the job title names a skill it does not.
+
+Used by `explain_v2`, which is not the default (ADR-033).
 """
 
 import re

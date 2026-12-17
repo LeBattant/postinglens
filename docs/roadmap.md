@@ -408,7 +408,7 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         (`gpt-5.1` 4.90, 4.80 after the checks)
       - [x] The verdict check in code fixed (F25); the two reports above re-rendered with it
       - [x] `gpt-6.2-sol` is the default judge (ADR-032)
-    - [ ] `explain_v2`: the F13 failures the judge and the checks in code now measure. On
+    - [x] `explain_v2`: the F13 failures the judge and the checks in code now measure. On
       `gpt-5.4-mini` (2026-12-16): "strong fit" below 80 or with a missing required skill (4 of
       20), unsupported claims (5), unranked gaps (4), field names (1). It also never read the
       candidate's profile (20 calls for 20 explanations, no tool use); `gpt-5-mini` did at most once
@@ -441,9 +441,13 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         2026-12-17), with the reason for the first gap: the title names it, or other missing skills
         belong to it. The prompt only writes the text around them, and is shorter. `explain_v1` and
         the judge keep the input they had, so the numbers stay comparable
-      - [ ] Fourth version on `pairs.json`, with the same gate as the third. If it misses, `explain_v1`
-        stays
-      - [ ] Both prompts on the held-out pairs, then decide the default (ADR)
+      - [x] Fourth version on `pairs.json` (2026-12-17, 20/20, $0.14), same gate as the third: passed.
+        Faithfulness 4.85, usefulness 3.95, unsupported claims 1, no proven verdict mismatch
+      - [x] On the held-out pairs (2026-12-17, 20/20, $0.15), against v1: faithfulness 4.40 → 4.60,
+        proven verdict mismatches 3 → 0, unsupported claims 3 → 3, but usefulness 3.60 → 3.40 and
+        unranked gaps 5 → 7. The rule is missed
+      - [x] `explain_v1` stays the default (ADR-033)
+    - [ ] A next explanation prompt: an honest order for required gaps that the posting does not rank
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
   - [x] Recording `eval/fixtures/smoke_extract_v3.json`: real `extract_v3` answers for 001
