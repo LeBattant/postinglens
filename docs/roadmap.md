@@ -428,7 +428,11 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         faithfulness 4.25 → 3.80. The draft caused most of them: its example credited one project
         with every matched skill, and it asked for a reason for the first gap where the posting
         gives none. Both rules rewritten
-      - [ ] Second draft on `pairs.json`
+      - [x] Second draft on `pairs.json` (2026-12-17, 20/20, $0.15), against v1: faithfulness 4.25 →
+        4.40, usefulness 3.70 → 3.95, no proven verdict mismatch, unsupported claims 5 → 6, unranked
+        gaps 4 → 2. Left: skills credited to the wrong job or tied to a project, a wrong reason for
+        the first gap, all gaps listed. Rules for these four tightened
+      - [ ] Third and last draft on `pairs.json`
       - [ ] Both prompts on the held-out pairs, then decide the default (ADR)
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
