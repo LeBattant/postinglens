@@ -84,7 +84,10 @@ def compare_judges_markdown(a: dict[str, Any], b: dict[str, Any]) -> str:
     different = [
         row for row in both if any(_grade(row[1], r) != _grade(row[2], r) for r in RUBRICS)
     ]
-    if not different:
+    if any(i.pair.held_out for i, _, _ in both):
+        lines += [f"{len(different)}. Left out on purpose: these pairs are held out.", ""]
+        different = []
+    elif not different:
         lines += ["None.", ""]
     for item, x, y in different:
         lines += [

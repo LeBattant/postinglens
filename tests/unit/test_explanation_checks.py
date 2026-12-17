@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from app.llm.prompts import load_prompt
 from app.services.matching import MatchScores, score_match
 from eval.explanation_checks import (
     FIELD_NAMES,
@@ -122,6 +123,24 @@ def test_only_the_first_sentence_carries_the_verdict() -> None:
 )
 def test_the_verdict_is_the_word_for_the_fit_itself(first: str, word: str | None) -> None:
     assert verdict_word(first) == word
+
+
+@pytest.mark.parametrize(
+    ("verdict_phrase", "s"),
+    [
+        ("a limited fit", scores(49)),
+        ("a moderate fit", scores(50)),
+        ("a good fit", scores(79)),
+        ("a good fit", scores(90, ["Vue.js"])),
+        ("a strong fit", scores(80)),
+    ],
+)
+def test_the_verdicts_of_explain_v2_pass_the_check(verdict_phrase: str, s: MatchScores) -> None:
+    assert f'"{verdict_phrase}"' in load_prompt("explain_v2").text
+    text = f"You are {verdict_phrase} for this role ({s.overall})."
+
+    assert verdict_word(text) == verdict_phrase.split()[1]
+    assert check(text, s) == []
 
 
 def test_the_evidence_says_why() -> None:

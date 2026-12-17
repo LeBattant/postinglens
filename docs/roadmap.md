@@ -412,6 +412,17 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
       `gpt-5.4-mini` (2026-12-16): "strong fit" below 80 or with a missing required skill (4 of
       20), unsupported claims (5), unranked gaps (4), field names (1). It also never read the
       candidate's profile (20 calls for 20 explanations, no tool use); `gpt-5-mini` did at most once
+      - [x] 20 held-out pairs (`holdout_pairs.json`, J21-J40) and `make judge args="--set holdout"`,
+        whose report leaves the explanations out
+      - [x] The rule for adopting it, set before any run. On the held-out pairs, against
+        `explain_v1`, grades after the checks in code: all 20 explained and graded; at most 1 proven
+        verdict mismatch and no field names; faithfulness mean not lower and no more unsupported
+        claims; usefulness mean at least 0.2 higher
+      - [x] First draft, written from `explain_v1`'s 20 explanations on `pairs.json`: the verdict
+        from a list by score and missing required skills, ranked gaps with a reason for the first,
+        the profile read every time
+      - [ ] Run on `pairs.json` (tuning), and revise if needed
+      - [ ] Both prompts on the held-out pairs, then decide the default (ADR)
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
   - [x] Recording `eval/fixtures/smoke_extract_v3.json`: real `extract_v3` answers for 001

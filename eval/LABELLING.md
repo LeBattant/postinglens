@@ -96,6 +96,14 @@ not tuned on.
 - It is weighted towards what `extract_v3` gets wrong on `gpt-5.4-mini` ("X or Y" skills, details in
   titles), so compare prompts on it; do not compare its scores with the gold set's.
 
+### Held-out pairs for the explanations
+
+`eval/judge_data/holdout_pairs.json` (ids from J21) does the same for the explanation prompt. Its
+pairs use gold postings, most of them not in `pairs.json`, and need no labels of their own. An
+explanation prompt is written from the explanations of `pairs.json` only; the report of
+`make judge args="--set holdout"` shows totals, without the explanations or the judge's reasons. The
+saved JSON has them, so do not open it to write a prompt.
+
 ## Reviewing a case
 
 1. Read the posting as if it were real.

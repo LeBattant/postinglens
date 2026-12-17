@@ -2,11 +2,13 @@
 
     make judge                                     explain and judge all 20 pairs
     make judge args="--limit 3"                    a cheap check
+    make judge args="--set holdout"                the 20 pairs no prompt was written from
+    make judge args="--explain-prompt explain_v2"  another explanation prompt
     make judge args="--from eval/reports/X.json"   re-judge saved explanations (no explainer calls)
     make judge args="--judge-model gpt-5.1"        another judge model
 
 Needs OPENAI_API_KEY and the database (make up migrate seed). Prints the estimated cost and asks
-first. Writes eval/reports/<date>_judge_<judge prompt>_<judge model>.md and .json.
+first. Writes eval/reports/<date>_<explain prompt>_<judge prompt>_<judge model>.md and .json.
 
 Scores are computed in code from the gold labels and the profiles in eval/judge_data, so only the
 explanation and the verdict cost anything. Each pair's profile is stored for the explainer's
@@ -52,13 +54,22 @@ from eval.judge_report import (
     summary,
     to_json,
 )
-from eval.judge_set import TODAY, JudgePair, load_pairs, load_profiles, postings
+from eval.judge_set import (
+    HOLDOUT_PAIRS_FILE,
+    PAIRS_FILE,
+    TODAY,
+    JudgePair,
+    load_pairs,
+    load_profiles,
+    postings,
+)
 from eval.run_eval import REPORTS_DIR, call_totals, confirm, get_eval_user, git_state, report_paths
 from eval.runner import run_parallel
 from scripts._checks import require_database, require_skill_aliases
 
 DEFAULT_JUDGE_MODEL = "gpt-6.2-sol"  # larger than the explainer's gpt-5.4-mini (ADR-032)
 MAX_WORKERS = 8
+SETS = {"tuning": PAIRS_FILE, "holdout": HOLDOUT_PAIRS_FILE}
 
 # For the estimate, rounded up like the extraction eval's: the explainer makes up to two calls
 # (a profile lookup, then the answer); the judge one, with more reasoning.
@@ -70,6 +81,13 @@ JUDGE_OUTPUT_TOKENS = 1200
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="make judge args=...", description=__doc__.split("\n")[0])
+    parser.add_argument(
+        "--set",
+        dest="pair_set",
+        choices=sorted(SETS),
+        default="tuning",
+        help="holdout: the pairs no prompt was written from",
+    )
     parser.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL)
     parser.add_argument("--judge-prompt", default=DEFAULT_JUDGE_PROMPT, type=_prompt("judge_"))
     parser.add_argument(
@@ -213,12 +231,13 @@ def make_worker(
 def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     configure_logging("WARNING")
-    pairs = load_pairs()
+    pairs = load_pairs(SETS[args.pair_set])
     saved: dict[str, JudgedItem] | None = None
     if args.explanations_from:
         data = json.loads(args.explanations_from.read_text(encoding="utf-8"))
         saved = {i.pair.id: i for i in items_from_json(data)}
-        pairs = [p for p in pairs if p.id in saved]
+        pairs = [p for path in SETS.values() for p in load_pairs(path) if p.id in saved]
+        args.explain_prompt = data["explain_prompt"]  # what wrote them, not today's default
     pairs = pairs[: args.limit] if args.limit else pairs
     if not pairs:
         sys.exit("No pairs to judge.")
@@ -253,7 +272,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         explain=saved is None,
     )
     print(
-        f"{len(pairs)} pair(s): "
+        f"{len(pairs)} pair(s){', held out' if pairs[0].held_out else ''}: "
         + (
             f"re-judging the explanations in {args.explanations_from}"
             if saved
@@ -319,8 +338,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         explanations_from=str(args.explanations_from) if args.explanations_from else None,
     )
     args.out.mkdir(parents=True, exist_ok=True)
-    # "judge_v1" already says it is a judge run: <date>_judge_v1_<model>.md
-    md_path, json_path = report_paths(args.out, started_at, judge_prompt.version, args.judge_model)
+    # "judge_v2" already says it is a judge run: <date>_explain_v2_judge_v2_<model>.md
+    name = f"{'holdout_' if run.held_out else ''}{run.explain_prompt}_{run.judge_prompt}"
+    md_path, json_path = report_paths(args.out, started_at, name, args.judge_model)
     md_path.write_text(render_markdown(run), encoding="utf-8")
     json_path.write_text(
         json.dumps(to_json(run), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
