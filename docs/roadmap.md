@@ -432,7 +432,12 @@ unit tests pass, and CI runs lint, mypy, unit and integration tests.
         4.40, usefulness 3.70 → 3.95, no proven verdict mismatch, unsupported claims 5 → 6, unranked
         gaps 4 → 2. Left: skills credited to the wrong job or tied to a project, a wrong reason for
         the first gap, all gaps listed. Rules for these four tightened
-      - [ ] Third and last draft on `pairs.json`
+      - [x] Third draft on `pairs.json` (2026-12-17, 20/20, $0.15): faithfulness 4.35, usefulness 3.90,
+        unsupported claims 6, one proven verdict mismatch, unranked gaps 2. It missed the gate set
+        before the run (faithfulness 4.25, usefulness 3.90, at most 5 unsupported claims, no proven
+        mismatch), so the held-out pairs were not used. The errors left break rules the prompt states:
+        "strong" with a required skill missing (J08), a skill "named in the title" that is not (J18)
+      - [ ] Decide: the verdict word and the order of the gaps computed in code, or keep `explain_v1`
       - [ ] Both prompts on the held-out pairs, then decide the default (ADR)
 - [x] **2.9 Eval smoke test in CI:** 3 gold postings replayed from recorded responses
   (no API key, no cost)
